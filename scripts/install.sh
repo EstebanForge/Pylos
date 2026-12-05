@@ -20,7 +20,8 @@
 # existing directory and nothing else: no scaffolding, no git, no
 # hooks. For ledgers that predate Pylons.
 #
-# Requires bash, curl or wget, and a sha256 tool. The installer never
+# Requires bash, curl or wget, a sha256 tool, and ssh-keygen (the
+# SSHSIG verify needs OpenSSH 8.2+). The installer never
 # touches anything outside the target directory.
 main() {
 	set -euo pipefail
@@ -28,6 +29,10 @@ main() {
 	REPO="EstebanForge/Pylons"
 	VERSION="${PYLONS_VERSION:-latest}"
 	BIN_ONLY=0
+	# The release signing public key; principal pylons-release. The
+	# private key stays off-repo. Rotation re-signs checksums.txt of
+	# every live release (docs/INSTALL.md).
+	RELEASE_PUB="pylons-release ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIFs2hnbQwCY456oNIYhT2fA0M0aPlTdKBi6rzOQ1Kj0"
 	if [ "${1:-}" = "--bin-only" ]; then
 		BIN_ONLY=1
 		shift
@@ -54,6 +59,8 @@ main() {
 		die "need curl or wget to download"
 	command -v sha256sum >/dev/null 2>&1 || command -v shasum >/dev/null 2>&1 ||
 		command -v openssl >/dev/null 2>&1 || die "need sha256sum, shasum, or openssl"
+	command -v ssh-keygen >/dev/null 2>&1 ||
+		die "need ssh-keygen (OpenSSH 8.2+) to verify the release signature"
 
 	fetch() { # fetch <url> <outfile>
 		case "$1" in
@@ -126,9 +133,21 @@ main() {
 	log "downloading $VERSION for $os/$arch"
 	fetch "$base/$bin_asset" "$work/$bin_asset"
 	fetch "$base/checksums.txt" "$work/checksums.txt"
+	fetch "$base/checksums.txt.sig" "$work/checksums.txt.sig"
 	if [ "$BIN_ONLY" != 1 ]; then
 		fetch "$base/$kb_asset" "$work/$kb_asset"
 	fi
+
+	# The signature comes first: the sha256 list is only as
+	# trustworthy as its signature, and an unsigned release is a
+	# failed install.
+	printf '%s\n' "$RELEASE_PUB" > "$work/allowed_signers"
+	if ! ssh-keygen -Y verify -f "$work/allowed_signers" -I pylons-release \
+		-n pylons-release -s "$work/checksums.txt.sig" \
+		< "$work/checksums.txt" >/dev/null 2>&1; then
+		die "release signature verification failed for checksums.txt; refusing to install"
+	fi
+	log "release signature verified"
 
 	for f in "$bin_asset" $([ "$BIN_ONLY" != 1 ] && printf '%s' "$kb_asset"); do
 		want="$(awk -v f="$f" '{ sub(/.*\//, "", $2); if ($2 == f) print $1 }' "$work/checksums.txt")"

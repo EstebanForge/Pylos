@@ -3,12 +3,16 @@ title: "Pylons Changelog"
 type: meta
 status: active
 created: 2026-01-26
-updated: 2026-12-04
+updated: 2026-12-05
 ---
 
 # Pylons Changelog
 
 Notable changes to the Pylons format and `pylon` CLI.
+
+## 2026-12-05
+
+- 1.0.5: Releases carry an SSH signature over `checksums.txt` (`checksums.txt.sig`). `install.sh` verifies the signature before trusting any hash and refuses an unsigned or tampered release; the signature needs `ssh-keygen` 8.2+ on the installing machine. `release.sh` requires `PYLONS_SIGNING_KEY`, signs `checksums.txt`, and smokes the real installer against the signed artifacts over `file://` before upload. Manual verification and key rotation live in `docs/INSTALL.md`.
 
 ## 2026-12-04
 

@@ -3,7 +3,7 @@ title: "Installing and Setting Up Pylons"
 type: meta
 status: active
 created: 2026-11-19
-updated: 2026-11-27
+updated: 2026-12-05
 ---
 
 # Installing and Setting Up Pylons
@@ -31,9 +31,17 @@ curl -fsSL https://raw.githubusercontent.com/EstebanForge/Pylons/main/scripts/in
 curl -fsSL https://raw.githubusercontent.com/EstebanForge/Pylons/main/scripts/install.sh | bash -s -- --bin-only .    # binary only, into an existing directory
 ```
 
-The installer needs `bash`, `curl` or `wget`, and a sha256 tool. Minimal containers without `bash` cannot run it; download the release tarballs manually there.
+The installer needs `bash`, `curl` or `wget`, a sha256 tool, and `ssh-keygen` (the SSHSIG verify needs OpenSSH 8.2+). Minimal containers without `bash` cannot run it; download the release tarballs manually there.
 
-Released binaries are cross-built per platform (linux and macOS in amd64 and arm64; Windows amd64 only) with symbols and DWARF tables stripped (`-ldflags "-s -w"`, `CGO_ENABLED=0`, `-trimpath`). Every release carries `checksums.txt`; the installer verifies it before unpacking.
+Released binaries are cross-built per platform (linux and macOS in amd64 and arm64; Windows amd64 only) with symbols and DWARF tables stripped (`-ldflags "-s -w"`, `CGO_ENABLED=0`, `-trimpath`). Every release carries `checksums.txt` and an SSH signature over it (`checksums.txt.sig`). The installer verifies the signature first, then each artifact's hash, before unpacking. An unsigned or tampered release refuses to install. Releases published before signing carry no signature; install those by hand if you need them.
+
+To verify a release by hand, copy the `RELEASE_PUB` line out of `scripts/install.sh` into an `allowed_signers` file, then run:
+
+```bash
+ssh-keygen -Y verify -f allowed_signers -I pylons-release -n pylons-release -s checksums.txt.sig < checksums.txt
+```
+
+Rotating the signing key: generate a new ed25519 key (comment `pylons-release`), replace the `RELEASE_PUB` constant in `scripts/install.sh`, re-sign `checksums.txt` for every release that still needs installs, and upload the new `.sig` files.
 
 To install manually instead, download `pylons-X.Y.Z-<os>-<arch>.tar.gz` and `pylons-kb-X.Y.Z.tar.gz` from a release, unpack both into one directory, run `git init`, then `./bin/pylon install --pylons .`.
 

@@ -3,7 +3,7 @@ title: "Updating a Pylon"
 type: meta
 status: active
 created: 2026-11-27
-updated: 2026-11-27
+updated: 2026-12-05
 ---
 
 # Updating a Pylon
@@ -30,7 +30,7 @@ Run the same command as the first install, with the ledger directory as the targ
 curl -fsSL https://raw.githubusercontent.com/EstebanForge/Pylons/main/scripts/install.sh | bash -s -- path/to/ledger
 ```
 
-The installer sees `manifests/pylons.yaml` in the target, downloads the latest release, verifies `checksums.txt`, and hands the staged release to the new binary. The binary runs `self-update` under the hood; section 5 says what that does. Pin a version, or read from a local bundle:
+The installer sees `manifests/pylons.yaml` in the target, downloads the latest release, verifies the release signature and `checksums.txt`, and hands the staged release to the new binary. The binary runs `self-update` under the hood; section 5 says what that does. Pin a version, or read from a local bundle:
 
 ```bash
 curl -fsSL ... | PYLONS_VERSION=0.10.4 bash -s -- path/to/ledger
@@ -41,9 +41,10 @@ If the run ends with `update applied with kept edits`, some files carried your e
 
 ## 4. Manual self-update
 
-Download `pylons-<tag>-<os>-<arch>.tar.gz` and `pylons-kb-<tag>.tar.gz` from the releases page. Verify both against `checksums.txt`, then stage and update:
+Download `pylons-<tag>-<os>-<arch>.tar.gz` and `pylons-kb-<tag>.tar.gz` from the releases page. Verify the signature on `checksums.txt` first (the one-time `allowed_signers` setup is in `docs/INSTALL.md`), then verify both archives against it, then stage and update:
 
 ```bash
+ssh-keygen -Y verify -f allowed_signers -I pylons-release -n pylons-release -s checksums.txt.sig < checksums.txt
 mkdir stage
 tar -xzf pylons-0.10.4-linux-amd64.tar.gz -C stage
 tar -xzf pylons-kb-0.10.4.tar.gz -C stage        # the release manifest lands here

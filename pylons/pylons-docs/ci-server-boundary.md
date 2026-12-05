@@ -3,7 +3,7 @@ title: "Server boundary and CI enforcement"
 type: reference
 status: active
 created: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-05
 owners:
   - Pylons
 sources: []
@@ -17,7 +17,7 @@ Local git hooks do not travel with a push. A server-side check on pull requests 
 
 ## Rules for server enforcement
 
-- Never build `pylon` from the branch under review. Download a pinned release binary and verify its SHA-256 checksum.
+- Never build `pylon` from the branch under review. Download a pinned release binary and verify its SHA-256 checksum against the signed `checksums.txt`.
 - Clone the full git history (`fetch-depth: 0`) so range checks (`review gate-surface`, `review history`, `review merge-danger`) can inspect `origin/main...HEAD`.
 - Keep agent identities out of the ruleset bypass list.
 - `lint` fails on `FORCED` findings only; advisories exit 0. Pair it with `review ratchet` for the advisory budget: new advisories block, accepted debt stays frozen in `ratchet.json`, and `gate pre-push` runs the same check once a budget is committed.

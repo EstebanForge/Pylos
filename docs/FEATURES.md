@@ -3,7 +3,7 @@ title: "Pylons: Feature Guide"
 type: meta
 status: active
 created: 2026-11-20
-updated: 2026-11-30
+updated: 2026-12-05
 tags: [features, workflow, agents, developer-guide]
 ---
 
@@ -330,9 +330,9 @@ Documentation you cannot verify is a rumor with formatting. This group makes eve
 
 #### Installable ledger
 
-- **What**: A one-command installer that downloads a released binary and scaffolds a fresh ledger with its own git repository, wired hooks, and verified checksums.
+- **What**: A one-command installer that downloads a released binary and scaffolds a fresh ledger with its own git repository, wired hooks, and verified releases (signature plus checksums).
 - **The pain**: A map that requires a build chain to install gets skipped. Adoption dies in the setup instructions.
-- **How it works**: `install.sh` detects the platform, downloads the release artifacts, verifies them against `checksums.txt`, and extracts into a ledger folder it names with you (default `pylons`). It runs `git init`, wires the gate hooks, and scaffolds an initial commit; it refuses a target that already holds a repository. A re-run updates an existing pylon in place without touching user files; `--bin-only .` drops just the binary. Ledger discovery walks 3 steps: an explicit `--pylons`, a walk up from the working directory, then the binary's own home. The binary inside its ledger answers from the parent project root. Gate hooks stay an installed-ledger feature; a nested dev ledger runs `pylon lint --pylons pylons` instead. Windows users download the binary directly.
+- **How it works**: `install.sh` detects the platform, downloads the release artifacts, verifies the signature on `checksums.txt` and then each artifact's hash, and extracts into a ledger folder it names with you (default `pylons`). It runs `git init`, wires the gate hooks, and scaffolds an initial commit; it refuses a target that already holds a repository. A re-run updates an existing pylon in place without touching user files; `--bin-only .` drops just the binary. Ledger discovery walks 3 steps: an explicit `--pylons`, a walk up from the working directory, then the binary's own home. The binary inside its ledger answers from the parent project root. Gate hooks stay an installed-ledger feature; a nested dev ledger runs `pylon lint --pylons pylons` instead. Windows users download the binary directly.
 - **For agents**: Nothing to build. The agent registers repositories in `pylons/manifests/pylons.yaml` and starts checking against real code.
 
 #### Secret shapes (`PYLON060`, `PYLON061`)

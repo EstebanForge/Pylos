@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Local release: gate, cross-build optimized binaries, pack the pylon
-# skeleton, checksum, publish. Mirrors pi-couch/scripts/release.sh.
+# skeleton, checksum, sign, publish. Mirrors pi-couch/scripts/release.sh.
 # Usage: scripts/release.sh [tag]  (tag must match cli/internal/version)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -115,13 +115,37 @@ rm -rf "$stage" "$product_manifest"
 
 (cd dist && { sha256sum pylons-* 2>/dev/null || shasum -a 256 pylons-*; } > checksums.txt)
 
+# One SSHSIG over checksums.txt authenticates the whole release: the
+# installer already gates every asset on the sha256 list, so signing
+# the list signs everything under it. Signing is mandatory: no key,
+# no release.
+signing_key="${PYLONS_SIGNING_KEY:-}"
+[ -n "$signing_key" ] || { echo "PYLONS_SIGNING_KEY is not set; release signing is mandatory" >&2; exit 1; }
+[ -f "$signing_key" ] || { echo "PYLONS_SIGNING_KEY=$signing_key is not a file" >&2; exit 1; }
+ssh-keygen -Y sign -f "$signing_key" -n pylons-release dist/checksums.txt
+
+# Installer smoke: the real install.sh against the real signed
+# artifacts over file://, before anything ships.
+if [ -n "$host" ]; then
+	installer_smoke="$(mktemp -d)"
+	dist_url="file://$PWD/dist"
+	install_sh="$PWD/scripts/install.sh"
+	# install.sh takes a plain folder name, so it runs from the smoke
+	# directory and installs binroot/ in place.
+	(cd "$installer_smoke" && PYLONS_BASE_URL="$dist_url" PYLONS_VERSION="$tag" bash "$install_sh" --bin-only binroot)
+	got="$("$installer_smoke/binroot/bin/pylon" --version)"
+	[ "$got" = "pylon $version" ] || { echo "installer smoke failed: '$got' (want pylon $version)" >&2; rm -rf "$installer_smoke"; exit 1; }
+	rm -rf "$installer_smoke"
+	echo "== installer smoke ok ($host)"
+fi
+
 # Draft first: a partial upload must never become the public latest.
 if gh release view "$tag" >/dev/null 2>&1; then
 	echo "release $tag exists; uploading assets"
-	gh release upload "$tag" dist/pylons-* dist/checksums.txt --clobber
+	gh release upload "$tag" dist/pylons-* dist/checksums.txt dist/checksums.txt.sig --clobber
 else
 	gh release create "$tag" --draft --target "$head_sha" --title "$tag" --generate-notes
-	gh release upload "$tag" dist/pylons-* dist/checksums.txt
+	gh release upload "$tag" dist/pylons-* dist/checksums.txt dist/checksums.txt.sig
 	gh release edit "$tag" --draft=false
 fi
 
