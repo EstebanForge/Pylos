@@ -132,7 +132,7 @@ if [ -n "$host" ]; then
 	install_sh="$PWD/scripts/install.sh"
 	# install.sh takes a plain folder name, so it runs from the smoke
 	# directory and installs binroot/ in place.
-	(cd "$installer_smoke" && PYLOS_BASE_URL="$dist_url" PYLOS_VERSION="$tag" bash "$install_sh" --bin-only binroot)
+	(cd "$installer_smoke" && mkdir -p binroot && PYLOS_BASE_URL="$dist_url" PYLOS_VERSION="$tag" bash "$install_sh" --bin-only binroot)
 	got="$("$installer_smoke/binroot/bin/pylos" --version)"
 	[ "$got" = "pylos $version" ] || { echo "installer smoke failed: '$got' (want pylos $version)" >&2; rm -rf "$installer_smoke"; exit 1; }
 	rm -rf "$installer_smoke"
