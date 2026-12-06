@@ -39,6 +39,9 @@ go build -C cli -o ../pylon/bin/pylos ./cmd/pylos
 # itself, not just the lint pass they wrap.
 ./pylon/bin/pylos gate pre-commit --pylon pylon >/dev/null
 ./pylon/bin/pylos gate pre-push --pylon pylon >/dev/null
+# Answer parity: no lint verdict may silently change since the
+# previous release; every changed rule must be named in the CHANGELOG.
+scripts/release-parity.sh "$tag"
 junk="$(find . -name '._*' -not -path './.git/*' -print | head -n1)"
 [ -z "$junk" ] || { echo "AppleDouble junk present: $junk; sweep before releasing" >&2; exit 1; }
 export COPYFILE_DISABLE=1

@@ -12,7 +12,7 @@ Notable changes to the Pylos format and `pylos` CLI.
 
 ## 2026-12-06
 
-- 1.1.0: Renamed the product, repository (`EstebanForge/Pylos`), Go module (`github.com/estebanforge/pylos/cli`), release assets (`pylos-<tag>-*`, `pylos-kb-<tag>.tar.gz`), and CLI binary (`pylos`). Singularized ledger identifiers to `pylon/`, `--pylon`, `manifests/pylon.yaml`, `pylon.root`, `pylon-docs/`, and `PYLOS_*` environment variables while keeping `PYLON0xx` rule IDs unchanged. Migration steps live in `docs/UPDATING.md`.
+- 1.1.0: Renamed the product, repository (`EstebanForge/Pylos`), Go module (`github.com/estebanforge/pylos/cli`), release assets (`pylos-<tag>-*`, `pylos-kb-<tag>.tar.gz`), and CLI binary (`pylos`). Singularized ledger identifiers to `pylon/`, `--pylon`, `manifests/pylon.yaml`, `pylon.root`, `pylon-docs/`, and `PYLOS_*` environment variables while keeping `PYLON0xx` rule IDs unchanged. Migration steps live in `docs/UPDATING.md`. The `--help` text, `USAGE.md`, and review usage errors now name one command set, held together by a drift test (`gate prepare-commit-msg`, `manifest vocabulary`, `protocol agent`, and exit 4 were missing from `--help`; a dead `recommend` row left `USAGE.md`; a `review retro` error mention named no subcommand). A gate-versus-lint family parity test pins that both surfaces block the same FORCED rules per family, and `scripts/release-parity.sh` gates every release on the previous release's lint verdicts, with changed rules named in the CHANGELOG entry.
 
 ## 2026-12-05
 
