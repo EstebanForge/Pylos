@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/estebanforge/pylons/cli/internal/resolve"
+	"github.com/estebanforge/pylos/cli/internal/resolve"
 )
 
 func fusionDoc(path, status, updated string, components ...string) docEntry {

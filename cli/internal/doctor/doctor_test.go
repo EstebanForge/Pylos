@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/estebanforge/pylons/cli/internal/install"
-	"github.com/estebanforge/pylons/cli/internal/resolve"
+	"github.com/estebanforge/pylos/cli/internal/install"
+	"github.com/estebanforge/pylos/cli/internal/resolve"
 )
 
 // brokenLedger builds a ledger with pylons.yaml present but the product
@@ -178,7 +178,7 @@ func TestDoctorFixLeavesRecordToSelfUpdate(t *testing.T) {
 	for _, rel := range install.ExactFiles() {
 		write(rel, rel+"\n")
 	}
-	write("bin/pylon", "#!/bin/sh\necho 0\n")
+	write("bin/pylos", "#!/bin/sh\necho 0\n")
 	write("templates/local-schema.md", "---\ntype: reference\n---\n\nLocal extension.\n")
 
 	fixed, err := Fix(dir)
@@ -218,7 +218,7 @@ func TestDoctorAfterFixDropsRepairedIDs(t *testing.T) {
 	}
 	// Hands-on gaps stay honest: exact files need content, product
 	// trees ship with releases, the dead project path is the user's
-	// call, bin/pylon needs a real build, and the product record needs
+	// call, bin/pylos needs a real build, and the product record needs
 	// a real release applied by self-update.
 	for _, id := range []string{"DOCTOR001", "DOCTOR004", "DOCTOR006", "DOCTOR009", "DOCTOR011"} {
 		if !hasID(fs, id) {

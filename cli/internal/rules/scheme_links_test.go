@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/estebanforge/pylons/cli/internal/report"
+	"github.com/estebanforge/pylos/cli/internal/report"
 )
 
 // Declared schemes are recognized: well-formed links pass, malformed

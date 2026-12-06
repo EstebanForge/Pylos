@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/estebanforge/pylons/cli/internal/report"
-	"github.com/estebanforge/pylons/cli/internal/resolve"
+	"github.com/estebanforge/pylos/cli/internal/report"
+	"github.com/estebanforge/pylos/cli/internal/resolve"
 )
 
 // [ \t]* not \s*: a \s class would cross the newline and swallow the

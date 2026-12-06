@@ -13,8 +13,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/estebanforge/pylons/cli/internal/config"
-	"github.com/estebanforge/pylons/cli/internal/report"
+	"github.com/estebanforge/pylos/cli/internal/config"
+	"github.com/estebanforge/pylos/cli/internal/report"
 )
 
 // Contracts whose components do not map to a registered project must

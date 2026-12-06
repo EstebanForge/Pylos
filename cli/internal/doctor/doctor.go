@@ -19,10 +19,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/estebanforge/pylons/cli/internal/config"
-	"github.com/estebanforge/pylons/cli/internal/install"
-	"github.com/estebanforge/pylons/cli/internal/resolve"
-	"github.com/estebanforge/pylons/cli/internal/rules"
+	"github.com/estebanforge/pylos/cli/internal/config"
+	"github.com/estebanforge/pylos/cli/internal/install"
+	"github.com/estebanforge/pylos/cli/internal/resolve"
+	"github.com/estebanforge/pylos/cli/internal/rules"
 )
 
 // Finding is one structural health report line.
@@ -136,7 +136,7 @@ func Fix(kbRoot string) ([]string, error) {
 		if !f.Fixable {
 			continue
 		}
-		path := filepath.Join(kbRoot, "bin", "pylon")
+		path := filepath.Join(kbRoot, "bin", "pylos")
 		if err := os.Chmod(path, 0o755); err != nil {
 			fail(f.File, err)
 			continue
@@ -360,24 +360,24 @@ func checkHooks(kbRoot string) []Finding {
 }
 
 func checkBinary(kbRoot string) []Finding {
-	path := filepath.Join(kbRoot, "bin", "pylon")
+	path := filepath.Join(kbRoot, "bin", "pylos")
 	st, err := os.Stat(path)
 	switch {
 	case err != nil:
 		return []Finding{{
-			ID: "DOCTOR009", Severity: "warning", File: "bin/pylon",
-			Message: "bin/pylon is missing; gate hooks fall back to whatever pylon is on PATH, which has no version check",
+			ID: "DOCTOR009", Severity: "warning", File: "bin/pylos",
+			Message: "bin/pylos is missing; gate hooks fall back to whatever pylos is on PATH, which has no version check",
 			Fix:     "run the installer with --bin-only, or copy a release binary in",
 		}}
 	case !st.Mode().IsRegular():
 		return []Finding{{
-			ID: "DOCTOR009", Severity: "warning", File: "bin/pylon",
-			Message: "bin/pylon is not a regular file; the gates cannot trust it",
+			ID: "DOCTOR009", Severity: "warning", File: "bin/pylos",
+			Message: "bin/pylos is not a regular file; the gates cannot trust it",
 		}}
 	case st.Mode().Perm()&0o100 == 0:
 		return []Finding{{
-			ID: "DOCTOR009", Severity: "warning", File: "bin/pylon", Fixable: true,
-			Message: "bin/pylon is not executable; hooks cannot run it",
+			ID: "DOCTOR009", Severity: "warning", File: "bin/pylos", Fixable: true,
+			Message: "bin/pylos is not executable; hooks cannot run it",
 			Fix:     "doctor --fix sets the executable bit",
 		}}
 	}

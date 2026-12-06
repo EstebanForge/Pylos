@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/estebanforge/pylons/cli/internal/resolve"
+	"github.com/estebanforge/pylos/cli/internal/resolve"
 )
 
 //go:embed assets/pre-commit assets/pre-push assets/prepare-commit-msg assets/code-pre-commit
@@ -45,7 +45,7 @@ type Result struct {
 }
 
 // EnsureHooks writes missing .githooks scripts into the git toplevel of
-// kbRoot, enables core.hooksPath, and checks for bin/pylon. Existing hook
+// kbRoot, enables core.hooksPath, and checks for bin/pylos. Existing hook
 // files are never overwritten unless force is set. The error is non-nil
 // when kbRoot is not inside a git repository, when the KB is not at the
 // repository root (hooks would gate the wrong repo), or when another
@@ -180,11 +180,11 @@ func EnsureHooks(kbRoot string, force bool) (Result, error) {
 }
 
 // BinaryPresent reports whether a built CLI exists beside the KB
-// (bin/pylon, or bin/pylon.exe on Windows). Install refuses before it
+// (bin/pylos, or bin/pylos.exe on Windows). Install refuses before it
 // wires anything when this is false, so gates never hand over to an
 // engine that cannot run.
 func BinaryPresent(top string) bool {
-	for _, name := range []string{"pylon", "pylon.exe"} {
+	for _, name := range []string{"pylos", "pylos.exe"} {
 		if st, err := os.Stat(filepath.Join(top, "bin", name)); err == nil && st.Mode().IsRegular() {
 			return true
 		}

@@ -9,7 +9,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/estebanforge/pylons/cli/internal/report"
+	"github.com/estebanforge/pylos/cli/internal/report"
 )
 
 func TestUnifiedCheckPipelineParity(t *testing.T) {

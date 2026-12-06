@@ -11,9 +11,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/estebanforge/pylons/cli/internal/config"
-	"github.com/estebanforge/pylons/cli/internal/report"
-	"github.com/estebanforge/pylons/cli/internal/resolve"
+	"github.com/estebanforge/pylos/cli/internal/config"
+	"github.com/estebanforge/pylos/cli/internal/report"
+	"github.com/estebanforge/pylos/cli/internal/resolve"
 )
 
 // rippleRuleID is PYLON044: everything the ledger knows about a surface

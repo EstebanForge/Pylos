@@ -10,9 +10,9 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/estebanforge/pylons/cli/internal/doctor"
-	"github.com/estebanforge/pylons/cli/internal/receipt"
-	"github.com/estebanforge/pylons/cli/internal/report"
+	"github.com/estebanforge/pylos/cli/internal/doctor"
+	"github.com/estebanforge/pylos/cli/internal/receipt"
+	"github.com/estebanforge/pylos/cli/internal/report"
 )
 
 // cmdDoctor audits ledger structure; exit 1 means error-grade

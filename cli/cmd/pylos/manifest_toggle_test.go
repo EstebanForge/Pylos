@@ -25,7 +25,7 @@ func TestManifestToggleDisablesGeneration(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylons.yaml"), []byte("version: 1\ngenerate: []\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	bin, err := filepath.Abs(filepath.Join("..", "..", "..", "pylons", "bin", "pylon"))
+	bin, err := filepath.Abs(filepath.Join("..", "..", "..", "pylons", "bin", "pylos"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -53,7 +53,7 @@ func TestManifestDefaultStillWrites(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylons.yaml"), []byte("version: 1\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	bin, err := filepath.Abs(filepath.Join("..", "..", "..", "pylons", "bin", "pylon"))
+	bin, err := filepath.Abs(filepath.Join("..", "..", "..", "pylons", "bin", "pylos"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -80,7 +80,7 @@ func TestUpdateBaselineFlagPath(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(kb, "plans", "bad.md"), []byte("no frontmatter\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	bin, err := filepath.Abs(filepath.Join("..", "..", "..", "pylons", "bin", "pylon"))
+	bin, err := filepath.Abs(filepath.Join("..", "..", "..", "pylons", "bin", "pylos"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -113,12 +113,12 @@ func TestSelfUpdateFlagPath(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(staged, "bin"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(staged, "bin", "pylon"), []byte("#!/bin/sh\n"), 0o755); err != nil {
+	if err := os.WriteFile(filepath.Join(staged, "bin", "pylos"), []byte("#!/bin/sh\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	seedManifest(t, staged, "1.1.0")
 
-	bin, err := filepath.Abs(filepath.Join("..", "..", "..", "pylons", "bin", "pylon"))
+	bin, err := filepath.Abs(filepath.Join("..", "..", "..", "pylons", "bin", "pylos"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -188,14 +188,14 @@ func seedManifest(t *testing.T, root, version string) {
 	t.Helper()
 	// Reuse the engine through the CLI so the manifest matches
 	// exactly what a release would ship.
-	bin, err := filepath.Abs(filepath.Join("..", "..", "..", "pylons", "bin", "pylon"))
+	bin, err := filepath.Abs(filepath.Join("..", "..", "..", "pylons", "bin", "pylos"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	args := []string{"manifest", "product", "--release-version", version, "--pylons", root}
 	// A staged tree carrying its binary pins it, the way a release does.
-	if _, err := os.Stat(filepath.Join(root, "bin", "pylon")); err == nil {
-		args = append(args, "--binary", runtime.GOOS+"-"+runtime.GOARCH+"="+filepath.Join(root, "bin", "pylon"))
+	if _, err := os.Stat(filepath.Join(root, "bin", "pylos")); err == nil {
+		args = append(args, "--binary", runtime.GOOS+"-"+runtime.GOARCH+"="+filepath.Join(root, "bin", "pylos"))
 	}
 	out, err := exec.Command(bin, args...).Output()
 	if err != nil {
@@ -322,11 +322,11 @@ func TestLintBaselineBannerNeverPollutesJSON(t *testing.T) {
 	gitRun("add", "-Af", ".")
 	gitRun("commit", "-qm", "kb")
 	// Absorb the advisory so the baseline actually suppresses something.
-	cmd := exec.Command("../../../pylons/bin/pylon", "lint", "--update-baseline", "--pylons", dir)
+	cmd := exec.Command("../../../pylons/bin/pylos", "lint", "--update-baseline", "--pylons", dir)
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("update-baseline: %v\n%s", err, out)
 	}
-	out, err := exec.Command("../../../pylons/bin/pylon", "lint", "--format=json", "--pylons", dir).Output()
+	out, err := exec.Command("../../../pylons/bin/pylos", "lint", "--format=json", "--pylons", dir).Output()
 	if err != nil {
 		t.Fatalf("lint with a suppressing baseline must exit 0: %v\n%s", err, out)
 	}
@@ -355,7 +355,7 @@ func TestLintRejectsStrayPositionals(t *testing.T) {
 func TestManifestProductPinsPlatformBinaries(t *testing.T) {
 	pwd, _ := os.Getwd()
 	repo := filepath.Dir(filepath.Dir(filepath.Dir(pwd)))
-	bin := filepath.Join(repo, "pylons", "bin", "pylon")
+	bin := filepath.Join(repo, "pylons", "bin", "pylos")
 	code, out, stderr := runPylon(t, repo, "manifest", "product",
 		"--release-version", "9.9.9", "--binary", "darwin-arm64="+bin, "--binary", "linux-amd64="+bin)
 	if code != 0 {

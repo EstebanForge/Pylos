@@ -6,8 +6,8 @@ package rules
 import (
 	"strings"
 
-	"github.com/estebanforge/pylons/cli/internal/report"
-	"github.com/estebanforge/pylons/cli/internal/resolve"
+	"github.com/estebanforge/pylos/cli/internal/report"
+	"github.com/estebanforge/pylos/cli/internal/resolve"
 )
 
 // scenarioRuleID is PYLON046: a slice plan's behavior contracts must

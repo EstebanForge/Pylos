@@ -9,7 +9,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/estebanforge/pylons/cli/internal/resolve"
+	"github.com/estebanforge/pylos/cli/internal/resolve"
 )
 
 func TestBuildVocabularyManifestMirrorsCompiledTables(t *testing.T) {

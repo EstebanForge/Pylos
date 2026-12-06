@@ -11,9 +11,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/estebanforge/pylons/cli/internal/config"
-	"github.com/estebanforge/pylons/cli/internal/resolve"
-	"github.com/estebanforge/pylons/cli/internal/rules"
+	"github.com/estebanforge/pylos/cli/internal/config"
+	"github.com/estebanforge/pylos/cli/internal/resolve"
+	"github.com/estebanforge/pylos/cli/internal/rules"
 )
 
 // Expansion adds at most this many terms to a query so rare component

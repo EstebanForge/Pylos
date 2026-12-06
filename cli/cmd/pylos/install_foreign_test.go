@@ -11,14 +11,14 @@ import (
 	"testing"
 )
 
-// writeStubBinary plants an executable bin/pylon so the missing-binary
+// writeStubBinary plants an executable bin/pylos so the missing-binary
 // refusal does not mask the behavior under test.
 func writeStubBinary(t *testing.T, root string) {
 	t.Helper()
 	if err := os.MkdirAll(filepath.Join(root, "bin"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(root, "bin", "pylon"), []byte("#!/bin/sh\n"), 0o755); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "bin", "pylos"), []byte("#!/bin/sh\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -61,7 +61,7 @@ func TestInstallBlocksWhenAllGateHooksAreForeign(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(root, "bin"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(root, "bin", "pylon"), []byte("#!/bin/sh\n"), 0o755); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "bin", "pylos"), []byte("#!/bin/sh\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 
@@ -87,7 +87,7 @@ func TestInstallMixedHooksStillSucceed(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(root, "bin"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(root, "bin", "pylon"), []byte("#!/bin/sh\n"), 0o755); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "bin", "pylos"), []byte("#!/bin/sh\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 
@@ -142,7 +142,7 @@ func TestInstallForceRecordsPreviousHooksPath(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(root, "bin"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(root, "bin", "pylon"), []byte("#!/bin/sh\n"), 0o755); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "bin", "pylos"), []byte("#!/bin/sh\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 
@@ -167,7 +167,7 @@ func TestInstallMixedHooksNamesTheChainLine(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(root, "bin"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(root, "bin", "pylon"), []byte("#!/bin/sh\n"), 0o755); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "bin", "pylos"), []byte("#!/bin/sh\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 
@@ -176,7 +176,7 @@ func TestInstallMixedHooksNamesTheChainLine(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("cmdInstall exit %d; want 0", code)
 	}
-	if !strings.Contains(out, "bin/pylon gate pre-commit || exit 1") {
+	if !strings.Contains(out, "bin/pylos gate pre-commit || exit 1") {
 		t.Fatalf("the mixed case must name the chain line, got: %s", out)
 	}
 }
@@ -219,7 +219,7 @@ func TestInstallRefusesMissingBinaryBeforeWiring(t *testing.T) {
 	if string(body) != "#!/bin/sh\necho foreign\n" {
 		t.Fatal("the foreign hook must stay untouched when the binary is missing")
 	}
-	if !strings.Contains(stderr, "bin/pylon missing") {
+	if !strings.Contains(stderr, "bin/pylos missing") {
 		t.Fatalf("the refusal must name the build step: %s", stderr)
 	}
 }

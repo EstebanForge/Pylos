@@ -12,12 +12,12 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/estebanforge/pylons/cli/internal/config"
-	"github.com/estebanforge/pylons/cli/internal/install"
-	"github.com/estebanforge/pylons/cli/internal/report"
-	"github.com/estebanforge/pylons/cli/internal/resolve"
-	"github.com/estebanforge/pylons/cli/internal/rules"
-	"github.com/estebanforge/pylons/cli/internal/version"
+	"github.com/estebanforge/pylos/cli/internal/config"
+	"github.com/estebanforge/pylos/cli/internal/install"
+	"github.com/estebanforge/pylos/cli/internal/report"
+	"github.com/estebanforge/pylos/cli/internal/resolve"
+	"github.com/estebanforge/pylos/cli/internal/rules"
+	"github.com/estebanforge/pylos/cli/internal/version"
 )
 
 const commitStampFile = "pylon-commit-stamp"
@@ -256,7 +256,7 @@ func gatePrePush(kbRoot string) int {
 		}
 	}
 	if fail {
-		fmt.Fprintln(os.Stderr, "pylon: manifests stale with frontmatter; run: bin/pylon manifest rules && bin/pylon manifest packages && bin/pylon manifest vocabulary")
+		fmt.Fprintln(os.Stderr, "pylon: manifests stale with frontmatter; run: bin/pylos manifest rules && bin/pylos manifest packages && bin/pylos manifest vocabulary")
 		return 1
 	}
 
@@ -517,7 +517,7 @@ func gateCodePreCommit(project string) int {
 	}
 	ledger := filepath.Clean(pointer)
 	if !install.BinaryPresent(ledger) {
-		fmt.Fprintf(os.Stderr, "pylon: code gate cannot run: %s missing (repair the ledger install, or drop the wiring: git config --local --unset pylons.root)\n", filepath.Join(ledger, "bin", "pylon"))
+		fmt.Fprintf(os.Stderr, "pylon: code gate cannot run: %s missing (repair the ledger install, or drop the wiring: git config --local --unset pylons.root)\n", filepath.Join(ledger, "bin", "pylos"))
 		return 2
 	}
 	cfg, err := config.Load(ledger)

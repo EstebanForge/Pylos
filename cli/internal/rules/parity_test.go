@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/estebanforge/pylons/cli/internal/config"
+	"github.com/estebanforge/pylos/cli/internal/config"
 )
 
 // newParityFixture builds a KB registering one project root, with a

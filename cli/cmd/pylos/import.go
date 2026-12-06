@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/estebanforge/pylons/cli/internal/resolve"
+	"github.com/estebanforge/pylos/cli/internal/resolve"
 	"gopkg.in/yaml.v3"
 )
 

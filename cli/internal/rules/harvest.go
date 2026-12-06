@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/estebanforge/pylons/cli/internal/config"
-	"github.com/estebanforge/pylons/cli/internal/resolve"
+	"github.com/estebanforge/pylos/cli/internal/config"
+	"github.com/estebanforge/pylos/cli/internal/resolve"
 )
 
 // SymbolCandidate is one exported symbol added by a merged PR.

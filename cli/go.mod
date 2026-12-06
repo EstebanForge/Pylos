@@ -1,4 +1,4 @@
-module github.com/estebanforge/pylons/cli
+module github.com/estebanforge/pylos/cli
 
 go 1.27.0
 

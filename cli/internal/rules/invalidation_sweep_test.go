@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/estebanforge/pylons/cli/internal/report"
+	"github.com/estebanforge/pylos/cli/internal/report"
 )
 
 // Invalidation sweep: a live record that still links to, or depends

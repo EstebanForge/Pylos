@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/estebanforge/pylons/cli/internal/report"
+	"github.com/estebanforge/pylos/cli/internal/report"
 )
 
 func initHistoryTestRepo(t *testing.T) string {

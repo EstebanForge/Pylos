@@ -16,7 +16,7 @@ func TestBypassCorpus(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	builtBin := filepath.Join(pwd, "..", "..", "..", "pylons", "bin", "pylon")
+	builtBin := filepath.Join(pwd, "..", "..", "..", "pylons", "bin", "pylos")
 	binBytes, err := os.ReadFile(builtBin)
 	if err != nil {
 		t.Fatalf("read built pylon binary: %v", err)
@@ -42,7 +42,7 @@ func TestBypassCorpus(t *testing.T) {
 		if err := os.MkdirAll(filepath.Join(repo, "bin"), 0o755); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(filepath.Join(repo, "bin", "pylon"), binBytes, 0o755); err != nil {
+		if err := os.WriteFile(filepath.Join(repo, "bin", "pylos"), binBytes, 0o755); err != nil {
 			t.Fatal(err)
 		}
 		if err := os.MkdirAll(filepath.Join(repo, "manifests"), 0o755); err != nil {
@@ -361,7 +361,7 @@ func TestBypassCorpus(t *testing.T) {
 
 func runInstalledPylon(t *testing.T, repo string, args ...string) (int, string, string) {
 	t.Helper()
-	cmd := exec.Command(filepath.Join(repo, "bin", "pylon"), args...)
+	cmd := exec.Command(filepath.Join(repo, "bin", "pylos"), args...)
 	cmd.Dir = repo
 	var stdout, stderr strings.Builder
 	cmd.Stdout = &stdout

@@ -6,9 +6,9 @@ import (
 	"testing"
 )
 
-// The installed pylon always lives inside its ledger (pylons/bin/pylon),
+// The installed pylon always lives inside its ledger (pylons/bin/pylos),
 // so when the cwd walk finds nothing the binary's own home names the
-// ledger. This makes `pylons/bin/pylon brief` work from the parent
+// ledger. This makes `pylons/bin/pylos brief` work from the parent
 // project root, which is how the README tells users to run it.
 func TestRootFromBinaryResolvesLedgerBesideBinary(t *testing.T) {
 	ledger := t.TempDir()

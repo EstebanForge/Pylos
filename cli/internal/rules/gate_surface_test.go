@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/estebanforge/pylons/cli/internal/report"
+	"github.com/estebanforge/pylos/cli/internal/report"
 )
 
 // gateKB builds a committed git repo holding a KB so gate-surface has a

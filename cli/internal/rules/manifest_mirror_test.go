@@ -10,8 +10,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/estebanforge/pylons/cli/internal/config"
-	"github.com/estebanforge/pylons/cli/internal/resolve"
+	"github.com/estebanforge/pylos/cli/internal/config"
+	"github.com/estebanforge/pylos/cli/internal/resolve"
 )
 
 // The JSON registries are documentation mirrors of sets the engine

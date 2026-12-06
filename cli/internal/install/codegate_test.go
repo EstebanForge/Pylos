@@ -62,7 +62,7 @@ func TestInstallCodeGateFreshRepo(t *testing.T) {
 	if !strings.Contains(shim, "--project \"app\"") {
 		t.Fatalf("shim does not pin the project alias: %s", shim)
 	}
-	if !strings.Contains(shim, filepath.Join(ledger, "bin", "pylon")) {
+	if !strings.Contains(shim, filepath.Join(ledger, "bin", "pylos")) {
 		t.Fatalf("shim does not embed the ledger binary path: %s", shim)
 	}
 	if info, err := os.Stat(shimPath); err != nil || info.Mode()&0o111 == 0 {

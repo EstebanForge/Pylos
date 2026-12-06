@@ -125,13 +125,13 @@ func TestEnforcedByCheckerFlagArtifact(t *testing.T) {
 }
 
 func TestCheckerFlagsMatchCLIDispatch(t *testing.T) {
-	src, err := os.ReadFile(filepath.Join("..", "..", "cmd", "pylon", "main.go"))
+	src, err := os.ReadFile(filepath.Join("..", "..", "cmd", "pylos", "main.go"))
 	if err != nil {
 		t.Fatalf("read cmd dispatch: %v", err)
 	}
 	for _, f := range checkerFlags {
 		if !strings.Contains(string(src), f) {
-			t.Fatalf("checkerFlags entry %s no longer exists in cmd/pylon dispatch; update the closed set", f)
+			t.Fatalf("checkerFlags entry %s no longer exists in cmd/pylos dispatch; update the closed set", f)
 		}
 	}
 }

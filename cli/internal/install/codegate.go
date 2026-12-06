@@ -10,8 +10,8 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/estebanforge/pylons/cli/internal/config"
-	"github.com/estebanforge/pylons/cli/internal/resolve"
+	"github.com/estebanforge/pylos/cli/internal/config"
+	"github.com/estebanforge/pylos/cli/internal/resolve"
 )
 
 // CodeHooksDir is the hooks directory the code-repo gate uses,

@@ -11,8 +11,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/estebanforge/pylons/cli/internal/report"
-	"github.com/estebanforge/pylons/cli/internal/resolve"
+	"github.com/estebanforge/pylos/cli/internal/report"
+	"github.com/estebanforge/pylos/cli/internal/resolve"
 	"gopkg.in/yaml.v3"
 )
 

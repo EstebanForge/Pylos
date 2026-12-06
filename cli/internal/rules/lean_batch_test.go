@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/estebanforge/pylons/cli/internal/report"
+	"github.com/estebanforge/pylos/cli/internal/report"
 )
 
 func leanFinding(t *testing.T, findings []report.Finding, ruleID string) report.Finding {

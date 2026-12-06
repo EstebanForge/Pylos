@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/estebanforge/pylons/cli/internal/config"
+	"github.com/estebanforge/pylos/cli/internal/config"
 )
 
 // stalenessProject builds a git project whose worktree and history

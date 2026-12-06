@@ -19,7 +19,7 @@ var windowsDriveRe = regexp.MustCompile(`^[A-Za-z]:`)
 
 // SelfUpdate applies a staged release to an installed pylon. The
 // staged directory holds the new KB skeleton (with its
-// manifests/product.json) plus the new binary at bin/pylon.
+// manifests/product.json) plus the new binary at bin/pylos.
 //
 // Three-way drift per product file: unmodified files are replaced,
 // user-modified files are never overwritten (the staged copy lands
@@ -173,9 +173,9 @@ func SelfUpdate(kbRoot, stagedDir string, force, dryRun bool) (UpdateResult, err
 		}
 	}
 
-	binName := "pylon"
+	binName := "pylos"
 	if runtime.GOOS == "windows" {
-		binName = "pylon.exe"
+		binName = "pylos.exe"
 	}
 	res.BinaryPath = "bin/" + binName
 	stagedBin := filepath.Join(stagedDir, "bin", binName)
@@ -333,9 +333,9 @@ func SelfUpdate(kbRoot, stagedDir string, force, dryRun bool) (UpdateResult, err
 	// The binary goes last: everything else must be in place before
 	// the tool that will run the next update is swapped.
 	if res.BinaryNew {
-		binName := "pylon"
+		binName := "pylos"
 		if runtime.GOOS == "windows" {
-			binName = "pylon.exe"
+			binName = "pylos.exe"
 		}
 		bin, err := os.ReadFile(filepath.Join(stagedDir, "bin", binName))
 		if err != nil {
@@ -385,7 +385,7 @@ func SelfUpdateRollback(kbRoot string, dryRun bool) (RollbackResult, error) {
 	if len(bm.BackedUp) == 0 && len(bm.Added) == 0 {
 		return res, fmt.Errorf("empty backup manifest")
 	}
-	if bm.BinaryPath != "" && bm.BinaryPath != "bin/pylon" && bm.BinaryPath != "bin/pylon.exe" {
+	if bm.BinaryPath != "" && bm.BinaryPath != "bin/pylos" && bm.BinaryPath != "bin/pylos.exe" {
 		return res, fmt.Errorf("unsafe backup binary path %q", bm.BinaryPath)
 	}
 	res.Version = bm.PreviousVersion

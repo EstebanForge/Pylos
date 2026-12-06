@@ -19,9 +19,9 @@ func TestSelfUpdateRollback(t *testing.T) {
 		t.Fatal("rollback without backup must fail")
 	}
 
-	binName := "pylon"
+	binName := "pylos"
 	if runtime.GOOS == "windows" {
-		binName = "pylon.exe"
+		binName = "pylos.exe"
 	}
 	oldBin := []byte("#!/bin/sh\necho 1.0.0\n")
 	write(t, filepath.Join(kb, "bin", binName), string(oldBin))

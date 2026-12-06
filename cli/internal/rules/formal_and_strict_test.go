@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/estebanforge/pylons/cli/internal/report"
+	"github.com/estebanforge/pylos/cli/internal/report"
 )
 
 func setupStrictAndFormalKB(t *testing.T, strictYAML, entityVerifiedBy, planVerifiedBy string) (kb, app string) {

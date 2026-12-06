@@ -3,7 +3,7 @@
 
 package rules
 
-import "github.com/estebanforge/pylons/cli/internal/report"
+import "github.com/estebanforge/pylos/cli/internal/report"
 
 // Remediate fills each finding's Remediation from the rule catalog fix
 // hint, so one render answers "how do I fix this" without an explain

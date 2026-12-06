@@ -7,7 +7,7 @@
 
 set -euo pipefail
 
-BIN="__PYLON_ROOT__/bin/pylon"
+BIN="__PYLON_ROOT__/bin/pylos"
 if [[ ! -x "$BIN" ]]; then
     echo "pylon: code gate cannot run: $BIN missing (repair the ledger install, or drop the wiring: git config --local --unset core.hooksPath pylons.root)" >&2
     exit 2

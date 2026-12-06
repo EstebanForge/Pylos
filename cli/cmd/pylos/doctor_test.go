@@ -11,12 +11,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/estebanforge/pylons/cli/internal/install"
+	"github.com/estebanforge/pylos/cli/internal/install"
 )
 
 // doctorLedger builds a git ledger whose product layer is complete
 // enough that doctor --fix can clear every error-grade finding: the
-// exact files exist, bin/pylon is executable, hooks are fixable, and
+// exact files exist, bin/pylos is executable, hooks are fixable, and
 // only the zone docs, keepers, and generated manifests are broken.
 func doctorLedger(t *testing.T) string {
 	t.Helper()
@@ -35,8 +35,8 @@ func doctorLedger(t *testing.T) string {
 	for _, rel := range install.ExactFiles() {
 		write(rel, rel+"\n")
 	}
-	write("bin/pylon", "#!/bin/sh\necho 0\n")
-	if err := os.Chmod(filepath.Join(dir, "bin", "pylon"), 0o755); err != nil {
+	write("bin/pylos", "#!/bin/sh\necho 0\n")
+	if err := os.Chmod(filepath.Join(dir, "bin", "pylos"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	write("manifests/rules.json", "{not json\n")

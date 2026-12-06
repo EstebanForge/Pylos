@@ -13,7 +13,7 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/estebanforge/pylons/cli/internal/resolve"
+	"github.com/estebanforge/pylos/cli/internal/resolve"
 )
 
 // Fusion weights are fixed in code on purpose: ranking must stay

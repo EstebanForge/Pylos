@@ -18,7 +18,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/estebanforge/pylons/cli/internal/resolve"
+	"github.com/estebanforge/pylos/cli/internal/resolve"
 )
 
 // StalenessWindow gates a new fetch: a state older than this launches

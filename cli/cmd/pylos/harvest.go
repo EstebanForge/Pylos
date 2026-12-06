@@ -8,8 +8,8 @@ import (
 	"os"
 	"strings"
 
-	"github.com/estebanforge/pylons/cli/internal/report"
-	"github.com/estebanforge/pylons/cli/internal/rules"
+	"github.com/estebanforge/pylos/cli/internal/report"
+	"github.com/estebanforge/pylos/cli/internal/rules"
 )
 
 // cmdHarvest renders the pr-harvest candidate artifact to stdout. The

@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/estebanforge/pylons/cli/internal/config"
+	"github.com/estebanforge/pylos/cli/internal/config"
 )
 
 // A checkout registered through a symlinked path and a query through the

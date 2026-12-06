@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/estebanforge/pylons/cli/internal/config"
+	"github.com/estebanforge/pylos/cli/internal/config"
 )
 
 func TestProofCoverageRatchet(t *testing.T) {

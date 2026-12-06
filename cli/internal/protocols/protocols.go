@@ -12,7 +12,7 @@ import (
 	"strings"
 	"text/template"
 
-	"github.com/estebanforge/pylons/cli/templates"
+	"github.com/estebanforge/pylos/cli/templates"
 )
 
 // ProjectInfo summarizes a registered project for protocol template rendering.

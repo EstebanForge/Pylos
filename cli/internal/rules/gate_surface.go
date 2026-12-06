@@ -9,8 +9,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/estebanforge/pylons/cli/internal/report"
-	"github.com/estebanforge/pylons/cli/internal/resolve"
+	"github.com/estebanforge/pylos/cli/internal/report"
+	"github.com/estebanforge/pylos/cli/internal/resolve"
 )
 
 // gateSurfaces is the closed set of files that decide what the checker

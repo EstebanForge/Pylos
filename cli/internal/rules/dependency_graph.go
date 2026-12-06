@@ -8,7 +8,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/estebanforge/pylons/cli/internal/config"
+	"github.com/estebanforge/pylos/cli/internal/config"
 )
 
 // GraphEdge is one actual import edge between two registered projects.

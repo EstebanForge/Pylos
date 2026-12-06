@@ -12,7 +12,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/estebanforge/pylons/cli/internal/report"
+	"github.com/estebanforge/pylos/cli/internal/report"
 )
 
 // A FORCED baseline lets a ledger adopt with known debt: findings

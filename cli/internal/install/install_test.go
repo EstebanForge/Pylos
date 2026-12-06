@@ -23,7 +23,7 @@ func stubBinary(t *testing.T, root string) {
 	if err := os.MkdirAll(filepath.Join(root, "bin"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	bin := filepath.Join(root, "bin", "pylon")
+	bin := filepath.Join(root, "bin", "pylos")
 	if err := os.WriteFile(bin, []byte("#!/bin/sh\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -141,7 +141,7 @@ func TestEnsureHooksBinaryMissing(t *testing.T) {
 		t.Fatalf("EnsureHooks: %v", err)
 	}
 	if res.BinaryOK {
-		t.Error("BinaryOK = true, want false when bin/pylon absent")
+		t.Error("BinaryOK = true, want false when bin/pylos absent")
 	}
 }
 

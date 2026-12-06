@@ -11,7 +11,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/estebanforge/pylons/cli/internal/install"
+	"github.com/estebanforge/pylos/cli/internal/install"
 )
 
 // Drift is the update working as designed, not a failure: the exit
@@ -37,7 +37,7 @@ func TestSelfUpdateDriftExitsWithReviewCode(t *testing.T) {
 	}
 	binBody := "#!/bin/sh\necho 1.1.0\n"
 	write(staged, "templates/one.md", "# shipped edition\n")
-	write(staged, "bin/pylon", binBody)
+	write(staged, "bin/pylos", binBody)
 	write(staged, "AGENTS.md", "# ledger rules\n")
 	write(staged, "LICENSE", "Apache-2.0\n")
 	write(staged, "NOTICE", "NOTICE\n")

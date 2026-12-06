@@ -17,7 +17,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/estebanforge/pylons/cli/internal/rules"
+	"github.com/estebanforge/pylos/cli/internal/rules"
 )
 
 // LineCap bounds the receipt; past it the oldest lines drop so the

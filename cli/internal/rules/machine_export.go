@@ -10,7 +10,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/estebanforge/pylons/cli/internal/resolve"
+	"github.com/estebanforge/pylos/cli/internal/resolve"
 )
 
 // ExportMachineTLA emits a deterministic TLA+ skeleton for all machines

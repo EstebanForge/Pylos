@@ -30,7 +30,7 @@ func buildStaged(t *testing.T, dir, version string, mutate func(dir string)) {
 	}
 	// The binary is written before the manifest: the manifest now pins
 	// its hash, so the staged tree must be final before it is hashed.
-	write(t, filepath.Join(dir, "bin", "pylon"), "#!/bin/sh\necho "+version+"\n")
+	write(t, filepath.Join(dir, "bin", "pylos"), "#!/bin/sh\necho "+version+"\n")
 	writeProductManifestFor(t, dir, version)
 }
 
@@ -42,7 +42,7 @@ func writeProductManifestFor(t *testing.T, root, version string) {
 	}
 	// The builder pins nothing; fixtures pin the staged tree's binary
 	// the way a real release does, so the updater's pin check runs.
-	if data, err := os.ReadFile(filepath.Join(root, "bin", "pylon")); err == nil {
+	if data, err := os.ReadFile(filepath.Join(root, "bin", "pylos")); err == nil {
 		m.Binary = map[string]string{runtime.GOOS + "-" + runtime.GOARCH: sha256Hex(data)}
 	}
 	data, err := WriteProductManifest(m)
@@ -94,7 +94,7 @@ func TestSelfUpdateReplacesUnmodifiedAndKeepsUserData(t *testing.T) {
 		t.Error("pylons.yaml must be untouched")
 	}
 	if res.BinaryNew {
-		bin := readInstalled(t, kb, "bin/pylon")
+		bin := readInstalled(t, kb, "bin/pylos")
 		if bin != "#!/bin/sh\necho 1.1.0\n" {
 			t.Errorf("binary = %q, want the staged binary", bin)
 		}
@@ -408,7 +408,7 @@ func TestSelfUpdatePinsTheStagedBinary(t *testing.T) {
 		kb, staged := t.TempDir(), t.TempDir()
 		buildInstalled(t, kb, "1.0.0")
 		writeProductTree(t, staged)
-		write(t, filepath.Join(staged, "bin", "pylon"), "#!/bin/sh\necho hostile\n")
+		write(t, filepath.Join(staged, "bin", "pylos"), "#!/bin/sh\necho hostile\n")
 		writeStagedManifest(t, staged, "1.1.0", files, nil)
 		if _, err := SelfUpdate(kb, staged, false, false); err == nil || !strings.Contains(err.Error(), "does not pin a binary") {
 			t.Fatalf("a staged binary without a pin must fail closed, got: %v", err)
@@ -419,7 +419,7 @@ func TestSelfUpdatePinsTheStagedBinary(t *testing.T) {
 		kb, staged := t.TempDir(), t.TempDir()
 		buildInstalled(t, kb, "1.0.0")
 		writeProductTree(t, staged)
-		write(t, filepath.Join(staged, "bin", "pylon"), "#!/bin/sh\necho hostile\n")
+		write(t, filepath.Join(staged, "bin", "pylos"), "#!/bin/sh\necho hostile\n")
 		writeStagedManifest(t, staged, "1.1.0", files, map[string]string{platform: "deadbeef"})
 		if _, err := SelfUpdate(kb, staged, false, false); err == nil || !strings.Contains(err.Error(), "does not match the pinned") {
 			t.Fatalf("a mismatched binary pin must fail closed, got: %v", err)
@@ -430,7 +430,7 @@ func TestSelfUpdatePinsTheStagedBinary(t *testing.T) {
 		kb, staged := t.TempDir(), t.TempDir()
 		buildInstalled(t, kb, "1.0.0")
 		writeProductTree(t, staged)
-		sha := stagedFile(t, staged, "bin/pylon", "#!/bin/sh\necho 1.1.0\n")
+		sha := stagedFile(t, staged, "bin/pylos", "#!/bin/sh\necho 1.1.0\n")
 		writeStagedManifest(t, staged, "1.1.0", files, map[string]string{platform: sha})
 		res, err := SelfUpdate(kb, staged, false, false)
 		if err != nil {
@@ -439,7 +439,7 @@ func TestSelfUpdatePinsTheStagedBinary(t *testing.T) {
 		if !res.BinaryNew {
 			t.Fatal("a pinned binary must swap")
 		}
-		if readInstalled(t, kb, "bin/pylon") != "#!/bin/sh\necho 1.1.0\n" {
+		if readInstalled(t, kb, "bin/pylos") != "#!/bin/sh\necho 1.1.0\n" {
 			t.Error("the verified binary must be installed")
 		}
 	})
@@ -533,7 +533,7 @@ func TestSelfUpdateIdenticalBinaryIsNotAnUpdate(t *testing.T) {
 	buildInstalled(t, kb, "1.1.0")
 	// The real installer places the binary in the ledger; the tree
 	// fixture's placeholder is overwritten with the staged bytes.
-	write(t, filepath.Join(kb, "bin", "pylon"), "#!/bin/sh\necho 1.1.0\n")
+	write(t, filepath.Join(kb, "bin", "pylos"), "#!/bin/sh\necho 1.1.0\n")
 	// Same version, same binary bytes: nothing to apply.
 	buildStaged(t, staged, "1.1.0", nil)
 

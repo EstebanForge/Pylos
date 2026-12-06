@@ -19,7 +19,7 @@ func TestListAndRenderEmbeddedReflect(t *testing.T) {
 
 	out, err := Render("reflect", Data{
 		Root:       "/tmp/kb",
-		Bin:        "./bin/pylon",
+		Bin:        "./bin/pylos",
 		Extensions: []string{"go", "typescript"},
 		Projects: []ProjectInfo{
 			{Alias: "core-api", Ref: "main", Tier: "core"},
@@ -28,7 +28,7 @@ func TestListAndRenderEmbeddedReflect(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Render(reflect) failed: %v", err)
 	}
-	for _, want := range []string{"Reflection Time", "/tmp/kb", "core-api", "go, typescript", "./bin/pylon lint", "DNNNN-slug.md"} {
+	for _, want := range []string{"Reflection Time", "/tmp/kb", "core-api", "go, typescript", "./bin/pylos lint", "DNNNN-slug.md"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("expected rendered reflect to contain %q", want)
 		}
@@ -36,7 +36,7 @@ func TestListAndRenderEmbeddedReflect(t *testing.T) {
 
 	customPrefix, err := Render("reflect", Data{
 		Root:           "/tmp/kb",
-		Bin:            "./bin/pylon",
+		Bin:            "./bin/pylos",
 		DecisionPrefix: "A",
 	}, "")
 	if err != nil {

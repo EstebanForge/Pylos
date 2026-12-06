@@ -14,7 +14,7 @@ import (
 
 // codeGateKB builds a ledger that maps app to a separate code repo and
 // declares an accepted plan whose contract.editing covers repo://app/src/a.go.
-// The ledger carries a copy of the built binary at bin/pylon, as a real
+// The ledger carries a copy of the built binary at bin/pylos, as a real
 // install would.
 func codeGateKB(t *testing.T) (ledger, code string) {
 	t.Helper()
@@ -37,14 +37,14 @@ func codeGateKB(t *testing.T) (ledger, code string) {
 	if err := os.WriteFile(filepath.Join(ledger, "plans", "ship.md"), []byte(plan), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	src, err := os.ReadFile(filepath.Join(pwd, "..", "..", "..", "pylons", "bin", "pylon"))
+	src, err := os.ReadFile(filepath.Join(pwd, "..", "..", "..", "pylons", "bin", "pylos"))
 	if err != nil {
 		t.Fatalf("read built binary (build before go test): %v", err)
 	}
 	if err := os.MkdirAll(filepath.Join(ledger, "bin"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(ledger, "bin", "pylon"), src, 0o755); err != nil {
+	if err := os.WriteFile(filepath.Join(ledger, "bin", "pylos"), src, 0o755); err != nil {
 		t.Fatal(err)
 	}
 	if out, err := exec.Command("git", "-C", codeDir, "init", "-q").CombinedOutput(); err != nil {
@@ -90,7 +90,7 @@ func TestGateCodePreCommitNoPointerWarnsAndPasses(t *testing.T) {
 func TestGateCodePreCommitMissingBinaryFailsClosed(t *testing.T) {
 	ledger, code := codeGateKB(t)
 	setCodePointer(t, code, ledger)
-	if err := os.Remove(filepath.Join(ledger, "bin", "pylon")); err != nil {
+	if err := os.Remove(filepath.Join(ledger, "bin", "pylos")); err != nil {
 		t.Fatal(err)
 	}
 	stageCodeFile(t, code, "src/a.go", "package a\n")

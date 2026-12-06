@@ -138,7 +138,7 @@ func runPylonStdin(t *testing.T, dir, stdin string, args ...string) (int, string
 	if err != nil {
 		t.Fatal(err)
 	}
-	bin := filepath.Join(pwd, "..", "..", "..", "pylons", "bin", "pylon")
+	bin := filepath.Join(pwd, "..", "..", "..", "pylons", "bin", "pylos")
 	cmd := exec.Command(bin, args...)
 	cmd.Dir = dir
 	cmd.Stdin = strings.NewReader(stdin)

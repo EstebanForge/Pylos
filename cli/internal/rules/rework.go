@@ -14,8 +14,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/estebanforge/pylons/cli/internal/config"
-	"github.com/estebanforge/pylons/cli/internal/resolve"
+	"github.com/estebanforge/pylos/cli/internal/config"
+	"github.com/estebanforge/pylos/cli/internal/resolve"
 )
 
 // ErrPackageNotFound names a --package filter that matches no package

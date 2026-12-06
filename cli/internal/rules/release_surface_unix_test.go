@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/estebanforge/pylons/cli/internal/report"
+	"github.com/estebanforge/pylos/cli/internal/report"
 )
 
 func TestReleaseSurfaceFifoLockfileNoHang(t *testing.T) {
