@@ -15,7 +15,10 @@ import (
 
 // The commit gate and lint must agree on every rule family a ledger
 // can carry: what the gate blocks, lint must also report as FORCED,
-// so a ledger can never pass one and die on the other. Two families
+// so a ledger can never pass one and die on the other. The gate side
+// asserts exit 1 plus the family's rule ID in gate output; the lint
+// side asserts the exact FORCED set, so the pair pins "same findings,
+// same families" without parsing gate human output. Two families
 // are gate-only by design and are pinned as exempt here: history rules
 // (PYLON074-076) read commit-range state lint never sees, and the
 // commit-in-transit check (PYLON073) reads index state, not corpus

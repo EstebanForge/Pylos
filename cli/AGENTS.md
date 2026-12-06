@@ -27,7 +27,7 @@ The `cmd/pylos` tests exec the built binary at `pylon/bin/pylos`; `go test` neve
 ## Regression tests and quirk guards
 
 - Name every FORCED-grade bug regression test after the rule it pins: `TestRegression_PYLON0xx_<slug>`, in the package that owns the defect, and open its body with a `// Quirk: quirks/<file>.md` comment pointing at the ledger quirk that records the trap.
-- A quirk with `guard: test` must carry `verified_by: <path>_test.go::<TestName>` against a registered project, so PYLON078 resolves the pointer and fails when the test is renamed or deleted. PYLON078 grants new quirks a 30-day grace; shipped quirks must resolve.
+- A quirk with `guard: test` must carry `verified_by: repo://<project>/<path>_test.go::<TestName>` against a registered project, so PYLON078 resolves the pointer and fails when the test is renamed or deleted. PYLON078 grants new quirks a 30-day grace; shipped quirks must resolve.
 
 ## Rules
 

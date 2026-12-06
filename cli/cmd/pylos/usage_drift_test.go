@@ -140,9 +140,13 @@ func dispatchCommandSet(t *testing.T) map[string]bool {
 	}
 	region := src[start : lintIdx+endRel]
 	set := map[string]bool{}
-	caseRe := regexp.MustCompile(`(?m)^\tcase "([a-z][a-z-]*)`)
+	caseRe := regexp.MustCompile(`(?m)^\tcase ([^:]+):`)
+	nameRe := regexp.MustCompile(`"([a-z][a-z-]*)"`)
 	for _, m := range caseRe.FindAllStringSubmatch(region, -1) {
-		set[m[1]] = true
+		// multi-name cases (case "a", "b":) contribute every literal
+		for _, n := range nameRe.FindAllStringSubmatch(m[1], -1) {
+			set[n[1]] = true
+		}
 	}
 	ifRe := regexp.MustCompile(`(?m)^\tif cmd == "([a-z][a-z-]*)`)
 	for _, m := range ifRe.FindAllStringSubmatch(src, -1) {
