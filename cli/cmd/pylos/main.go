@@ -59,15 +59,15 @@ Usage:
   pylos review history [--base <ref>] [--format=human|json|sarif] [--json] [--pylon <path>]
   pylos review annotations --from <file|-> [--path-prefix <p>] [--format=human|json] [--json] [--pylon <path>]
   pylos harvest pr --diff <patch|-> [--metadata <json>] [--pylon <path>]
-  pylos gate <pre-commit|pre-push|code-pre-commit> [--project <alias>]
+  pylos gate <pre-commit|pre-push|prepare-commit-msg|code-pre-commit> [--project <alias>]
   pylos sync             [--detached] [--pylon <path>]
   pylos review-brief <plan> [--stdout] [--base <ref>] [--validate <file> | --validate-resolutions <file>] [--format=human|json] [--pylon <path>]
-  pylos protocol [list|<name>] [--template <path>] [--pylon <path>]
+  pylos protocol [list|agent|<name>] [--template <path>] [--pylon <path>]
   pylos reflect          [--template <path>] [--pylon <path>]
   pylos extensions [list|schema] [--format=human|json] [--json] [--pylon <path>]
   pylos map              [--type <t>] [--package <p>] [--tag <t>] [--status <s>] [--folder <dir>] [--query <q>] [--limit <n>] [--all] [--format=human|json] [--json] [--pylon <path>]
   pylos search <query>   [--limit <n>] [--all] [--format=human|json] [--json] [--pylon <path>]
-  pylos manifest [rules|packages|product] [--check] [--release-version <v>] [--binary <os-arch>=<file>]... [--pylon <path>]
+  pylos manifest [rules|packages|vocabulary|product] [--check] [--release-version <v>] [--binary <os-arch>=<file>]... [--pylon <path>]
   pylos self-update --from <staged-release-dir> [--dry-run] [--force] [--pylon <path>]
   pylos self-update --rollback [--dry-run] [--pylon <path>]
   pylos doctor           [--fix] [--format=human|json] [--pylon <path>]
@@ -81,7 +81,8 @@ Exit codes:
   0 Clean or advisory-only
   1 Blocking findings present
   2 Usage error
-  3 Cannot locate Pylos root`
+  3 Cannot locate Pylos root
+  4 Update applied with drift (self-update: your edits were kept, review the .pylons-new copies)`
 
 const aiurArt = `               /\
               /  \
@@ -619,7 +620,7 @@ func run(args []string) int {
 
 	case "review":
 		if len(rest) == 0 {
-			fmt.Fprintln(os.Stderr, "pylon: review requires subcommand: plan | postmortem | staleness | ratchet | rework | trends | merge-danger | release-surface | gate-surface | history | annotations | retro")
+			fmt.Fprintln(os.Stderr, "pylon: review requires subcommand: plan | postmortem | staleness | ratchet | rework | trends | merge-danger | release-surface | gate-surface | history | annotations")
 			return 2
 		}
 		switch rest[0] {
