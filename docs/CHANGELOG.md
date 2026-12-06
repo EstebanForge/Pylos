@@ -12,7 +12,7 @@ Notable changes to the Pylos format and `pylos` CLI.
 
 ## 2026-12-06
 
-- 2.0.0: Renamed the product, repository (`EstebanForge/Pylos`), Go module (`github.com/estebanforge/pylos/cli`), release assets (`pylos-<tag>-*`, `pylos-kb-<tag>.tar.gz`), and CLI binary (`pylos`). Singularized ledger identifiers to `pylon/`, `--pylon`, `manifests/pylon.yaml`, `pylon.root`, `pylon-docs/`, and `PYLOS_*` environment variables while keeping `PYLON0xx` rule IDs unchanged. Migration steps live in `docs/UPDATING.md`.
+- 1.1.0: Renamed the product, repository (`EstebanForge/Pylos`), Go module (`github.com/estebanforge/pylos/cli`), release assets (`pylos-<tag>-*`, `pylos-kb-<tag>.tar.gz`), and CLI binary (`pylos`). Singularized ledger identifiers to `pylon/`, `--pylon`, `manifests/pylon.yaml`, `pylon.root`, `pylon-docs/`, and `PYLOS_*` environment variables while keeping `PYLON0xx` rule IDs unchanged. Migration steps live in `docs/UPDATING.md`.
 
 ## 2026-12-05
 

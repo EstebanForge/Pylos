@@ -97,11 +97,11 @@ Releases after 1.0.2 drop the decisions archive flow. The `decisions/` status vo
 
 If your ledger has a `decisions/archive/` folder, delete the files in it; git keeps the history. Decisions still carrying `status: superseded` or `status: deprecated` fail lint until they are gone.
 
-## 10. Migrating from Pylons 1.x to Pylos 2.0
+## 10. Migrating from Pylons 1.0.x to Pylos 1.1.0
 
-Pylos 2.0.0 renames the product, repository (`EstebanForge/Pylos`), Go module (`github.com/estebanforge/pylos/cli`), and binary (`pylos`). The ledger unit stays `pylon` (`PYLON0xx` rule IDs are unchanged), while ledger identifiers singularize: `--pylon`, `manifests/pylon.yaml`, `pylon.root`, `pylon-docs/`, and `PYLOS_*` environment variables.
+Pylos 1.1.0 renames the product, repository (`EstebanForge/Pylos`), Go module (`github.com/estebanforge/pylos/cli`), and binary (`pylos`). The ledger unit stays `pylon` (`PYLON0xx` rule IDs are unchanged), while ledger identifiers singularize: `--pylon`, `manifests/pylon.yaml`, `pylon.root`, `pylon-docs/`, and `PYLOS_*` environment variables.
 
-To upgrade an existing 1.x ledger in place:
+To upgrade an existing 1.0.x ledger in place:
 
 1. Rename `manifests/pylons.yaml` to `manifests/pylon.yaml` (and `manifests/pylons.example.yaml` to `manifests/pylon.example.yaml`, if present).
 2. Run the piped installer against the ledger directory (or `install.sh --bin-only <ledger>`), then run `./bin/pylos install --force` to refresh `.githooks/` for `bin/pylos`.
