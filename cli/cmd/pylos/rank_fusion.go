@@ -128,7 +128,7 @@ func rerank(hits []resolve.BM25Result, byPath map[string]docEntry, projs []strin
 // queryProjectAliases returns the registered project aliases whose roots
 // contain the working directory, so proximity ranking reflects where the
 // query runs from. Both sides resolve through Abs and EvalSymlinks so a
-// relative --pylons root or a symlinked checkout still matches.
+// relative --pylon root or a symlinked checkout still matches.
 func queryProjectAliases(kbRoot string) []string {
 	cfg := loadConfigOrWarn(kbRoot)
 	cwd, err := os.Getwd()

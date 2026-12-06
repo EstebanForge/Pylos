@@ -22,7 +22,7 @@ func receiptLedger(t *testing.T, root string, receipts bool) string {
 	if receipts {
 		cfg = "version: 1\nschemes: []\nreceipts: true\n"
 	}
-	if err := os.WriteFile(filepath.Join(ledger, "manifests", "pylons.yaml"), []byte(cfg), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(ledger, "manifests", "pylon.yaml"), []byte(cfg), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	doc := func(rel, title string) {

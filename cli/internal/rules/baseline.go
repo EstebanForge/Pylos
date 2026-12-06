@@ -67,11 +67,11 @@ var baselineExemptRules = map[string]bool{
 
 // UpdateBaseline writes the current FORCED findings as the accepted
 // set. A config-error finding is never recorded: a broken
-// manifests/pylons.yaml must always block.
+// manifests/pylon.yaml must always block.
 func UpdateBaseline(kbRoot string, findings []report.Finding) error {
 	counts := map[string]*BaselineEntry{}
 	for _, f := range findings {
-		if f.Grade != report.GradeForced || f.File == "manifests/pylons.yaml" || baselineExemptRules[f.RuleID] {
+		if f.Grade != report.GradeForced || f.File == "manifests/pylon.yaml" || baselineExemptRules[f.RuleID] {
 			continue
 		}
 		if e, ok := counts[baselineKey(f)]; ok {
@@ -139,7 +139,7 @@ func ApplyBaseline(kbRoot string, findings []report.Finding) (kept []report.Find
 	kept = findings[:0:0]
 	for _, f := range findings {
 		key := baselineKey(f)
-		if f.Grade == report.GradeForced && f.File != "manifests/pylons.yaml" && !baselineExemptRules[f.RuleID] && matched[key] < budget[key] {
+		if f.Grade == report.GradeForced && f.File != "manifests/pylon.yaml" && !baselineExemptRules[f.RuleID] && matched[key] < budget[key] {
 			matched[key]++
 			accepted++
 			continue

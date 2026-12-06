@@ -11,25 +11,25 @@ import (
 
 func TestCLIMergeDangerRequireRollbackNote(t *testing.T) {
 	kb := t.TempDir()
-	writeTestFile(t, filepath.Join(kb, "manifests", "pylons.yaml"), "version: 1\nrequire_rollback_note: true\n")
+	writeTestFile(t, filepath.Join(kb, "manifests", "pylon.yaml"), "version: 1\nrequire_rollback_note: true\n")
 
 	missing := filepath.Join(t.TempDir(), "missing.md")
 	writeTestFile(t, missing, "Merge danger: one-way | blast radius: schema\n\nData migration: none\n")
-	if code := run([]string{"review", "merge-danger", "--body", missing, "--pylons", kb}); code != 1 {
+	if code := run([]string{"review", "merge-danger", "--body", missing, "--pylon", kb}); code != 1 {
 		t.Fatalf("expected exit 1 on missing Rollback: under the config knob, got %d", code)
 	}
 
 	valid := filepath.Join(t.TempDir(), "valid.md")
 	writeTestFile(t, valid, "Merge danger: one-way | blast radius: schema\n\nData migration: none\n\nRollback: revert migration\n")
-	if code := run([]string{"review", "merge-danger", "--body", valid, "--pylons", kb}); code != 0 {
+	if code := run([]string{"review", "merge-danger", "--body", valid, "--pylon", kb}); code != 0 {
 		t.Fatalf("expected exit 0 with Rollback:, got %d", code)
 	}
 }
 
 func TestCLISelfUpdateRollback(t *testing.T) {
 	kb := t.TempDir()
-	writeTestFile(t, filepath.Join(kb, "manifests", "pylons.yaml"), "version: 1\n")
-	if code := run([]string{"self-update", "--rollback", "--pylons", kb}); code != 2 {
+	writeTestFile(t, filepath.Join(kb, "manifests", "pylon.yaml"), "version: 1\n")
+	if code := run([]string{"self-update", "--rollback", "--pylon", kb}); code != 2 {
 		t.Fatalf("expected exit 2 when no backup exists, got %d", code)
 	}
 
@@ -40,21 +40,21 @@ func TestCLISelfUpdateRollback(t *testing.T) {
 	writeTestFile(t, filepath.Join(kb, "_pylons-backup", "latest"), "1.0.0\n")
 	writeTestFile(t, filepath.Join(kb, "_pylons-backup", "1.0.0", "templates", "a.md"), "v1\n")
 	// Missing backup.json must exit 2.
-	if code := run([]string{"self-update", "--rollback", "--pylons", kb}); code != 2 {
+	if code := run([]string{"self-update", "--rollback", "--pylon", kb}); code != 2 {
 		t.Fatalf("expected exit 2 on missing backup.json, got %d", code)
 	}
-	if code := run([]string{"self-update", "--rollback", "--dry-run", "--pylons", kb}); code != 2 {
+	if code := run([]string{"self-update", "--rollback", "--dry-run", "--pylon", kb}); code != 2 {
 		t.Fatalf("expected exit 2 on missing backup.json with --dry-run, got %d", code)
 	}
 }
 
 func TestCLIReviewTrends(t *testing.T) {
 	kb := t.TempDir()
-	writeTestFile(t, filepath.Join(kb, "manifests", "pylons.yaml"), "version: 1\n")
-	if code := run([]string{"review", "trends", "--format=sarif", "--pylons", kb}); code != 2 {
+	writeTestFile(t, filepath.Join(kb, "manifests", "pylon.yaml"), "version: 1\n")
+	if code := run([]string{"review", "trends", "--format=sarif", "--pylon", kb}); code != 2 {
 		t.Fatalf("expected exit 2 on sarif format, got %d", code)
 	}
-	if code := run([]string{"review", "trends", "--window", "bad", "--pylons", kb}); code != 2 {
+	if code := run([]string{"review", "trends", "--window", "bad", "--pylon", kb}); code != 2 {
 		t.Fatalf("expected exit 2 on invalid window, got %d", code)
 	}
 }

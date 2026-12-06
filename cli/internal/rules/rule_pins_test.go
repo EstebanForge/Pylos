@@ -81,7 +81,7 @@ func TestPYLON037StaleBranchMention(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(kb, "manifests"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylons.yaml"),
+	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylon.yaml"),
 		[]byte("version: 1\nprojects:\n  svc:\n    path: svc\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}

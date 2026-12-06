@@ -25,7 +25,7 @@ func TestImportScaffolder(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write(filepath.Join("manifests", "pylons.yaml"), "version: 1\nschemes: []\n")
+	write(filepath.Join("manifests", "pylon.yaml"), "version: 1\nschemes: []\n")
 	src := filepath.Join(t.TempDir(), "old-notes.md")
 	if err := os.WriteFile(src, []byte("# Old notes\n\nLegacy body kept verbatim.\n"), 0o644); err != nil {
 		t.Fatal(err)
@@ -126,7 +126,7 @@ func TestImportOkfProfile(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write(filepath.Join("manifests", "pylons.yaml"), "version: 1\nschemes: []\n")
+	write(filepath.Join("manifests", "pylon.yaml"), "version: 1\nschemes: []\n")
 	// Zone entry points that link every imported doc, so the
 	// lint-clean assertions judge the import, not fixture hygiene.
 	// Markdown links resolve doc-dir-relative, which is what the

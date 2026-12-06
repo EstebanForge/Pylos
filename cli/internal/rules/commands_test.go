@@ -14,7 +14,7 @@ func TestCheckPlanContract(t *testing.T) {
 	kb := t.TempDir()
 	proj := t.TempDir()
 	mustWrite(t, filepath.Join(proj, "api.go"), "package api\nfunc Serve() {}\n")
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: "+proj+"\n    ref: main\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: "+proj+"\n    ref: main\n")
 	planPath := filepath.Join(kb, "plans/feat-serve.md")
 	mustWrite(t, planPath, `---
 title: "Serve"
@@ -73,7 +73,7 @@ func TestReviewPlanAndPostmortem(t *testing.T) {
 	kb := t.TempDir()
 	proj := t.TempDir()
 	mustWrite(t, filepath.Join(proj, "auth/login.go"), "package auth\n")
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nprojects:\n  svc:\n    path: "+proj+"\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nprojects:\n  svc:\n    path: "+proj+"\n")
 
 	mustWrite(t, filepath.Join(kb, "proposals/feature-x.md"), `---
 title: "Feature X"
@@ -151,7 +151,7 @@ func TestPlanProposalsAreReviewed(t *testing.T) {
 	kb := t.TempDir()
 	proj := t.TempDir()
 	mustWrite(t, filepath.Join(proj, "auth/login.go"), "package auth\n")
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nprojects:\n  svc:\n    path: "+proj+"\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nprojects:\n  svc:\n    path: "+proj+"\n")
 
 	mustWrite(t, filepath.Join(kb, "plans/proposals/feature-x.md"), `---
 title: "Feature X"
@@ -174,7 +174,7 @@ Missing sections.
 
 func TestLintReviewsPlanProposals(t *testing.T) {
 	kb := t.TempDir()
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\n")
 	mustWrite(t, filepath.Join(kb, "plans/proposals/feature-x.md"), `---
 title: "Feature X"
 type: plan

@@ -18,7 +18,7 @@ import (
 
 // The product layer is everything Pylons ships and may replace on
 // update. Everything else in an installed pylon is user state and
-// the updater never touches it: zone documents, manifests/pylons.yaml
+// the updater never touches it: zone documents, manifests/pylon.yaml
 // and the generated manifests users own (baseline, ratchet, packages),
 // AGENTS.project.md, user extensions, .git, .githooks content.
 //
@@ -36,7 +36,7 @@ var productExactFiles = []string{
 	"manifests/parity.json",
 	"manifests/extensions.example.json",
 	"manifests/packages.example.json",
-	"manifests/pylons.example.yaml",
+	"manifests/pylon.example.yaml",
 }
 
 // docZones is every top-level zone that ships an AGENTS.md entry

@@ -104,10 +104,10 @@ func TestScanDocsSkipsNestedLedgers(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	seed("manifests/pylons.yaml", "version: 1\n")
+	seed("manifests/pylon.yaml", "version: 1\n")
 	seed("decisions/d-root.md", "---\ntitle: Root\ntype: decision\nstatus: accepted\n---\n\n# Root\n")
 	// A nested ledger inside this one: its docs belong to it alone.
-	seed("child/manifests/pylons.yaml", "version: 1\n")
+	seed("child/manifests/pylon.yaml", "version: 1\n")
 	seed("child/quirks/d-child.md", "---\ntitle: Child\ntype: quirk\nstatus: active\n---\n\n# Child\n")
 
 	got := scanDocs(kb, false)
@@ -122,7 +122,7 @@ func TestScanDocsSkipsNestedLedgers(t *testing.T) {
 }
 
 func TestScanDocsTreatsDirectoryManifestAsContent(t *testing.T) {
-	// A directory named manifests/pylons.yaml is not a ledger marker:
+	// A directory named manifests/pylon.yaml is not a ledger marker:
 	// lint and the doc index must agree and both descend.
 	kb := t.TempDir()
 	seed := func(rel string, body []byte, dir bool) {
@@ -141,8 +141,8 @@ func TestScanDocsTreatsDirectoryManifestAsContent(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	seed("manifests/pylons.yaml", []byte("version: 1\n"), false)
-	seed("quirks/sub/manifests/pylons.yaml", nil, true)
+	seed("manifests/pylon.yaml", []byte("version: 1\n"), false)
+	seed("quirks/sub/manifests/pylon.yaml", nil, true)
 	seed("quirks/sub/q.md", []byte("---\ntitle: q\ntype: quirk\nstatus: active\n---\n\n# q\n"), false)
 
 	got := scanDocs(kb, false)
@@ -153,6 +153,6 @@ func TestScanDocsTreatsDirectoryManifestAsContent(t *testing.T) {
 		}
 	}
 	if !found {
-		t.Fatal("a directory named manifests/pylons.yaml is not a ledger: scanDocs must descend")
+		t.Fatal("a directory named manifests/pylon.yaml is not a ledger: scanDocs must descend")
 	}
 }

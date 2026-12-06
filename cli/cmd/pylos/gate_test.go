@@ -22,7 +22,7 @@ func gateKB(t *testing.T) string {
 	if err := os.MkdirAll(filepath.Join(dir, "quirks"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "manifests", "pylons.yaml"), []byte("version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: svc\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "manifests", "pylon.yaml"), []byte("version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: svc\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.MkdirAll(filepath.Join(dir, "svc"), 0o755); err != nil {
@@ -59,13 +59,13 @@ func gateKB(t *testing.T) string {
 	gitRun("add", "-Af", ".")
 	gitRun("commit", "-qm", "kb")
 	// Regenerate the manifests so the committed ones are fresh.
-	if code := run([]string{"manifest", "rules", "--pylons", dir}); code != 0 {
+	if code := run([]string{"manifest", "rules", "--pylon", dir}); code != 0 {
 		t.Fatalf("manifest rules: %d", code)
 	}
-	if code := run([]string{"manifest", "packages", "--pylons", dir}); code != 0 {
+	if code := run([]string{"manifest", "packages", "--pylon", dir}); code != 0 {
 		t.Fatalf("manifest packages: %d", code)
 	}
-	if code := run([]string{"manifest", "vocabulary", "--pylons", dir}); code != 0 {
+	if code := run([]string{"manifest", "vocabulary", "--pylon", dir}); code != 0 {
 		t.Fatalf("manifest vocabulary: %d", code)
 	}
 	gitRun("add", "-Af", ".")
@@ -75,17 +75,17 @@ func gateKB(t *testing.T) string {
 
 func TestGateDispatchRequiresStage(t *testing.T) {
 	dir := gateKB(t)
-	if code := run([]string{"gate", "--pylons", dir}); code != 2 {
+	if code := run([]string{"gate", "--pylon", dir}); code != 2 {
 		t.Fatalf("gate without a stage must exit 2, got %d", code)
 	}
-	if code := run([]string{"gate", "nonsense", "--pylons", dir}); code != 2 {
+	if code := run([]string{"gate", "nonsense", "--pylon", dir}); code != 2 {
 		t.Fatalf("gate with an unknown stage must exit 2, got %d", code)
 	}
 }
 
 func TestGatePrePushCleanPasses(t *testing.T) {
 	dir := gateKB(t)
-	if code := run([]string{"gate", "pre-push", "--pylons", dir}); code != 0 {
+	if code := run([]string{"gate", "pre-push", "--pylon", dir}); code != 0 {
 		t.Fatalf("a clean gate pre-push must exit 0, got %d", code)
 	}
 }
@@ -96,7 +96,7 @@ func TestGatePrePushBlocksOnStaleManifest(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "packages", "svc.md"), []byte("---\ntitle: Svc\ntype: package\nstatus: deprecated\npackage: svc\nrepo: repo://svc\ntier: service\ncreated: 2026-11-01\nupdated: 2026-11-21\nowners: [o]\ncomponents: [svc]\ndepends_on: []\nexposes:\n  - kind: go-symbol\n    id: repo://svc/main.go::Run\ndescription: d\ntags: [p]\n---\n\n# Svc\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if code := run([]string{"gate", "pre-push", "--pylons", dir}); code != 1 {
+	if code := run([]string{"gate", "pre-push", "--pylon", dir}); code != 1 {
 		t.Fatalf("a stale manifest must block the push gate, got %d", code)
 	}
 }
@@ -120,7 +120,7 @@ func TestGatePreCommitAutoStagesManifests(t *testing.T) {
 	if out, err := g.CombinedOutput(); err != nil {
 		t.Fatalf("add: %v\n%s", err, out)
 	}
-	if code := run([]string{"gate", "pre-commit", "--pylons", dir}); code != 0 {
+	if code := run([]string{"gate", "pre-commit", "--pylon", dir}); code != 0 {
 		t.Fatalf("pre-commit must pass and auto-stage, got %d", code)
 	}
 	out, err := exec.Command("git", "-C", dir, "diff", "--cached", "--name-only").CombinedOutput()
@@ -138,7 +138,7 @@ func runPylonStdin(t *testing.T, dir, stdin string, args ...string) (int, string
 	if err != nil {
 		t.Fatal(err)
 	}
-	bin := filepath.Join(pwd, "..", "..", "..", "pylons", "bin", "pylos")
+	bin := filepath.Join(pwd, "..", "..", "..", "pylon", "bin", "pylos")
 	cmd := exec.Command(bin, args...)
 	cmd.Dir = dir
 	cmd.Stdin = strings.NewReader(stdin)
@@ -171,7 +171,7 @@ func TestGatePreCommitBlocksPartiallyStagedMarkdown(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	code, stdout, stderr := runPylonStdin(t, dir, "", "gate", "pre-commit", "--pylons", dir)
+	code, stdout, stderr := runPylonStdin(t, dir, "", "gate", "pre-commit", "--pylon", dir)
 	if code != 1 {
 		t.Fatalf("partially staged markdown must block pre-commit, got %d\nstdout=%s\nstderr=%s", code, stdout, stderr)
 	}
@@ -183,7 +183,7 @@ func TestGatePreCommitBlocksPartiallyStagedMarkdown(t *testing.T) {
 	if out, err := exec.Command("git", "-C", dir, "add", "quirks/q.md").CombinedOutput(); err != nil {
 		t.Fatalf("git add: %v\n%s", err, out)
 	}
-	if code, stdout, stderr := runPylonStdin(t, dir, "", "gate", "pre-commit", "--pylons", dir); code != 0 {
+	if code, stdout, stderr := runPylonStdin(t, dir, "", "gate", "pre-commit", "--pylon", dir); code != 0 {
 		t.Fatalf("fully staged markdown must pass pre-commit, got %d\nstdout=%s\nstderr=%s", code, stdout, stderr)
 	}
 }
@@ -196,7 +196,7 @@ func TestGatePreCommitBlocksUntrackedPackageDoc(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	code, stdout, stderr := runPylonStdin(t, dir, "", "gate", "pre-commit", "--pylons", dir)
+	code, stdout, stderr := runPylonStdin(t, dir, "", "gate", "pre-commit", "--pylon", dir)
 	if code != 1 {
 		t.Fatalf("untracked package doc must block pre-commit, got %d\nstdout=%s\nstderr=%s", code, stdout, stderr)
 	}
@@ -207,14 +207,14 @@ func TestGatePreCommitBlocksUntrackedPackageDoc(t *testing.T) {
 	if out, err := exec.Command("git", "-C", dir, "add", "packages/extra.md").CombinedOutput(); err != nil {
 		t.Fatalf("git add: %v\n%s", err, out)
 	}
-	if code, stdout, stderr := runPylonStdin(t, dir, "", "gate", "pre-commit", "--pylons", dir); code != 0 {
+	if code, stdout, stderr := runPylonStdin(t, dir, "", "gate", "pre-commit", "--pylon", dir); code != 0 {
 		t.Fatalf("staged package doc must pass pre-commit, got %d\nstdout=%s\nstderr=%s", code, stdout, stderr)
 	}
 }
 
 func TestGatePreCommitBlocksUnstagedPylonsYAML(t *testing.T) {
 	dir := gateKB(t)
-	cfgPath := filepath.Join(dir, "manifests", "pylons.yaml")
+	cfgPath := filepath.Join(dir, "manifests", "pylon.yaml")
 	raw, err := os.ReadFile(cfgPath)
 	if err != nil {
 		t.Fatal(err)
@@ -223,12 +223,12 @@ func TestGatePreCommitBlocksUnstagedPylonsYAML(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	code, stdout, stderr := runPylonStdin(t, dir, "", "gate", "pre-commit", "--pylons", dir)
+	code, stdout, stderr := runPylonStdin(t, dir, "", "gate", "pre-commit", "--pylon", dir)
 	if code != 1 {
-		t.Fatalf("unstaged manifests/pylons.yaml must block pre-commit, got %d\nstdout=%s\nstderr=%s", code, stdout, stderr)
+		t.Fatalf("unstaged manifests/pylon.yaml must block pre-commit, got %d\nstdout=%s\nstderr=%s", code, stdout, stderr)
 	}
-	if !strings.Contains(stdout, "PYLON073") || !strings.Contains(stdout, "manifests/pylons.yaml") {
-		t.Fatalf("expected PYLON073 mentioning manifests/pylons.yaml, got stdout=%s stderr=%s", stdout, stderr)
+	if !strings.Contains(stdout, "PYLON073") || !strings.Contains(stdout, "manifests/pylon.yaml") {
+		t.Fatalf("expected PYLON073 mentioning manifests/pylon.yaml, got stdout=%s stderr=%s", stdout, stderr)
 	}
 }
 
@@ -254,7 +254,7 @@ func TestGatePrePushBlocksWrongRefTreeAndDirtyTree(t *testing.T) {
 
 	// Pushing a ref whose tree differs from HEAD must fail.
 	refLine := "refs/heads/other " + otherSHA + " refs/heads/other " + strings.Repeat("0", 40) + "\n"
-	code, stdout, stderr := runPylonStdin(t, dir, refLine, "gate", "pre-push", "--pylons", dir)
+	code, stdout, stderr := runPylonStdin(t, dir, refLine, "gate", "pre-push", "--pylon", dir)
 	if code != 1 {
 		t.Fatalf("pushing non-HEAD tree must block pre-push, got %d\nstdout=%s\nstderr=%s", code, stdout, stderr)
 	}
@@ -264,18 +264,18 @@ func TestGatePrePushBlocksWrongRefTreeAndDirtyTree(t *testing.T) {
 
 	// Delete pushes are skipped.
 	deleteLine := "(delete) " + strings.Repeat("0", 40) + " refs/heads/other " + otherSHA + "\n"
-	if code, stdout, stderr := runPylonStdin(t, dir, deleteLine, "gate", "pre-push", "--pylons", dir); code != 0 {
+	if code, stdout, stderr := runPylonStdin(t, dir, deleteLine, "gate", "pre-push", "--pylon", dir); code != 0 {
 		t.Fatalf("delete push must pass pre-push, got %d\nstdout=%s\nstderr=%s", code, stdout, stderr)
 	}
 
 	// Pushing HEAD on a clean tree must pass.
 	headLine := "refs/heads/main " + mainSHA + " refs/heads/main " + strings.Repeat("0", 40) + "\n"
-	if code, stdout, stderr := runPylonStdin(t, dir, headLine, "gate", "pre-push", "--pylons", dir); code != 0 {
+	if code, stdout, stderr := runPylonStdin(t, dir, headLine, "gate", "pre-push", "--pylon", dir); code != 0 {
 		t.Fatalf("pushing clean HEAD must pass pre-push, got %d\nstdout=%s\nstderr=%s", code, stdout, stderr)
 	}
 
 	// Malformed ref line fails closed.
-	if code, stdout, stderr := runPylonStdin(t, dir, "bad-line\n", "gate", "pre-push", "--pylons", dir); code != 1 || !strings.Contains(stdout, "PYLON073") {
+	if code, stdout, stderr := runPylonStdin(t, dir, "bad-line\n", "gate", "pre-push", "--pylon", dir); code != 1 || !strings.Contains(stdout, "PYLON073") {
 		t.Fatalf("malformed pre-push ref line must fail with PYLON073, got %d\nstdout=%s\nstderr=%s", code, stdout, stderr)
 	}
 
@@ -283,7 +283,7 @@ func TestGatePrePushBlocksWrongRefTreeAndDirtyTree(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "README.md"), []byte("# dirty\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	code, stdout, stderr = runPylonStdin(t, dir, headLine, "gate", "pre-push", "--pylons", dir)
+	code, stdout, stderr = runPylonStdin(t, dir, headLine, "gate", "pre-push", "--pylon", dir)
 	if code != 1 {
 		t.Fatalf("pushing with dirty tracked tree must block pre-push, got %d\nstdout=%s\nstderr=%s", code, stdout, stderr)
 	}
@@ -294,13 +294,13 @@ func TestGatePrePushBlocksWrongRefTreeAndDirtyTree(t *testing.T) {
 
 func TestGatePreCommitSubdirLedgerRelativePaths(t *testing.T) {
 	repo := t.TempDir()
-	kb := filepath.Join(repo, "pylons")
+	kb := filepath.Join(repo, "pylon")
 	for _, sub := range []string{"manifests", "quirks", "packages"} {
 		if err := os.MkdirAll(filepath.Join(kb, sub), 0o755); err != nil {
 			t.Fatal(err)
 		}
 	}
-	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylons.yaml"), []byte("version: 1\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylon.yaml"), []byte("version: 1\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(kb, "README.md"), []byte("# KB\n\nSee [q](quirks/q.md).\n"), 0o644); err != nil {
@@ -321,10 +321,10 @@ func TestGatePreCommitSubdirLedgerRelativePaths(t *testing.T) {
 	gitRun("config", "user.name", "t")
 	gitRun("add", "-Af", ".")
 	gitRun("commit", "-qm", "init")
-	if code, _, _ := runPylonStdin(t, kb, "", "manifest", "rules", "--pylons", kb); code != 0 {
+	if code, _, _ := runPylonStdin(t, kb, "", "manifest", "rules", "--pylon", kb); code != 0 {
 		t.Fatal("manifest rules failed")
 	}
-	if code, _, _ := runPylonStdin(t, kb, "", "manifest", "packages", "--pylons", kb); code != 0 {
+	if code, _, _ := runPylonStdin(t, kb, "", "manifest", "packages", "--pylon", kb); code != 0 {
 		t.Fatal("manifest packages failed")
 	}
 	gitRun("add", "-Af", ".")
@@ -334,11 +334,11 @@ func TestGatePreCommitSubdirLedgerRelativePaths(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(kb, "quirks", "q.md"), []byte(strings.Replace(qDoc, "title: q", "title: q2", 1)), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	gitRun("add", "pylons/quirks/q.md")
+	gitRun("add", "pylon/quirks/q.md")
 	if err := os.Remove(filepath.Join(kb, "quirks", "q.md")); err != nil {
 		t.Fatal(err)
 	}
-	code, stdout, stderr := runPylonStdin(t, kb, "", "gate", "pre-commit", "--pylons", kb)
+	code, stdout, stderr := runPylonStdin(t, kb, "", "gate", "pre-commit", "--pylon", kb)
 	if code != 1 || !strings.Contains(stdout, "PYLON073") || !strings.Contains(stdout, "quirks/q.md") {
 		t.Fatalf("subdir deleted staged markdown must block with PYLON073, got %d\nstdout=%s\nstderr=%s", code, stdout, stderr)
 	}

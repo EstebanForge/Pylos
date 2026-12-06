@@ -66,7 +66,7 @@ Failure response:
 ## Key constraints
 
 - A plugin serves only the contract kinds its name prefixes: the `csharp` plugin answers `csharp-*` kinds. Dash-less kinds never reach external plugins.
-- Enable the plugin name in `manifests/pylons.yaml` under the global `extensions:` or `projects.<alias>.extensions:`. Unenabled kinds fail resolution, so projects stay explicit about what they depend on.
+- Enable the plugin name in `manifests/pylon.yaml` under the global `extensions:` or `projects.<alias>.extensions:`. Unenabled kinds fail resolution, so projects stay explicit about what they depend on.
 - Run `lint` or `contract` with `--allow-external-extensions` (or `PYLON_ALLOW_EXTERNAL_EXTENSIONS=1`) against trusted repositories only. Without the opt-in, external plugins never execute.
 - `error` means the plugin could not run or judge the request; `detail` means a normal unresolved verdict.
 - The schema is versioned. A plugin that speaks an unknown `schema_version` is rejected, not misread.

@@ -32,13 +32,13 @@ origin_sha="$(git rev-parse origin/main)"
 [ -z "$(gofmt -l cli)" ] || { echo "gofmt needed:"; gofmt -l cli; exit 1; }
 # Build first: the cmd-level tests exec the release binary, so vet and
 # test gate the same binary the release ships.
-go build -C cli -o ../pylons/bin/pylon ./cmd/pylon
+go build -C cli -o ../pylon/bin/pylon ./cmd/pylon
 (cd cli && go vet ./... && go test ./... -count=1)
-./pylons/bin/pylon lint --pylons pylons >/dev/null
+./pylon/bin/pylon lint --pylon pylons >/dev/null
 # Wire-level gates: the shipped hooks must pass on the product ledger
 # itself, not just the lint pass they wrap.
-./pylons/bin/pylon gate pre-commit --pylons pylons >/dev/null
-./pylons/bin/pylon gate pre-push --pylons pylons >/dev/null
+./pylon/bin/pylon gate pre-commit --pylon pylons >/dev/null
+./pylon/bin/pylon gate pre-push --pylon pylons >/dev/null
 junk="$(find . -name '._*' -not -path './.git/*' -print | head -n1)"
 [ -z "$junk" ] || { echo "AppleDouble junk present: $junk; sweep before releasing" >&2; exit 1; }
 export COPYFILE_DISABLE=1
@@ -65,7 +65,7 @@ for pair in $targets; do
 	fi
 	pins+=("$os-$arch=$PWD/dist/$name/$exe")
 	cp pylons/LICENSE pylons/NOTICE "dist/$name/"
-	cp pylons/bin/THIRD_PARTY_NOTICES "dist/$name/bin/"
+	cp pylon/bin/THIRD_PARTY_NOTICES "dist/$name/bin/"
 	tar -czf "dist/pylons-$tag-$os-$arch.tar.gz" -C "dist/$name" bin LICENSE NOTICE
 done
 
@@ -95,11 +95,11 @@ fi
 # The product manifest is generated, not tracked: it lists exactly
 # what self-update may replace, so the updater can three-way every
 # product file against user edits. It is generated ledger-relative
-# (--pylons pylons) so installed ledgers can hash-compare directly.
+# (--pylon pylons) so installed ledgers can hash-compare directly.
 product_manifest="$(mktemp)"
 pin_args=()
 for p in "${pins[@]}"; do pin_args+=("--binary" "$p"); done
-./pylons/bin/pylon manifest product --release-version "$tag" --pylons pylons "${pin_args[@]}" > "$product_manifest" \
+./pylon/bin/pylon manifest product --release-version "$tag" --pylon pylons "${pin_args[@]}" > "$product_manifest" \
 	|| { echo "product manifest build failed; sweep before releasing" >&2; rm -f "$product_manifest"; exit 1; }
 for pair in $targets; do rm -rf "dist/pylon-${pair%/*}-${pair#*/}"; done
 
@@ -119,9 +119,9 @@ rm -rf "$stage" "$product_manifest"
 # installer already gates every asset on the sha256 list, so signing
 # the list signs everything under it. Signing is mandatory: no key,
 # no release.
-signing_key="${PYLONS_SIGNING_KEY:-}"
-[ -n "$signing_key" ] || { echo "PYLONS_SIGNING_KEY is not set; release signing is mandatory" >&2; exit 1; }
-[ -f "$signing_key" ] || { echo "PYLONS_SIGNING_KEY=$signing_key is not a file" >&2; exit 1; }
+signing_key="${PYLOS_SIGNING_KEY:-}"
+[ -n "$signing_key" ] || { echo "PYLOS_SIGNING_KEY is not set; release signing is mandatory" >&2; exit 1; }
+[ -f "$signing_key" ] || { echo "PYLOS_SIGNING_KEY=$signing_key is not a file" >&2; exit 1; }
 ssh-keygen -Y sign -f "$signing_key" -n pylons-release dist/checksums.txt
 
 # Installer smoke: the real install.sh against the real signed
@@ -132,7 +132,7 @@ if [ -n "$host" ]; then
 	install_sh="$PWD/scripts/install.sh"
 	# install.sh takes a plain folder name, so it runs from the smoke
 	# directory and installs binroot/ in place.
-	(cd "$installer_smoke" && PYLONS_BASE_URL="$dist_url" PYLONS_VERSION="$tag" bash "$install_sh" --bin-only binroot)
+	(cd "$installer_smoke" && PYLOS_BASE_URL="$dist_url" PYLOS_VERSION="$tag" bash "$install_sh" --bin-only binroot)
 	got="$("$installer_smoke/binroot/bin/pylon" --version)"
 	[ "$got" = "pylon $version" ] || { echo "installer smoke failed: '$got' (want pylon $version)" >&2; rm -rf "$installer_smoke"; exit 1; }
 	rm -rf "$installer_smoke"

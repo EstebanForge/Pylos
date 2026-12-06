@@ -245,7 +245,7 @@ func machineKB(t *testing.T, source string, mutate func(*resolve.MachineDecl)) s
 	}
 	b.WriteString("tags: [domain]\n---\n\n# Message\n")
 	mustWrite(t, filepath.Join(kb, "domain/message.md"), b.String())
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"),
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"),
 		"version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: "+root+"\n    ref: main\n")
 	return kb
 }

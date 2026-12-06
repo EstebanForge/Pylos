@@ -29,7 +29,7 @@ projects:
 	if err := os.MkdirAll(filepath.Join(root, "manifests"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(root, "manifests", "pylons.yaml"), []byte(cfgYAML), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "manifests", "pylon.yaml"), []byte(cfgYAML), 0o644); err != nil {
 		t.Fatal(err)
 	}
 
@@ -69,7 +69,7 @@ func TestLoadMissingConfigReturnsDefault(t *testing.T) {
 	root := t.TempDir()
 	cfg, err := Load(root)
 	if err != nil {
-		t.Fatalf("expected nil error for missing pylons.yaml, got %v", err)
+		t.Fatalf("expected nil error for missing pylon.yaml, got %v", err)
 	}
 	if cfg.Version != 1 || len(cfg.Projects) != 0 {
 		t.Fatalf("unexpected default config: %+v", cfg)
@@ -92,7 +92,7 @@ func TestConfigProjectErrorsAreDeterministic(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(root, "manifests"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(root, "manifests", "pylons.yaml"), []byte(yaml), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "manifests", "pylon.yaml"), []byte(yaml), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	for i := 0; i < 12; i++ {

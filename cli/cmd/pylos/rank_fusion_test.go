@@ -121,7 +121,7 @@ func TestQueryProjectAliasesResolvesRelativeAndSymlinks(t *testing.T) {
 		t.Fatal(err)
 	}
 	manifest := "version: 1\nprojects:\n  svc:\n    path: svc\n"
-	if err := os.WriteFile(filepath.Join(root, "manifests", "pylons.yaml"), []byte(manifest), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "manifests", "pylon.yaml"), []byte(manifest), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.MkdirAll(filepath.Join(root, "svc"), 0o755); err != nil {
@@ -139,7 +139,7 @@ func TestQueryProjectAliasesResolvesRelativeAndSymlinks(t *testing.T) {
 	}
 	t.Chdir(deep)
 	if got := queryProjectAliases(filepath.Join("..", "..")); len(got) != 1 || got[0] != "svc" {
-		t.Fatalf("relative --pylons root from inside the project: got %v", got)
+		t.Fatalf("relative --pylon root from inside the project: got %v", got)
 	}
 
 	t.Chdir(t.TempDir())

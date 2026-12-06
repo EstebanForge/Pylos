@@ -31,7 +31,7 @@ func expansionFixture(t *testing.T) string {
 			t.Fatal(err)
 		}
 	}
-	write("manifests/pylons.yaml", "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: svc\n  ledger-sync:\n    path: sync\n")
+	write("manifests/pylon.yaml", "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: svc\n  ledger-sync:\n    path: sync\n")
 	write("domain/shipments.md", "---\ntitle: Shipment\ntype: domain-entity\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-06-01\ntags: [delivery]\n---\nA shipment moves through pickup, transit, and delivery states, and mirrors into ledger-sync.\n")
 	write("domain/run.md", "---\ntitle: Run\ntype: domain-entity\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-06-01\ntags: [execution]\n---\nA run executes once.\n")
 	write("packages/core.md", "---\ntitle: Core\ntype: package\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-06-01\npackage: core\ncomponents: [svc]\n---\nThe core package owns the shipment pipeline.\n")
@@ -155,7 +155,7 @@ func runPylon(t *testing.T, dir string, args ...string) (int, string, string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	bin := filepath.Join(pwd, "..", "..", "..", "pylons", "bin", "pylos")
+	bin := filepath.Join(pwd, "..", "..", "..", "pylon", "bin", "pylos")
 	cmd := exec.Command(bin, args...)
 	cmd.Dir = dir
 	var stdout, stderr bytes.Buffer
@@ -252,7 +252,7 @@ func TestQueryExpansionOutsideKBProject(t *testing.T) {
 		}
 	}
 	manifest := "version: 1\nextensions: [go]\nprojects:\n  outside:\n    path: ../outside\n"
-	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylons.yaml"), []byte(manifest), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylon.yaml"), []byte(manifest), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(kb, "packages", "outside.md"), []byte("---\ntitle: Outside\ntype: package\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-06-01\npackage: outside\ncomponents: [outside]\n---\nThe outside package.\n"), 0o644); err != nil {

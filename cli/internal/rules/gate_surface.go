@@ -36,14 +36,14 @@ const gateGitHubPrefix = ".github/"
 const gateTemplatesPrefix = "templates/"
 
 // gateKnobRe matches added lines that widen a gate-weakening knob in
-// manifests/pylons.yaml: exclude skips linting, generate disables
+// manifests/pylon.yaml: exclude skips linting, generate disables
 // gate-maintained manifests, schemes relaxes link checks.
 var gateKnobRe = regexp.MustCompile(`^\s*(exclude|generate|schemes):`)
 
 // GateSurface reports diffs against base that touch the surfaces the
 // checker itself relies on: the manifests that carry suppression and
 // closed sets, the shipped hooks, and the gate-weakening knobs in
-// manifests/pylons.yaml.
+// manifests/pylon.yaml.
 func GateSurface(kbRoot, base string) []report.Finding {
 	if strings.TrimSpace(base) == "" {
 		base = "origin/main"
@@ -55,7 +55,7 @@ func GateSurface(kbRoot, base string) []report.Finding {
 	// subdirectory of its repository, so the surface list still matches.
 	out, err := resolve.GitRun(kbRoot, nil, "log", "--name-only", "--no-renames", "--relative", "--format=", base+"..HEAD")
 	if err != nil {
-		return []report.Finding{advisoryFinding("PYLON063", "manifests/pylons.yaml", 1,
+		return []report.Finding{advisoryFinding("PYLON063", "manifests/pylon.yaml", 1,
 			"the gate surface check could not run: base "+base+" is unreadable; pin --base to a reachable ref")}
 	}
 	changed := changedPaths(string(out))
@@ -72,24 +72,24 @@ func GateSurface(kbRoot, base string) []report.Finding {
 		findings = append(findings, errFinding("PYLON062", p, 1,
 			"gate surface changed in this diff; walk the change through the ledger owners"))
 	}
-	if slices.Contains(changed, "manifests/pylons.yaml") {
+	if slices.Contains(changed, "manifests/pylon.yaml") {
 		findings = append(findings, gateKnobFindings(kbRoot, base)...)
 	}
 	return findings
 }
 
-// gateKnobFindings reads the pylons.yaml patch and reports each added
+// gateKnobFindings reads the pylon.yaml patch and reports each added
 // gate-weakening knob line with its real line number. The patch is the
 // net range diff on purpose: a knob that is added and removed again
 // within the range leaves no widening behind.
 func gateKnobFindings(kbRoot, base string) []report.Finding {
-	patch, err := resolve.GitRun(kbRoot, nil, "diff", "-U3", "--no-ext-diff", "--no-color", base+"...HEAD", "--", "manifests/pylons.yaml")
+	patch, err := resolve.GitRun(kbRoot, nil, "diff", "-U3", "--no-ext-diff", "--no-color", base+"...HEAD", "--", "manifests/pylon.yaml")
 	if err != nil {
 		return nil
 	}
 	var findings []report.Finding
 	for _, h := range parseKnobPatch(string(patch)) {
-		findings = append(findings, errFinding("PYLON062", "manifests/pylons.yaml", h.line,
+		findings = append(findings, errFinding("PYLON062", "manifests/pylon.yaml", h.line,
 			"this diff widens a gate knob ("+h.knob+"); walk the change through the ledger owners"))
 	}
 	return findings

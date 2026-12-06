@@ -19,7 +19,7 @@ func initHistoryTestRepo(t *testing.T) string {
 	runHistoryGit(t, dir, "init", "-b", "main")
 	runHistoryGit(t, dir, "config", "user.name", "Test")
 	runHistoryGit(t, dir, "config", "user.email", "test@example.com")
-	writeHistoryFile(t, dir, "manifests/pylons.yaml", "schema_version: 1\n")
+	writeHistoryFile(t, dir, "manifests/pylon.yaml", "schema_version: 1\n")
 	writeHistoryFile(t, dir, "decisions/ADR-0001-choice.md", "---\ntitle: \"Choice\"\nstatus: accepted\ncreated: 2026-01-01\nupdated: 2026-01-01\n---\n\nWe chose X.\n")
 	writeHistoryFile(t, dir, "decisions/proposed-adr.md", "---\ntitle: \"Proposed\"\nstatus: proposed\ncreated: 2026-01-01\nupdated: 2026-01-01\n---\n\nInitial proposal.\n")
 	writeHistoryFile(t, dir, "quirks/q1.md", "---\ntitle: \"Quirk One\"\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-01-01\nguard: test\n---\n\n## Symptom\n\nOriginal line.\n")

@@ -34,48 +34,48 @@ const usage = `pylos validates and queries a Pylos pylon: the plain-text map of 
 
 Usage:
   pylos --version
-  pylos lint             [--changed] [--doc-only] [--fix] [--update-baseline] [--allow-external-extensions] [--format=human|json|sarif] [--json] [--pylons <path>]
-  pylos contract <plan>  [--allow-external-extensions] [--format=human|json|sarif] [--json] [--pylons <path>]
-  pylos machine export <entity> --format tla [--out <path>] [--pylons <path>]
-  pylos check <paths...> [--plan <plan>] [--stop-block] [--format=human|json|sarif] [--json] [--pylons <path>]
-  pylos brief            [--budget <lines>] [--format=human|json] [--json] [--pylons <path>]
-  pylos import <file.md>... [--type <t>] [--name <kebab>] [--profile okf] [--write] [--pylons <path>]
-  pylos receipt           [--last N] [--command <name>] [--pylons <path>]
-  pylos context <paths...> [--plan <plan>] [--preamble] [--format=human|json] [--json] [--pylons <path>]
-  pylos context --diff-since <ref> [--manifest] [--format=human|json] [--json] [--pylons <path>]
-  pylos context --graph <package> [--depth N] [--format=human|json] [--json] [--pylons <path>]
-  pylos context --slice <plan> [--format=human|json] [--json] [--pylons <path>]
-  pylos staleness        [--package <pkg>] [--fix] [--format=human|json|sarif] [--json] [--pylons <path>]
-  pylos status <doc-path> <new-status> [--format=human|json] [--pylons <path>]
-  pylos review plan <path> [--format=human|json|sarif] [--json] [--pylons <path>]
-  pylos review postmortem [path] [--check-sources] [--format=human|json|sarif] [--json] [--pylons <path>]
-  pylos review staleness [--package <pkg>] [--fix] [--format=human|json|sarif] [--json] [--pylons <path>]
-  pylos review ratchet   [--update] [--format=human|json|sarif] [--json] [--pylons <path>]
-  pylos review rework    [--window <period>] [--package <pkg>] [--json] [--pylons <path>]
-  pylos review trends    [--window <period>] [--package <pkg>] [--format=human|json] [--json] [--pylons <path>]
-  pylos review merge-danger --body <file|-> [--base <ref>] [--format=human|json|sarif] [--json] [--pylons <path>]
-  pylos review release-surface --pinned-releases <dir> [--base <ref>] [--format=human|json|sarif] [--json] [--pylons <path>]
-  pylos review gate-surface [--base <ref>] [--format=human|json|sarif] [--json] [--pylons <path>]
-  pylos review history [--base <ref>] [--format=human|json|sarif] [--json] [--pylons <path>]
-  pylos review annotations --from <file|-> [--path-prefix <p>] [--format=human|json] [--json] [--pylons <path>]
-  pylos harvest pr --diff <patch|-> [--metadata <json>] [--pylons <path>]
+  pylos lint             [--changed] [--doc-only] [--fix] [--update-baseline] [--allow-external-extensions] [--format=human|json|sarif] [--json] [--pylon <path>]
+  pylos contract <plan>  [--allow-external-extensions] [--format=human|json|sarif] [--json] [--pylon <path>]
+  pylos machine export <entity> --format tla [--out <path>] [--pylon <path>]
+  pylos check <paths...> [--plan <plan>] [--stop-block] [--format=human|json|sarif] [--json] [--pylon <path>]
+  pylos brief            [--budget <lines>] [--format=human|json] [--json] [--pylon <path>]
+  pylos import <file.md>... [--type <t>] [--name <kebab>] [--profile okf] [--write] [--pylon <path>]
+  pylos receipt           [--last N] [--command <name>] [--pylon <path>]
+  pylos context <paths...> [--plan <plan>] [--preamble] [--format=human|json] [--json] [--pylon <path>]
+  pylos context --diff-since <ref> [--manifest] [--format=human|json] [--json] [--pylon <path>]
+  pylos context --graph <package> [--depth N] [--format=human|json] [--json] [--pylon <path>]
+  pylos context --slice <plan> [--format=human|json] [--json] [--pylon <path>]
+  pylos staleness        [--package <pkg>] [--fix] [--format=human|json|sarif] [--json] [--pylon <path>]
+  pylos status <doc-path> <new-status> [--format=human|json] [--pylon <path>]
+  pylos review plan <path> [--format=human|json|sarif] [--json] [--pylon <path>]
+  pylos review postmortem [path] [--check-sources] [--format=human|json|sarif] [--json] [--pylon <path>]
+  pylos review staleness [--package <pkg>] [--fix] [--format=human|json|sarif] [--json] [--pylon <path>]
+  pylos review ratchet   [--update] [--format=human|json|sarif] [--json] [--pylon <path>]
+  pylos review rework    [--window <period>] [--package <pkg>] [--json] [--pylon <path>]
+  pylos review trends    [--window <period>] [--package <pkg>] [--format=human|json] [--json] [--pylon <path>]
+  pylos review merge-danger --body <file|-> [--base <ref>] [--format=human|json|sarif] [--json] [--pylon <path>]
+  pylos review release-surface --pinned-releases <dir> [--base <ref>] [--format=human|json|sarif] [--json] [--pylon <path>]
+  pylos review gate-surface [--base <ref>] [--format=human|json|sarif] [--json] [--pylon <path>]
+  pylos review history [--base <ref>] [--format=human|json|sarif] [--json] [--pylon <path>]
+  pylos review annotations --from <file|-> [--path-prefix <p>] [--format=human|json] [--json] [--pylon <path>]
+  pylos harvest pr --diff <patch|-> [--metadata <json>] [--pylon <path>]
   pylos gate <pre-commit|pre-push|code-pre-commit> [--project <alias>]
-  pylos sync             [--detached] [--pylons <path>]
-  pylos review-brief <plan> [--stdout] [--base <ref>] [--validate <file> | --validate-resolutions <file>] [--format=human|json] [--pylons <path>]
-  pylos protocol [list|<name>] [--template <path>] [--pylons <path>]
-  pylos reflect          [--template <path>] [--pylons <path>]
-  pylos extensions [list|schema] [--format=human|json] [--json] [--pylons <path>]
-  pylos map              [--type <t>] [--package <p>] [--tag <t>] [--status <s>] [--folder <dir>] [--query <q>] [--limit <n>] [--all] [--format=human|json] [--json] [--pylons <path>]
-  pylos search <query>   [--limit <n>] [--all] [--format=human|json] [--json] [--pylons <path>]
-  pylos manifest [rules|packages|product] [--check] [--release-version <v>] [--binary <os-arch>=<file>]... [--pylons <path>]
-  pylos self-update --from <staged-release-dir> [--dry-run] [--force] [--pylons <path>]
-  pylos self-update --rollback [--dry-run] [--pylons <path>]
-  pylos doctor           [--fix] [--format=human|json] [--pylons <path>]
+  pylos sync             [--detached] [--pylon <path>]
+  pylos review-brief <plan> [--stdout] [--base <ref>] [--validate <file> | --validate-resolutions <file>] [--format=human|json] [--pylon <path>]
+  pylos protocol [list|<name>] [--template <path>] [--pylon <path>]
+  pylos reflect          [--template <path>] [--pylon <path>]
+  pylos extensions [list|schema] [--format=human|json] [--json] [--pylon <path>]
+  pylos map              [--type <t>] [--package <p>] [--tag <t>] [--status <s>] [--folder <dir>] [--query <q>] [--limit <n>] [--all] [--format=human|json] [--json] [--pylon <path>]
+  pylos search <query>   [--limit <n>] [--all] [--format=human|json] [--json] [--pylon <path>]
+  pylos manifest [rules|packages|product] [--check] [--release-version <v>] [--binary <os-arch>=<file>]... [--pylon <path>]
+  pylos self-update --from <staged-release-dir> [--dry-run] [--force] [--pylon <path>]
+  pylos self-update --rollback [--dry-run] [--pylon <path>]
+  pylos doctor           [--fix] [--format=human|json] [--pylon <path>]
   pylos explain <rule_id>
-  pylos install         [--force] [--pylons <path>]
-  pylos install --project <alias> [--force] [--pylons <path>]
+  pylos install         [--force] [--pylon <path>]
+  pylos install --project <alias> [--force] [--pylon <path>]
   pylos init [dir]
-  pylos new <type> <name> [--title <t>] [--number] [--pylons <path>]
+  pylos new <type> <name> [--title <t>] [--number] [--pylon <path>]
 
 Exit codes:
   0 Clean or advisory-only
@@ -227,7 +227,7 @@ func run(args []string) int {
 			syncDetached = true
 		case strings.HasPrefix(arg, "--format="):
 			format = report.Format(strings.TrimPrefix(arg, "--format="))
-		case arg == "--format" || arg == "--out" || arg == "--pylons" || arg == "--package" || arg == "--validate" || arg == "--validate-resolutions" || arg == "--template" || arg == "--type" || arg == "--tag" || arg == "--status" || arg == "--folder" || arg == "--query" || arg == "--limit" || arg == "--window" || arg == "--slice" || arg == "--plan" || arg == "--body" || arg == "--base" || arg == "--fetch-child" || arg == "--pinned-releases" || arg == "--diff-since" || arg == "--graph" || arg == "--from" || arg == "--depth" || arg == "--path-prefix" || arg == "--release-version" || arg == "--binary" || arg == "--diff" || arg == "--metadata" || arg == "--title" || arg == "--budget" || arg == "--name" || arg == "--profile" || arg == "--last" || arg == "--command" || arg == "--project":
+		case arg == "--format" || arg == "--out" || arg == "--pylon" || arg == "--package" || arg == "--validate" || arg == "--validate-resolutions" || arg == "--template" || arg == "--type" || arg == "--tag" || arg == "--status" || arg == "--folder" || arg == "--query" || arg == "--limit" || arg == "--window" || arg == "--slice" || arg == "--plan" || arg == "--body" || arg == "--base" || arg == "--fetch-child" || arg == "--pinned-releases" || arg == "--diff-since" || arg == "--graph" || arg == "--from" || arg == "--depth" || arg == "--path-prefix" || arg == "--release-version" || arg == "--binary" || arg == "--diff" || arg == "--metadata" || arg == "--title" || arg == "--budget" || arg == "--name" || arg == "--profile" || arg == "--last" || arg == "--command" || arg == "--project":
 			if i+1 >= len(args) {
 				fmt.Fprintf(os.Stderr, "pylon: flag %s requires a value\n", arg)
 				return 2
@@ -239,7 +239,7 @@ func run(args []string) int {
 				format = report.Format(val)
 			case "--out":
 				outPath = val
-			case "--pylons":
+			case "--pylon":
 				pylonsPath = val
 			case "--package":
 				pkgArg = val
@@ -398,10 +398,10 @@ func run(args []string) int {
 	kbRoot := findPylonsRoot(pylonsPath)
 	if kbRoot == "" {
 		if cmd == "brief" {
-			fmt.Fprintln(os.Stderr, "pylon brief: no manifests/pylons.yaml found")
+			fmt.Fprintln(os.Stderr, "pylon brief: no manifests/pylon.yaml found")
 			return 3
 		}
-		fmt.Fprintln(os.Stderr, "pylon: could not locate manifests/pylons.yaml")
+		fmt.Fprintln(os.Stderr, "pylon: could not locate manifests/pylon.yaml")
 		return 3
 	}
 
@@ -1175,7 +1175,7 @@ func initProductSurface(dest, src string) error {
 	for _, rel := range []string{
 		"manifests/vocabulary.json", "manifests/parity.json", "manifests/rules.json",
 		"manifests/extensions.example.json", "manifests/packages.example.json",
-		"manifests/pylons.example.yaml",
+		"manifests/pylon.example.yaml",
 	} {
 		data, err := os.ReadFile(filepath.Join(src, filepath.FromSlash(rel)))
 		if err != nil {
@@ -1195,7 +1195,7 @@ func initProductSurface(dest, src string) error {
 }
 
 func cmdInit(dir string) int {
-	cfgPath := filepath.Join(dir, "manifests", "pylons.yaml")
+	cfgPath := filepath.Join(dir, "manifests", "pylon.yaml")
 	// Lstat, not Stat: a dangling symlink here must read as existing
 	// so init refuses instead of writing through the link.
 	if _, err := os.Lstat(cfgPath); err == nil {
@@ -1274,14 +1274,14 @@ const hookChainLine = "bin/pylos gate pre-commit || exit 1 (and bin/pylos gate p
 
 func cmdInstall(kbRoot string, force bool) int {
 	if kbRoot == "" {
-		fmt.Fprintln(os.Stderr, "pylon: could not locate manifests/pylons.yaml")
+		fmt.Fprintln(os.Stderr, "pylon: could not locate manifests/pylon.yaml")
 		return 3
 	}
 	// Fail closed before wiring anything: gates handed to an engine
 	// that cannot run are the confusing half-success the old order
 	// produced (hooks written, then exit 1).
 	if !install.BinaryPresent(kbRoot) {
-		fmt.Fprintf(os.Stderr, "pylon install: bin/pylos missing or not executable; build it: cd cli && go build -o ../pylons/bin/pylos ./cmd/pylos\n")
+		fmt.Fprintf(os.Stderr, "pylon install: bin/pylos missing or not executable; build it: cd cli && go build -o ../pylon/bin/pylos ./cmd/pylos\n")
 		return 1
 	}
 	res, err := install.EnsureHooks(kbRoot, force)
@@ -1543,13 +1543,13 @@ func cmdExtensions(kbRoot, sub string, format report.Format) int {
 }
 
 // findPylonsRoot resolves the ledger in three steps: an explicit
-// --pylons path, a cwd walk upward, and finally the binary's own home.
-// The installed pylon always lives inside its ledger (pylons/bin/pylos),
+// --pylon path, a cwd walk upward, and finally the binary's own home.
+// The installed pylon always lives inside its ledger (pylon/bin/pylos),
 // so the binary home names the ledger even when the caller runs from
 // the parent project root. When none match there is no ledger.
 func findPylonsRoot(explicit string) string {
 	if explicit != "" {
-		if info, serr := os.Stat(filepath.Join(explicit, "manifests", "pylons.yaml")); serr == nil && info.Mode().IsRegular() {
+		if info, serr := os.Stat(filepath.Join(explicit, "manifests", "pylon.yaml")); serr == nil && info.Mode().IsRegular() {
 			return explicit
 		}
 		return ""
@@ -1559,7 +1559,7 @@ func findPylonsRoot(explicit string) string {
 		return ""
 	}
 	for {
-		if info, serr := os.Stat(filepath.Join(cur, "manifests", "pylons.yaml")); serr == nil && info.Mode().IsRegular() {
+		if info, serr := os.Stat(filepath.Join(cur, "manifests", "pylon.yaml")); serr == nil && info.Mode().IsRegular() {
 			return cur
 		}
 		parent := filepath.Dir(cur)
@@ -1579,7 +1579,7 @@ func findPylonsRoot(explicit string) string {
 // directory carries a ledger manifest.
 func rootFromBinary(binPath string) string {
 	ledger := filepath.Dir(filepath.Dir(binPath))
-	if info, serr := os.Stat(filepath.Join(ledger, "manifests", "pylons.yaml")); serr == nil && info.Mode().IsRegular() {
+	if info, serr := os.Stat(filepath.Join(ledger, "manifests", "pylon.yaml")); serr == nil && info.Mode().IsRegular() {
 		return ledger
 	}
 	return ""
@@ -1637,7 +1637,7 @@ func scanDocs(kbRoot string, includeArchive bool) []docEntry {
 			// nested ledger's docs would count twice. The ledger
 			// root itself holds the manifest and must still walk.
 			if relErr == nil && relDir != "." {
-				if info, err := os.Stat(filepath.Join(p, "manifests", "pylons.yaml")); err == nil && info.Mode().IsRegular() {
+				if info, err := os.Stat(filepath.Join(p, "manifests", "pylon.yaml")); err == nil && info.Mode().IsRegular() {
 					return filepath.SkipDir
 				}
 			}
@@ -1820,7 +1820,7 @@ func briefSectionName(prio int) string {
 func loadConfigOrWarn(kbRoot string) config.Config {
 	cfg, err := config.Load(kbRoot)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "pylon: warning: invalid manifests/pylons.yaml: %v\n", err)
+		fmt.Fprintf(os.Stderr, "pylon: warning: invalid manifests/pylon.yaml: %v\n", err)
 	}
 	return cfg
 }
@@ -2018,11 +2018,11 @@ func cmdCapture(kbRoot, since string, emitManifest bool, format report.Format) i
 
 func cmdInstallCodeGate(kbRoot, alias string, force bool) int {
 	if kbRoot == "" {
-		fmt.Fprintln(os.Stderr, "pylon: could not locate manifests/pylons.yaml")
+		fmt.Fprintln(os.Stderr, "pylon: could not locate manifests/pylon.yaml")
 		return 3
 	}
 	if !install.BinaryPresent(kbRoot) {
-		fmt.Fprintf(os.Stderr, "pylon install --project %s: bin/pylos missing or not executable; build it: cd cli && go build -o ../pylons/bin/pylos ./cmd/pylos\n", alias)
+		fmt.Fprintf(os.Stderr, "pylon install --project %s: bin/pylos missing or not executable; build it: cd cli && go build -o ../pylon/bin/pylos ./cmd/pylos\n", alias)
 		return 1
 	}
 	res, err := install.InstallCodeGate(kbRoot, alias, force)
@@ -2037,7 +2037,7 @@ func cmdInstallCodeGate(kbRoot, alias string, force bool) int {
 		fmt.Printf("pylon install --project %s: replaced core.hooksPath (was: %s)\n", alias, res.PreviousHooksPath)
 	}
 	if res.HooksPathSet {
-		fmt.Printf("pylon install --project %s: enabled core.hooksPath %s and pylons.root %s\n", alias, install.CodeHooksDir, kbRoot)
+		fmt.Printf("pylon install --project %s: enabled core.hooksPath %s and pylon.root %s\n", alias, install.CodeHooksDir, kbRoot)
 	}
 	return 0
 }

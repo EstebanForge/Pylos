@@ -4,8 +4,8 @@ A miniature pylon showing the declared formats end to end: a domain entity with 
 
 Run the checks from your pylon root:
 
-    ./bin/pylon lint --pylons examples/ledger
-    ./bin/pylon brief --pylons examples/ledger
+    ./bin/pylon lint --pylon examples/ledger
+    ./bin/pylon brief --pylon examples/ledger
 
 The ledger lints with zero findings. Change a triple in `svc/shipments.go` without updating the declaration, and lint exits 1 with `PYLON054 TRANSITION_MISMATCH`.
 
@@ -16,6 +16,6 @@ The ledger lints with zero findings. Change a triple in `svc/shipments.go` witho
 | [quirks/webhook-replays.md](quirks/webhook-replays.md) | the closed-token postmortem fields |
 | [svc/shipments.go](svc/shipments.go) | the canonical Go machine shape |
 
-Contracts resolve against the working tree because the example sets no `ref:`. Set `ref:` on a project in `manifests/pylons.yaml` to read a committed tree instead.
+Contracts resolve against the working tree because the example sets no `ref:`. Set `ref:` on a project in `manifests/pylon.yaml` to read a committed tree instead.
 
-To drive the machine through an external plugin instead of the built-in Go profile, copy `pylons/extensions/_examples/pylon-ext-parity` into this ledger's own `extensions/` directory, bind `use: external:parity` for a `.demo` profile as `pylons/pylons-docs/parity-spec.md` describes, and point `transitions_symbol` at a marked `.demo` file.
+To drive the machine through an external plugin instead of the built-in Go profile, copy `pylon/extensions/_examples/pylon-ext-parity` into this ledger's own `extensions/` directory, bind `use: external:parity` for a `.demo` profile as `pylons/pylons-docs/parity-spec.md` describes, and point `transitions_symbol` at a marked `.demo` file.

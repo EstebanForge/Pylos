@@ -16,7 +16,7 @@ import (
 	"github.com/estebanforge/pylos/cli/internal/resolve"
 )
 
-// brokenLedger builds a ledger with pylons.yaml present but the product
+// brokenLedger builds a ledger with pylon.yaml present but the product
 // layer gutted: no exact files, no zone docs, no keepers, garbage
 // generated manifests, no product record, and one dead project path.
 func brokenLedger(t *testing.T) string {
@@ -32,7 +32,7 @@ func brokenLedger(t *testing.T) string {
 			t.Fatal(err)
 		}
 	}
-	write("manifests/pylons.yaml", "version: 1\nschemes: []\nprojects:\n  gone:\n    path: ../nowhere\n")
+	write("manifests/pylon.yaml", "version: 1\nschemes: []\nprojects:\n  gone:\n    path: ../nowhere\n")
 	write("manifests/rules.json", "{not json\n")
 	write("manifests/baseline.json", "version: 9\n")
 	write("packages/kept.md", "---\ntitle: Kept\ntype: package\nstatus: active\ncreated: 2026-11-27\nupdated: 2026-11-27\n---\n\nA package.\n")
@@ -307,7 +307,7 @@ func TestDoctorHonorsExcludeAndConfigErr(t *testing.T) {
 	}
 	// Excluded zones are silent on every surface; doctor must not
 	// demand their entry docs or recreate their keepers.
-	write("manifests/pylons.yaml", "version: 1\nschemes: []\nexclude:\n  - packages/**\nprojects:\n  gone:\n    path: ../nowhere\n")
+	write("manifests/pylon.yaml", "version: 1\nschemes: []\nexclude:\n  - packages/**\nprojects:\n  gone:\n    path: ../nowhere\n")
 	fs, err := Run(dir)
 	if err != nil {
 		t.Fatal(err)
@@ -317,10 +317,10 @@ func TestDoctorHonorsExcludeAndConfigErr(t *testing.T) {
 			t.Fatal("doctor demanded an entry doc for an excluded zone")
 		}
 	}
-	// An unreadable pylons.yaml blocks manifest regeneration: the
+	// An unreadable pylon.yaml blocks manifest regeneration: the
 	// generate opt-out cannot be read, so writing could stomp a
 	// manifest handed to foreign tooling.
-	write("manifests/pylons.yaml", "version: 1\n\t\tno valid yaml here: [\n")
+	write("manifests/pylon.yaml", "version: 1\n\t\tno valid yaml here: [\n")
 	_, err = Fix(dir)
 	if err == nil || !strings.Contains(err.Error(), "generate opt-out") {
 		t.Fatalf("fix must refuse manifest regen on a broken config, got: %v", err)
@@ -363,7 +363,7 @@ func TestDoctorHooksOwnershipBoundaries(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(nested, "manifests"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(nested, "manifests", "pylons.yaml"), []byte("version: 1\nschemes: []\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(nested, "manifests", "pylon.yaml"), []byte("version: 1\nschemes: []\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	fs, err = Run(nested)

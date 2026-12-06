@@ -17,11 +17,11 @@ A ledger can predate Pylons: its own frontmatter conventions, its own URI scheme
 ## The order that works
 
 1. Place the binary. `scripts/install.sh --bin-only .` drops `bin/pylon` and its license files into the existing directory and touches nothing else. The binary is engine-owned; a later run upgrades it in place.
-2. Write the smallest `manifests/pylons.yaml` that names your reality. Register your code repositories under `projects:`. Declare your own link schemes under `schemes:`, so links the engine cannot resolve stay recognized instead of dark.
+2. Write the smallest `manifests/pylon.yaml` that names your reality. Register your code repositories under `projects:`. Declare your own link schemes under `schemes:`, so links the engine cannot resolve stay recognized instead of dark.
 3. Decide who maintains the manifests. `generate: []` hands a manifest to foreign tooling; an absent `generate:` means the gates maintain both. A manifest the gates do not maintain never reports drift.
 4. Point `exclude:` at anything the engine should not judge, and configure `decision_prefix:` if your accepted-decision files are not named `DNNNN-slug.md`.
 5. Absorb the accepted debt once: `pylon lint --update-baseline`. The baseline is a readable ledger of what you accepted, with counts; anything not in it still fails. Re-run it after paid debt shrinks. Path-numbered entries stay distinct, so renumbering a file is new debt, not a free pass.
-6. Wire the gates last. `pylon install --pylons .` writes the hook shims. Or chain the engine into your own hook template with one line: `bin/pylon gate pre-commit || exit 1`. The source repository's manual covers the wiring (docs/INSTALL.md, section 6).
+6. Wire the gates last. `pylon install --pylon .` writes the hook shims. Or chain the engine into your own hook template with one line: `bin/pylon gate pre-commit || exit 1`. The source repository's manual covers the wiring (docs/INSTALL.md, section 6).
 7. Update with `pylon self-update --from <staged-release>` or `scripts/install.sh` again. Product files three-way against the release; your edits come back as `.pylons-new` copies; user files are never touched. Two truths about that first update. `pylon new` reads `templates/` from the ledger itself. A ledger created before templates shipped must copy `templates/` from the release first. And a ledger with no `manifests/product.json` yet reports every product file as drifted on the first `self-update`. That is the expected first-pass shape; resolve it with `--force` or by hand. The full procedure, with the drift review and the rerun-to-converge flow, lives in [UPDATING.md](https://github.com/EstebanForge/Pylons/blob/main/docs/UPDATING.md).
 
 ## What the knobs absorb
@@ -46,7 +46,7 @@ A predecessor tool can own `manifests/packages.json` with its own schema. Atlas 
 
 | Foreign field | Pylon destination |
 | --- | --- |
-| package name | the `projects:` alias key in `manifests/pylons.yaml` |
+| package name | the `projects:` alias key in `manifests/pylon.yaml` |
 | `path` | `projects[].path` |
 | `tier` | `projects[].tier` (free-form) |
 | `repo` | `projects[].repo` |

@@ -30,7 +30,7 @@ var reservedSchemes = []string{"repo", "pylon", "http", "https", "mailto", "file
 // one to four uppercase letters.
 var decisionPrefixRe = regexp.MustCompile(`^[A-Z]{1,4}$`)
 
-// Config holds the parsed pylons.yaml registry.
+// Config holds the parsed pylon.yaml registry.
 type Config struct {
 	Version             int               `yaml:"version"`
 	Extensions          []string          `yaml:"extensions"`
@@ -101,13 +101,13 @@ type ProjectConfig struct {
 	Parity     *ParityConfig `yaml:"parity"`
 }
 
-// Load reads manifests/pylons.yaml from root. A missing file returns a default config.
+// Load reads manifests/pylon.yaml from root. A missing file returns a default config.
 func Load(root string) (Config, error) {
 	cfg := Config{
 		Version:  1,
 		Projects: map[string]ProjectConfig{},
 	}
-	p := filepath.Join(root, "manifests", "pylons.yaml")
+	p := filepath.Join(root, "manifests", "pylon.yaml")
 	data, err := os.ReadFile(p)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
@@ -118,7 +118,7 @@ func Load(root string) (Config, error) {
 	return ParseBytes(data)
 }
 
-// ParseBytes decodes and validates a pylons.yaml document.
+// ParseBytes decodes and validates a pylon.yaml document.
 func ParseBytes(data []byte) (Config, error) {
 	cfg := Config{
 		Version:  1,
@@ -142,7 +142,7 @@ func ParseBytes(data []byte) (Config, error) {
 	}
 	for key := range generic {
 		if !known[key] {
-			return cfg, errors.New("unknown key " + key + " in manifests/pylons.yaml")
+			return cfg, errors.New("unknown key " + key + " in manifests/pylon.yaml")
 		}
 	}
 	if raw, ok := generic["parity"]; ok {
@@ -297,7 +297,7 @@ func (c Config) ProjectRef(alias string) string {
 	return c.Projects[alias].Ref
 }
 
-// knownConfigKeys is the closed knob surface of manifests/pylons.yaml.
+// knownConfigKeys is the closed knob surface of manifests/pylon.yaml.
 // closed_schema_test.go pins it to the Config struct tags.
 func knownConfigKeys() []string {
 	return []string{"version", "projects", "exclude", "no_verify", "strict_proofs", "require_rollback_note", "generate", "schemes", "extensions", "protocols", "parity", "receipts", "decision_prefix"}

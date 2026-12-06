@@ -13,7 +13,7 @@ import (
 
 func TestMergeDangerRollbackNote(t *testing.T) {
 	kb := t.TempDir()
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\n")
 
 	oneWayNoRollback := filepath.Join(t.TempDir(), "oneway-no-rb.md")
 	mustWrite(t, oneWayNoRollback, "Merge danger: one-way | blast radius: schema\n\nData migration: none\n")
@@ -71,18 +71,18 @@ func TestMergeDangerRollbackNote(t *testing.T) {
 		}
 	}
 
-	// Enabled via manifests/pylons.yaml (require_rollback_note: true).
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nrequire_rollback_note: true\n")
+	// Enabled via manifests/pylon.yaml (require_rollback_note: true).
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nrequire_rollback_note: true\n")
 	fs, err = MergeDanger(kb, MergeDangerOptions{Body: oneWayNoRollback})
 	if err != nil {
 		t.Fatalf("config flag: %v", err)
 	}
 	if !hasBlockingRule(fs, "PYLON047") {
-		t.Fatalf("expected PYLON047 when require_rollback_note: true in pylons.yaml, got %+v", fs)
+		t.Fatalf("expected PYLON047 when require_rollback_note: true in pylon.yaml, got %+v", fs)
 	}
 
 	// Flag overrides config off.
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nrequire_rollback_note: false\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nrequire_rollback_note: false\n")
 	fs, err = MergeDanger(kb, MergeDangerOptions{Body: oneWayNoRollback, RequireRollbackNote: true})
 	if err != nil {
 		t.Fatalf("flag over config: %v", err)
@@ -91,8 +91,8 @@ func TestMergeDangerRollbackNote(t *testing.T) {
 		t.Fatalf("expected PYLON047 when flag=true and config=false, got %+v", fs)
 	}
 
-	// Corrupt pylons.yaml fails closed (notEvaluated) instead of disabling.
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: [broken\n")
+	// Corrupt pylon.yaml fails closed (notEvaluated) instead of disabling.
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: [broken\n")
 	fs, err = MergeDanger(kb, MergeDangerOptions{Body: oneWayNoRollback})
 	if err != nil {
 		t.Fatalf("corrupt config: %v", err)

@@ -27,7 +27,7 @@ func TestGateAppliesBaselineToPlanReview(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	mustWrite(filepath.Join(kb, "manifests", "pylons.yaml"), "version: 1\n")
+	mustWrite(filepath.Join(kb, "manifests", "pylon.yaml"), "version: 1\n")
 	mustWrite(filepath.Join(kb, "proposals", "docs-short.md"), "---\ntitle: Short\ntype: plan\nstatus: proposed\ncreated: 2026-01-01\nupdated: 2026-01-01\nowners: [Pylons]\ntags: []\n---\n\n## Problem\n\nNothing works yet.\n")
 
 	gitRun := func(args ...string) {
@@ -75,7 +75,7 @@ func TestGateAppliesBaselineToQuirkReview(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	mustWrite(filepath.Join(kb, "manifests", "pylons.yaml"), "version: 1\n")
+	mustWrite(filepath.Join(kb, "manifests", "pylon.yaml"), "version: 1\n")
 	mustWrite(filepath.Join(kb, "quirks", "q.md"), "---\ntitle: q\ntype: quirk\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-01-01\nowners: [Pylons]\ntags: []\npackage: \"\"\nsources: [nope/missing.go]\ncontracts: []\nguard: test\nguardrail: keep the guard valid\n---\n\n## Symptom\n\ns\n\n## Cause\n\nc\n\n## Resolution\n\nr\n")
 
 	gitRun := func(args ...string) {

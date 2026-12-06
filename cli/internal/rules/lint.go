@@ -50,7 +50,7 @@ func isNestedLedgerDir(kbRoot, dirPath string) bool {
 	if err != nil || filepath.ToSlash(rel) == "." {
 		return false
 	}
-	info, err := os.Stat(filepath.Join(dirPath, "manifests", "pylons.yaml"))
+	info, err := os.Stat(filepath.Join(dirPath, "manifests", "pylon.yaml"))
 	return err == nil && info.Mode().IsRegular()
 }
 
@@ -84,8 +84,8 @@ func Lint(kbRoot string, opts LintOptions) []report.Finding {
 			RuleID:   "PYLON001",
 			Severity: report.SeverityError,
 			Grade:    report.GradeForced,
-			File:     "manifests/pylons.yaml",
-			Message:  "invalid manifests/pylons.yaml: " + err.Error(),
+			File:     "manifests/pylon.yaml",
+			Message:  "invalid manifests/pylon.yaml: " + err.Error(),
 		}}
 	}
 
@@ -98,7 +98,7 @@ func Lint(kbRoot string, opts LintOptions) []report.Finding {
 				RuleID:   "PYLON001",
 				Severity: report.SeverityError,
 				Grade:    report.GradeForced,
-				File:     "manifests/pylons.yaml",
+				File:     "manifests/pylon.yaml",
 				Message:  "failed to read staged git files: " + stagedErr.Error(),
 			}}
 		}
@@ -403,7 +403,7 @@ func scanAliasClaims(docs []corpusDoc) []report.Finding {
 // the chain and hide the doc to fix first.
 func scanInvalidationSweep(docs []corpusDoc) []report.Finding {
 	// pylon is the only scheme the engine resolves; declared schemes
-	// are grammar-check-only by the pylons.yaml contract, so a legacy
+	// are grammar-check-only by the pylon.yaml contract, so a legacy
 	// URI must never become a sweep edge.
 	ledgerScheme := map[string]bool{"pylon": true}
 	deadRel := map[string]string{}

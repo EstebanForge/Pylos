@@ -88,7 +88,7 @@ func gatePreCommit(kbRoot string) int {
 		TargetFiles:       stagedFiles(kbRoot),
 	})
 	if hasBrokenConfigFinding(res.Findings) {
-		fmt.Fprintln(os.Stderr, "pylon: no manifests/pylons.yaml; skipping lint gate")
+		fmt.Fprintln(os.Stderr, "pylon: no manifests/pylon.yaml; skipping lint gate")
 	} else {
 		if err := report.Render(os.Stdout, report.FormatHuman, res.Findings); err != nil {
 			return 1
@@ -137,7 +137,7 @@ func gatePrepareCommitMsg(kbRoot string, args []string) int {
 	}
 	mode, err := effectiveNoVerifyMode(kbRoot)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "pylon: invalid manifests/pylons.yaml: %v\n", err)
+		fmt.Fprintf(os.Stderr, "pylon: invalid manifests/pylon.yaml: %v\n", err)
 		return 1
 	}
 	if mode == "allow" {
@@ -202,14 +202,14 @@ func consumeValidCommitStamp(kbRoot string) bool {
 // effectiveNoVerifyMode reads no_verify from HEAD and the index; the
 // stricter value wins so one commit cannot loosen the key and use it.
 func effectiveNoVerifyMode(kbRoot string) (string, error) {
-	indexMode, err := readNoVerifyFromGitObject(kbRoot, ":./manifests/pylons.yaml")
+	indexMode, err := readNoVerifyFromGitObject(kbRoot, ":./manifests/pylon.yaml")
 	if err != nil {
 		return "deny", err
 	}
 	if _, headErr := gitOut(kbRoot, "rev-parse", "--verify", "--quiet", "HEAD"); headErr != nil {
 		return indexMode, nil
 	}
-	headMode, err := readNoVerifyFromGitObject(kbRoot, "HEAD:./manifests/pylons.yaml")
+	headMode, err := readNoVerifyFromGitObject(kbRoot, "HEAD:./manifests/pylon.yaml")
 	if err != nil {
 		return "deny", err
 	}
@@ -222,7 +222,7 @@ func effectiveNoVerifyMode(kbRoot string) (string, error) {
 func readNoVerifyFromGitObject(kbRoot, spec string) (string, error) {
 	out, err := gitOut(kbRoot, "show", spec)
 	if err != nil {
-		// Absent manifests/pylons.yaml in the ref/index defaults to deny.
+		// Absent manifests/pylon.yaml in the ref/index defaults to deny.
 		return "deny", nil
 	}
 	cfg, parseErr := config.ParseBytes(out)
@@ -269,7 +269,7 @@ func gatePrePush(kbRoot string) int {
 		return 1
 	}
 	if hasBrokenConfigFinding(res.Findings) {
-		fmt.Fprintln(os.Stderr, "pylon: no manifests/pylons.yaml; the KB is broken; fix before pushing")
+		fmt.Fprintln(os.Stderr, "pylon: no manifests/pylon.yaml; the KB is broken; fix before pushing")
 		return 1
 	}
 	if res.ExitCode != 0 {
@@ -297,7 +297,7 @@ func gatePrePush(kbRoot string) int {
 
 func hasBrokenConfigFinding(findings []report.Finding) bool {
 	for _, f := range findings {
-		if f.File == "manifests/pylons.yaml" && f.Grade == report.GradeForced {
+		if f.File == "manifests/pylon.yaml" && f.Grade == report.GradeForced {
 			return true
 		}
 	}
@@ -350,7 +350,7 @@ func transitFinding(file, msg string) []report.Finding {
 }
 
 // checkCommitObjectInTransit refuses when staged Markdown bodies,
-// manifests/pylons.yaml, or (when generated) packages/ differ from or
+// manifests/pylon.yaml, or (when generated) packages/ differ from or
 // are absent from the git index.
 func checkCommitObjectInTransit(kbRoot string) ([]report.Finding, bool) {
 	if !isGitWorkTree(kbRoot) {
@@ -373,7 +373,7 @@ func checkCommitObjectInTransit(kbRoot string) ([]report.Finding, bool) {
 		dirty = append(dirty, splitNonEmptyLines(string(out))...)
 	}
 
-	cfgRel := "manifests/pylons.yaml"
+	cfgRel := "manifests/pylon.yaml"
 	out, err := gitOut(kbRoot, "diff", "--name-only", "--relative", "--", cfgRel)
 	if err != nil {
 		return transitFinding(cfgRel, fmt.Sprintf("cannot verify index parity for %s: %v", cfgRel, err)), true
@@ -500,7 +500,7 @@ func gitOut(kbRoot string, args ...string) ([]byte, error) {
 
 // gateCodePreCommit runs inside a mapped code repository: it turns the
 // staged paths into check targets and runs the ledger's collision,
-// protected-glob, and ripple checks over them. The pylons.root pointer
+// protected-glob, and ripple checks over them. The pylon.root pointer
 // carries the ledger; no pointer warns and passes, a pointer without a
 // binary fails closed.
 func gateCodePreCommit(project string) int {
@@ -509,20 +509,20 @@ func gateCodePreCommit(project string) int {
 		fmt.Fprintf(os.Stderr, "pylon: code gate: %v\n", err)
 		return 2
 	}
-	rootBytes, rootErr := resolve.GitRun(cwd, nil, "config", "--local", "--get", "pylons.root")
+	rootBytes, rootErr := resolve.GitRun(cwd, nil, "config", "--local", "--get", "pylon.root")
 	pointer := strings.TrimSpace(string(rootBytes))
 	if rootErr != nil || pointer == "" {
-		fmt.Fprintln(os.Stderr, "pylon: code gate: no pylons.root pointer in this repository; nothing to check (wire it with pylon install --project <alias> from the ledger)")
+		fmt.Fprintln(os.Stderr, "pylon: code gate: no pylon.root pointer in this repository; nothing to check (wire it with pylon install --project <alias> from the ledger)")
 		return 0
 	}
 	ledger := filepath.Clean(pointer)
 	if !install.BinaryPresent(ledger) {
-		fmt.Fprintf(os.Stderr, "pylon: code gate cannot run: %s missing (repair the ledger install, or drop the wiring: git config --local --unset pylons.root)\n", filepath.Join(ledger, "bin", "pylos"))
+		fmt.Fprintf(os.Stderr, "pylon: code gate cannot run: %s missing (repair the ledger install, or drop the wiring: git config --local --unset pylon.root)\n", filepath.Join(ledger, "bin", "pylos"))
 		return 2
 	}
 	cfg, err := config.Load(ledger)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "pylon: code gate cannot run: invalid manifests/pylons.yaml in %s: %v\n", ledger, err)
+		fmt.Fprintf(os.Stderr, "pylon: code gate cannot run: invalid manifests/pylon.yaml in %s: %v\n", ledger, err)
 		return 2
 	}
 	out, err := resolve.GitRun(cwd, nil, "diff", "--cached", "--name-only", "--no-renames", "-z")
@@ -541,7 +541,7 @@ func gateCodePreCommit(project string) int {
 	}
 	if project != "" {
 		if _, ok := cfg.Projects[project]; !ok {
-			fmt.Fprintf(os.Stderr, "pylon: code gate: project %q is not in the ledger's manifests/pylons.yaml; targets would silently match nothing\n", project)
+			fmt.Fprintf(os.Stderr, "pylon: code gate: project %q is not in the ledger's manifests/pylon.yaml; targets would silently match nothing\n", project)
 			return 2
 		}
 	}

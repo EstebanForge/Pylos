@@ -83,7 +83,7 @@ func TestSecretFindingsCapped(t *testing.T) {
 
 func TestSecretScanRunsOnUnparsableDocs(t *testing.T) {
 	kb := t.TempDir()
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\n")
 	mustWrite(t, filepath.Join(kb, "references/creds.md"), "---\ntitle: creds\n&bad anchors: yes\ntype: reference\n---\n\nAKIAIOSFODNN7EXAMPLE\n")
 	fs := Lint(kb, LintOptions{})
 	ids := findingRules(fs)

@@ -11,7 +11,7 @@
     "name": "contract_unresolved",
     "severity": "error",
     "description": "Declared contract entry could not be resolved against tracked project source.",
-    "fix_hint": "Update contract id/kind, enable the needed extension in pylons.yaml, or mark pending: true on package exposes."
+    "fix_hint": "Update contract id/kind, enable the needed extension in pylon.yaml, or mark pending: true on package exposes."
   },
   {
     "id": "PYLON004",

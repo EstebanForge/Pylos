@@ -9,7 +9,7 @@ DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 find_bin() {
     local cand
-    for cand in "$DIR/bin/pylos" "$DIR/bin/pylos.exe" "$DIR/pylons/bin/pylos"; do
+    for cand in "$DIR/bin/pylos" "$DIR/bin/pylos.exe" "$DIR/pylon/bin/pylos"; do
         [[ -x "$cand" ]] && { printf '%s\n' "$cand"; return 0; }
     done
     command -v pylos 2>/dev/null
@@ -20,7 +20,7 @@ if ! BIN="$(find_bin)"; then
         echo "pylon: PYLON_HOOKS_OPTIONAL=1; skipping pre-push gate" >&2
         exit 0
     fi
-    echo "pylon: no pylos binary found (build: cd cli && go build -o ../pylons/bin/pylos ./cmd/pylos; opt out: PYLON_HOOKS_OPTIONAL=1)" >&2
+    echo "pylon: no pylos binary found (build: cd cli && go build -o ../pylon/bin/pylos ./cmd/pylos; opt out: PYLON_HOOKS_OPTIONAL=1)" >&2
     exit 1
 fi
 

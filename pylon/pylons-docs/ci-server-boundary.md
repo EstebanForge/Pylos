@@ -42,7 +42,7 @@ jobs:
     env:
       PYLON_VERSION: "vX.Y.Z"
       PYLON_SHA256: "<sha256-of-pylon-linux-amd64>"
-      LEDGER_DIR: "pylons" # set to "." when the repo root is the ledger
+      LEDGER_DIR: "pylon" # set to "." when the repo root is the ledger
     steps:
       - name: Checkout full history
         uses: actions/checkout@v4
@@ -57,24 +57,24 @@ jobs:
 
       - name: Verify manifests
         run: |
-          /tmp/pylon manifest rules --check --pylons "${LEDGER_DIR}"
-          /tmp/pylon manifest packages --check --pylons "${LEDGER_DIR}"
-          /tmp/pylon manifest vocabulary --check --pylons "${LEDGER_DIR}"
+          /tmp/pylon manifest rules --check --pylon "${LEDGER_DIR}"
+          /tmp/pylon manifest packages --check --pylon "${LEDGER_DIR}"
+          /tmp/pylon manifest vocabulary --check --pylon "${LEDGER_DIR}"
 
       - name: Lint ledger
-        run: /tmp/pylon lint --pylons "${LEDGER_DIR}"
+        run: /tmp/pylon lint --pylon "${LEDGER_DIR}"
 
       - name: Review gate surface and history
         run: |
-          /tmp/pylon review gate-surface --base "origin/${{ github.base_ref }}" --pylons "${LEDGER_DIR}"
-          /tmp/pylon review history --base "origin/${{ github.base_ref }}" --pylons "${LEDGER_DIR}"
+          /tmp/pylon review gate-surface --base "origin/${{ github.base_ref }}" --pylon "${LEDGER_DIR}"
+          /tmp/pylon review history --base "origin/${{ github.base_ref }}" --pylon "${LEDGER_DIR}"
 
       - name: Review merge danger and ratchet
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: |
-          printf '%s\n' "$PR_BODY" | /tmp/pylon review merge-danger --body - --base "origin/${{ github.base_ref }}" --pylons "${LEDGER_DIR}"
-          /tmp/pylon review ratchet --pylons "${LEDGER_DIR}"
+          printf '%s\n' "$PR_BODY" | /tmp/pylon review merge-danger --body - --base "origin/${{ github.base_ref }}" --pylon "${LEDGER_DIR}"
+          /tmp/pylon review ratchet --pylon "${LEDGER_DIR}"
 ```
 
 ## 2. Example GitHub ruleset JSON
@@ -112,7 +112,7 @@ Apply this ruleset in GitHub repository settings (or via the REST API). Pin the 
         "strict_required_status_checks_policy": true,
         "required_status_checks": [
           {
-            "context": "pylons",
+            "context": "pylon",
             "integration_id": 15368
           }
         ]
@@ -130,7 +130,7 @@ Save as `.github/CODEOWNERS` so changes to any gate surface require ledger-owner
 /.github/                  @org/ledger-owners
 /.githooks/                @org/ledger-owners
 /templates/                @org/ledger-owners
-/manifests/pylons.yaml     @org/ledger-owners
+/manifests/pylon.yaml     @org/ledger-owners
 /manifests/baseline.json   @org/ledger-owners
 /manifests/ratchet.json    @org/ledger-owners
 /manifests/vocabulary.json @org/ledger-owners
@@ -187,7 +187,7 @@ jobs:
 
       - name: Check changed paths against the ledger
         run: |
-          paths=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" | sed "s|^|repo://${PYLON_ALIAS}/|" | tr '\n' '\0' | xargs -r -0 /tmp/pylon check --pylons pylons-ledger)
+          paths=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" | sed "s|^|repo://${PYLON_ALIAS}/|" | tr '\n' '\0' | xargs -r -0 /tmp/pylon check --pylon pylons-ledger)
 ```
 
 The `repo://<alias>/` prefix pins attribution to this checkout's project, so the check cannot depend on how paths resolve on the runner.

@@ -20,14 +20,14 @@ func newSandboxKB(t *testing.T) string {
 	if err := os.MkdirAll(filepath.Join(kb, "manifests"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylons.yaml"), []byte("version: 1\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylon.yaml"), []byte("version: 1\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	templates := filepath.Join(kb, "templates")
 	if err := os.MkdirAll(templates, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	repoTemplates := "../../../pylons/templates"
+	repoTemplates := "../../../pylon/templates"
 	entries, err := os.ReadDir(repoTemplates)
 	if err != nil {
 		t.Fatal(err)
@@ -51,7 +51,7 @@ func newSandboxKB(t *testing.T) string {
 // returns combined output plus the exit code.
 func runNew(t *testing.T, kb string, args ...string) (string, int) {
 	t.Helper()
-	code, stdout, stderr := runPylon(t, kb, append([]string{"new", "--pylons", "."}, args...)...)
+	code, stdout, stderr := runPylon(t, kb, append([]string{"new", "--pylon", "."}, args...)...)
 	return stdout + stderr, code
 }
 
@@ -193,7 +193,7 @@ func TestNewDecisionNumberAssignsNext(t *testing.T) {
 
 func TestNewDecisionNumberHonorsPrefix(t *testing.T) {
 	kb := newSandboxKB(t)
-	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylons.yaml"), []byte("version: 1\ndecision_prefix: A\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylon.yaml"), []byte("version: 1\ndecision_prefix: A\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	dec := filepath.Join(kb, "decisions")
@@ -235,7 +235,7 @@ func TestNewDecisionNumberRefusesExhausted(t *testing.T) {
 // The type table must cover every shipped template, so a new template
 // can never ship without pylon new knowing it.
 func TestNewCoversEveryTemplate(t *testing.T) {
-	entries, err := os.ReadDir("../../../pylons/templates")
+	entries, err := os.ReadDir("../../../pylon/templates")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -247,7 +247,7 @@ func TestNewCoversEveryTemplate(t *testing.T) {
 		known[strings.TrimSuffix(e.Name(), ".md")] = true
 	}
 	for _, docType := range newDocTypes {
-		if _, err := os.Stat(filepath.Join("../../../pylons/templates", docType.template+".md")); err != nil {
+		if _, err := os.Stat(filepath.Join("../../../pylon/templates", docType.template+".md")); err != nil {
 			t.Errorf("table entry %s has no template: %v", docType.typ, err)
 		}
 		delete(known, docType.template)
@@ -259,7 +259,7 @@ func TestNewCoversEveryTemplate(t *testing.T) {
 
 func TestNewDecisionPrefixFailsClosed(t *testing.T) {
 	kb := newSandboxKB(t)
-	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylons.yaml"), []byte("version: 1\ndecision_prefix: \"../../evil\"\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylon.yaml"), []byte("version: 1\ndecision_prefix: \"../../evil\"\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	out, ec := runNew(t, kb, "decision", "escape", "--number")

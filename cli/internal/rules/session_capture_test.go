@@ -23,7 +23,7 @@ func newCaptureFixture(t *testing.T) captureFixture {
 	kb := repo
 	shell("git", "-C", repo, "init", "-q", "-b", "main")
 	mustWrite(t, filepath.Join(repo, "src/svc.go"), "package src\n\nfunc Process(x int) int {\n\treturn x + 1\n}\n")
-	mustWrite(t, filepath.Join(repo, "manifests/pylons.yaml"), "version: 1\nprojects:\n  app:\n    path: "+repo+"\n    ref: main\n")
+	mustWrite(t, filepath.Join(repo, "manifests/pylon.yaml"), "version: 1\nprojects:\n  app:\n    path: "+repo+"\n    ref: main\n")
 	mustWrite(t, filepath.Join(kb, "packages/app.md"), "---\ntitle: \"App\"\ntype: package\nstatus: active\ntier: core\nexposes:\n  - kind: symbol\n    id: repo://app/src/svc.go::Process\nsources:\n  - repo://app/src/svc.go\n---\n\n# App\n")
 	mustWrite(t, filepath.Join(kb, "plans/feature-api.md"), "---\ntitle: \"API\"\ntype: plan\nstatus: accepted\ncomponents: [app]\nticket: [T-1]\ncontract:\n  stable:\n    - kind: route\n      id: repo://app/src/routes.go\n---\n\n# API\n")
 	shell("git", "-C", repo, "add", "-fA", ".")
@@ -107,7 +107,7 @@ func TestCaptureIgnoresUntouchedSurfaces(t *testing.T) {
 
 func TestCaptureSkipsUnreadableProject(t *testing.T) {
 	fx := newCaptureFixture(t)
-	mustWrite(t, filepath.Join(fx.kb, "manifests/pylons.yaml"), "version: 1\nprojects:\n  app:\n    path: "+fx.repo+"\n    ref: main\n  ghost:\n    path: /nonexistent/ghost\n    ref: main\n")
+	mustWrite(t, filepath.Join(fx.kb, "manifests/pylon.yaml"), "version: 1\nprojects:\n  app:\n    path: "+fx.repo+"\n    ref: main\n  ghost:\n    path: /nonexistent/ghost\n    ref: main\n")
 	mustWrite(t, filepath.Join(fx.kb, "plans/feature-ghost.md"), "---\ntitle: \"Ghost\"\ntype: plan\nstatus: accepted\ncomponents: [ghost]\nticket: [T-2]\ncontract:\n  stable:\n    - kind: symbol\n      id: repo://ghost/inner.go::Missing\n---\n\n# Ghost\n")
 	fx.touchCode(t)
 	manifest, err := SessionCapture(fx.kb, "HEAD~1")
@@ -137,7 +137,7 @@ func TestCaptureNestedKBSeesItsDocs(t *testing.T) {
 	}
 	shell("git", "-C", repo, "init", "-q", "-b", "main")
 	mustWrite(t, filepath.Join(repo, "src/svc.go"), "package src\n\nfunc Process(x int) int {\n\treturn x\n}\n")
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nprojects:\n  app:\n    path: "+repo+"\n    ref: main\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nprojects:\n  app:\n    path: "+repo+"\n    ref: main\n")
 	mustWrite(t, filepath.Join(kb, "packages/app.md"), "---\ntitle: \"App\"\ntype: package\nstatus: active\ntier: core\nexposes:\n  - kind: symbol\n    id: repo://app/src/svc.go::Process\nsources:\n  - repo://app/src/svc.go\n---\n\n# App\n")
 	shell("git", "-C", repo, "add", "-fA", ".")
 	shell("git", "-C", repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "docs: seed")

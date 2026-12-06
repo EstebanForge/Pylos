@@ -55,7 +55,7 @@ func TestApplyBaselineNeverSuppressesBrokenConfig(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(kb, "manifests"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	cfgFinding := report.Finding{RuleID: "PYLON001", Severity: report.SeverityError, Grade: report.GradeForced, File: "manifests/pylons.yaml", Message: "invalid manifests/pylons.yaml"}
+	cfgFinding := report.Finding{RuleID: "PYLON001", Severity: report.SeverityError, Grade: report.GradeForced, File: "manifests/pylon.yaml", Message: "invalid manifests/pylon.yaml"}
 	writeBaselineFile(t, kb, []BaselineEntry{{Rule: cfgFinding.RuleID, File: cfgFinding.File, Message: cfgFinding.Message, Count: 1}})
 	kept, accepted, _ := ApplyBaseline(kb, []report.Finding{cfgFinding})
 	if accepted != 0 || len(kept) != 1 {

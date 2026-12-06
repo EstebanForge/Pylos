@@ -72,7 +72,7 @@ func TestSelfUpdateReplacesUnmodifiedAndKeepsUserData(t *testing.T) {
 	kb, staged := t.TempDir(), t.TempDir()
 	buildInstalled(t, kb, "1.0.0")
 	write(t, filepath.Join(kb, "plans", "mine.md"), "# my plan\n")
-	write(t, filepath.Join(kb, "manifests", "pylons.yaml"), "version: 1\n")
+	write(t, filepath.Join(kb, "manifests", "pylon.yaml"), "version: 1\n")
 	buildStaged(t, staged, "1.1.0", func(dir string) {
 		write(t, filepath.Join(dir, "templates", "manifesto.md"), "manifesto v2\n")
 	})
@@ -90,8 +90,8 @@ func TestSelfUpdateReplacesUnmodifiedAndKeepsUserData(t *testing.T) {
 	if readInstalled(t, kb, "plans/mine.md") != "# my plan\n" {
 		t.Error("user zone doc must be untouched")
 	}
-	if readInstalled(t, kb, "manifests/pylons.yaml") != "version: 1\n" {
-		t.Error("pylons.yaml must be untouched")
+	if readInstalled(t, kb, "manifests/pylon.yaml") != "version: 1\n" {
+		t.Error("pylon.yaml must be untouched")
 	}
 	if res.BinaryNew {
 		bin := readInstalled(t, kb, "bin/pylos")
@@ -450,7 +450,7 @@ func TestSelfUpdatePinsTheStagedBinary(t *testing.T) {
 func TestSelfUpdateBackupDirDedupesSameVersion(t *testing.T) {
 	kb := t.TempDir()
 	buildInstalled(t, kb, "1.1.0")
-	write(t, filepath.Join(kb, "manifests", "pylons.yaml"), "version: 1\n")
+	write(t, filepath.Join(kb, "manifests", "pylon.yaml"), "version: 1\n")
 
 	stagedA := t.TempDir()
 	writeProductTree(t, stagedA)

@@ -32,7 +32,7 @@ func setupStrictAndFormalKB(t *testing.T, strictYAML, entityVerifiedBy, planVeri
 	write(app, "order.go", "package app\nfunc PayOrder() {}\n")
 
 	cfg := "version: 1\n" + strictYAML + "projects:\n  app:\n    path: " + app + "\n"
-	write(kb, "manifests/pylons.yaml", cfg)
+	write(kb, "manifests/pylon.yaml", cfg)
 	write(kb, "packages/app.md", "---\ntitle: \"App\"\ntype: package\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-01-01\nowners: [o]\npackage: app\ntags: [pkg]\n---\n\nApp package.\n")
 
 	entityVB := ""

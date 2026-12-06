@@ -31,7 +31,7 @@ func TestGateAppliesBaseline(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(kb, "quirks"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylons.yaml"), []byte("version: 1\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylon.yaml"), []byte("version: 1\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	quirk := "---\ntitle: Bad guard\ntype: quirk\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-01-01\nowners: [Pylons]\ntags: []\npackage: \"\"\nsources: []\ncontracts: []\nguard: warden-test\nguardrail: fix the guard value\n---\n\n## Symptom\n\nA guard outside the closed set.\n\n## Cause\n\nLegacy vocabulary.\n\n## Resolution\n\nRemap the guard to test.\n"

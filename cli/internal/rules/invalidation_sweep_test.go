@@ -42,7 +42,7 @@ func TestLintFlagsDeadPremiseEdges(t *testing.T) {
 		}
 		return fm + "tags: []\n---\n\nPackage body.\n"
 	}
-	write(filepath.Join("manifests", "pylons.yaml"), "version: 1\nschemes: []\n")
+	write(filepath.Join("manifests", "pylon.yaml"), "version: 1\nschemes: []\n")
 	// Live package depending on a superseded package flags.
 	write(filepath.Join("packages", "live-app.md"), pkg("live-app", "active", []string{"dead-lib"}))
 	write(filepath.Join("packages", "dead-lib.md"), pkg("dead-lib", "superseded", nil))
@@ -127,7 +127,7 @@ func TestLintSweepResolutionAndLivePreference(t *testing.T) {
 		}
 		return fm + "tags: []\n---\n\nDecision body.\n"
 	}
-	write(filepath.Join("manifests", "pylons.yaml"), "version: 1\nschemes: [legacy]\n")
+	write(filepath.Join("manifests", "pylon.yaml"), "version: 1\nschemes: [legacy]\n")
 	// A live twin outranks its archived same-name twin.
 	write(filepath.Join("packages", "app.md"), pkg("app", "active", []string{"twin"}))
 	write(filepath.Join("packages", "twin.md"), pkg("twin", "active", nil))
@@ -146,7 +146,7 @@ func TestLintSweepResolutionAndLivePreference(t *testing.T) {
 	write(filepath.Join("decisions", "archive-extless.md"), dec("Archive extless", []string{"packages/archive/twin"}))
 	write(filepath.Join("decisions", "archive", "old-dec.md"), dec("Old dec", nil))
 	// Declared schemes are grammar-check-only for every rule: the
-	// sweep never resolves them, whatever pylons.yaml declares.
+	// sweep never resolves them, whatever pylon.yaml declares.
 	write(filepath.Join("decisions", "legacy-link.md"), dec("Legacy link", []string{"legacy://decisions/archive/old-dec.md"}))
 
 	hits := map[string]string{}

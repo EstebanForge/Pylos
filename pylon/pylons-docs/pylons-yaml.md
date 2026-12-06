@@ -1,5 +1,5 @@
 ---
-title: "The pylons.yaml manifest"
+title: "The pylon.yaml manifest"
 type: reference
 status: active
 created: 2026-11-20
@@ -7,15 +7,15 @@ updated: 2026-11-23
 owners:
   - Pylons
 sources: []
-description: "Schema and examples for manifests/pylons.yaml, the per-ledger configuration file."
+description: "Schema and examples for manifests/pylon.yaml, the per-ledger configuration file."
 tags: [reference, config, schema]
 ---
 
-# The pylons.yaml manifest
+# The pylon.yaml manifest
 
 ## Overview
 
-`manifests/pylons.yaml` is the one configuration file a ledger needs. It sits at the ledger root and is validated on every run: an unparsable file is reported as a finding, not silently ignored, and an unknown key is a load error, never a silently disabled check. The top-level knob surface is closed (the per-project subtree under `projects.<name>` stays permissive today): `version`, `projects`, `exclude`, `no_verify`, `strict_proofs`, `require_rollback_note`, `generate`, `schemes`, `extensions`, `protocols`, `parity`, `receipts`, and `decision_prefix`. The file maps the ledger's projects to their code, selects language extensions, and binds protocol names.
+`manifests/pylon.yaml` is the one configuration file a ledger needs. It sits at the ledger root and is validated on every run: an unparsable file is reported as a finding, not silently ignored, and an unknown key is a load error, never a silently disabled check. The top-level knob surface is closed (the per-project subtree under `projects.<name>` stays permissive today): `version`, `projects`, `exclude`, `no_verify`, `strict_proofs`, `require_rollback_note`, `generate`, `schemes`, `extensions`, `protocols`, `parity`, `receipts`, and `decision_prefix`. The file maps the ledger's projects to their code, selects language extensions, and binds protocol names.
 
 ## Full example
 

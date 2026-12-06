@@ -57,15 +57,15 @@ var zoneBlurbs = map[string]string{
 }
 
 // Run inspects kbRoot and returns findings. It never writes. A missing
-// or invalid pylons.yaml is reported, not fatal: the other structural
+// or invalid pylon.yaml is reported, not fatal: the other structural
 // checks still have something to say.
 func Run(kbRoot string) ([]Finding, error) {
 	var fs []Finding
 	cfg, cfgErr := config.Load(kbRoot)
 	if cfgErr != nil {
 		fs = append(fs, Finding{
-			ID: "DOCTOR005", Severity: "error", File: "manifests/pylons.yaml",
-			Message: fmt.Sprintf("pylons.yaml unreadable or invalid: %v", cfgErr),
+			ID: "DOCTOR005", Severity: "error", File: "manifests/pylon.yaml",
+			Message: fmt.Sprintf("pylon.yaml unreadable or invalid: %v", cfgErr),
 			Fix:     "repair the yaml by hand; doctor cannot guess your configuration",
 		})
 	}
@@ -143,11 +143,11 @@ func Fix(kbRoot string) ([]string, error) {
 		}
 		fixed = append(fixed, fmt.Sprintf("%s: made %s executable", f.ID, f.File))
 	}
-	// With an unreadable pylons.yaml the generate opt-out cannot be
+	// With an unreadable pylon.yaml the generate opt-out cannot be
 	// read, so regenerating could stomp manifests handed to foreign
 	// tooling.
 	if len(byID["DOCTOR010"]) > 0 && cfgErr != nil {
-		failures = append(failures, "repair manifests skipped: pylons.yaml is unreadable, so the generate opt-out cannot be checked; fix the yaml first")
+		failures = append(failures, "repair manifests skipped: pylon.yaml is unreadable, so the generate opt-out cannot be checked; fix the yaml first")
 	} else {
 		for _, f := range byID["DOCTOR010"] {
 			if err := regenerateManifest(kbRoot, f.File); err != nil {
@@ -242,7 +242,7 @@ func checkKeepers(kbRoot string, cfg config.Config, cfgErr error) []Finding {
 	return fs
 }
 
-// pathExcluded reports whether a pylons.yaml exclude glob covers rel;
+// pathExcluded reports whether a pylon.yaml exclude glob covers rel;
 // excluded paths are silent by design on every surface, including
 // doctor's structural expectations.
 func pathExcluded(cfg config.Config, rel string) bool {
@@ -313,7 +313,7 @@ func checkProjects(kbRoot string, cfg config.Config, cfgErr error) []Finding {
 		}
 		if _, err := os.Stat(path); err != nil {
 			fs = append(fs, Finding{
-				ID: "DOCTOR006", Severity: "warning", File: "manifests/pylons.yaml",
+				ID: "DOCTOR006", Severity: "warning", File: "manifests/pylon.yaml",
 				Message: fmt.Sprintf("project %s registers %q, which does not exist on disk; repo:// links into it cannot resolve", name, pc.Path),
 				Fix:     "check out the project or fix the registered path; doctor cannot decide for you",
 			})

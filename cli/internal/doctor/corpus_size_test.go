@@ -31,7 +31,7 @@ func TestDoctorReportsCorpusSize(t *testing.T) {
 	// Cross the doc-count threshold; one document carries the bulk so
 	// the largest-name assertion has a stable winner.
 	write("references/heavy.md", strings.Repeat("a", 6000)+"\n")
-	write("manifests/pylons.yaml", "version: 1\nschemes: []\nexclude:\n  - references/light.md\n")
+	write("manifests/pylon.yaml", "version: 1\nschemes: []\nexclude:\n  - references/light.md\n")
 	write("references/light.md", strings.Repeat("b", 300)+"\n")
 	for i := 0; i < 120; i++ {
 		write(fmt.Sprintf("references/n%03d.md", i), "x\n")

@@ -6,7 +6,7 @@ Pylons stores shared architectural context, domain knowledge, and decisions. Kee
 
 | Zone | Holds |
 |---|---|
-| `manifests/` | `pylons.yaml` (the knob surface: closed keys, unknown keys fail) plus generated `rules.json`, `packages.json`, `vocabulary.json`, `ratchet.json`, `baseline.json`. Never hand-edit the generated files. |
+| `manifests/` | `pylon.yaml` (the knob surface: closed keys, unknown keys fail) plus generated `rules.json`, `packages.json`, `vocabulary.json`, `ratchet.json`, `baseline.json`. Never hand-edit the generated files. |
 | `plans/` | Active and archived plans (`plans/archive/`). Accepted plans carry typed `contract:` entries checked against code. |
 | `quirks/` | One trap per document: Symptom, Cause, Resolution. Bodies are append-only under the history law. |
 | `decisions/` | Architecture decision records (`decisions/proposals/` for drafts). Superseded decisions are deleted in the successor's change; no archive. |
@@ -17,7 +17,7 @@ Pylons stores shared architectural context, domain knowledge, and decisions. Kee
 | `templates/` | Scaffold sources for `pylon new` and `pylon import`. |
 | `protocols/` | Agent protocols rendered by `pylon protocol` (`agent`, `reflect`). |
 | `extensions/` | Local resolver extensions; `_`-prefixed subfolders are scratch. |
-| `pylons-docs/` | Product reference for authors: pylons.yaml, parity spec, CI boundary, adopting guide. |
+| `pylons-docs/` | Product reference for authors: pylon.yaml, parity spec, CI boundary, adopting guide. |
 
 ## Path Schemes
 
@@ -25,7 +25,7 @@ Pylons documents reference files with URI schemes, never machine paths.
 
 | Scheme | Names | Behavior |
 |---|---|---|
-| `repo://<alias>/<path>` | Any file inside a project registered in `manifests/pylons.yaml` | Resolved against the project's base branch (`ref:` in `manifests/pylons.yaml` or package frontmatter, else `main`). |
+| `repo://<alias>/<path>` | Any file inside a project registered in `manifests/pylon.yaml` | Resolved against the project's base branch (`ref:` in `manifests/pylon.yaml` or package frontmatter, else `main`). |
 | `repo://<alias>@<branch>/<path>` | In-flight code on a named branch | Naming only, never resolved against base branch. |
 | `pylon://<path>` | Any Pylons document | Resolved relative to the Pylons root; a missing document fires `PYLON012`. |
 
@@ -33,7 +33,7 @@ Pylons documents reference files with URI schemes, never machine paths.
 
 1. **Check before coding.** Run `pylon check <paths...>`, add `--plan <plan>` when you work that plan, or scan `plans/` for overlapping contracts.
 2. **Use templates.** Scaffold new documents with `pylon new` or from `templates/`. Preserve frontmatter fields.
-3. **Define typed contracts.** Contract entries require `kind` and `id`. Core kinds: `file`, `glob`, `symbol`, `route`, `cli`, `event`, `schema`, `tla`, `lean`. Enabled extensions in `manifests/pylons.yaml` add language kinds (`go-symbol`, `rust-item`, `ts-export`, `py-symbol`, `php-symbol`, `wp-hook`); `js-export`, and more; `pylon extensions schema` lists what your ledger enables.
+3. **Define typed contracts.** Contract entries require `kind` and `id`. Core kinds: `file`, `glob`, `symbol`, `route`, `cli`, `event`, `schema`, `tla`, `lean`. Enabled extensions in `manifests/pylon.yaml` add language kinds (`go-symbol`, `rust-item`, `ts-export`, `py-symbol`, `php-symbol`, `wp-hook`); `js-export`, and more; `pylon extensions schema` lists what your ledger enables.
 4. **Keep decisions immutable in meaning.** A direction change means a new decision with `supersedes:` naming the old one, and the old file deleted in that same change. Controlled-language reflow is legal: every old word must survive, in order; deletions and reordering fire `PYLON074`.
 5. **Keep quirks append-only.** Append new observations at the end. Sentence splits, link wraps, and new sections may carry the old words forward; removing or reordering them fires `PYLON075`.
 6. **Change statuses with the command.** `pylon status <doc> <new-status>` validates the transition against the vocabulary and moves documents the vocabulary places elsewhere; hand-editing `status:` risks an illegal edge.
@@ -84,7 +84,7 @@ Pylons documents reference files with URI schemes, never machine paths.
 - `pylon explain <rule_id>` - print one rule's semantics and fix hint.
 - `pylon import <file.md>... [--type <t>] [--name <kebab>] [--profile okf] [--write]` - ingest outside documents as typed ledger drafts.
 - `pylon install [--force]` - wire the gate hooks into this ledger's git repository.
-- `pylon install --project <alias> [--force]` - wire a mapped code repository to this ledger: shim, local `core.hooksPath`, and `git config pylons.root`.
+- `pylon install --project <alias> [--force]` - wire a mapped code repository to this ledger: shim, local `core.hooksPath`, and `git config pylon.root`.
 - `pylon init [dir]` - scaffold a fresh pylon.
 - `pylon new <type> <name> [--title <t>] [--number]` - create a typed document from the ledger's own template.
 

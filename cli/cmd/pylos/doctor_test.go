@@ -31,7 +31,7 @@ func doctorLedger(t *testing.T) string {
 			t.Fatal(err)
 		}
 	}
-	write("manifests/pylons.yaml", "version: 1\nschemes: []\n")
+	write("manifests/pylon.yaml", "version: 1\nschemes: []\n")
 	for _, rel := range install.ExactFiles() {
 		write(rel, rel+"\n")
 	}
@@ -50,7 +50,7 @@ func TestDoctorCommandE2E(t *testing.T) {
 	dir := doctorLedger(t)
 
 	// Broken: exit 1 with the structural findings in human output.
-	code, out, _ := runPylon(t, dir, "doctor", "--pylons", ".")
+	code, out, _ := runPylon(t, dir, "doctor", "--pylon", ".")
 	if code != 1 {
 		t.Fatalf("doctor exit = %d on a broken ledger, want 1; output:\n%s", code, out)
 	}
@@ -59,7 +59,7 @@ func TestDoctorCommandE2E(t *testing.T) {
 	}
 
 	// JSON mode parses and carries the same ids.
-	code, out, _ = runPylon(t, dir, "doctor", "--pylons", ".", "--format", "json")
+	code, out, _ = runPylon(t, dir, "doctor", "--pylon", ".", "--format", "json")
 	if code != 1 {
 		t.Fatalf("doctor --format json exit = %d, want 1", code)
 	}
@@ -78,7 +78,7 @@ func TestDoctorCommandE2E(t *testing.T) {
 	}
 
 	// Fix clears every error-grade finding on this ledger.
-	code, out, _ = runPylon(t, dir, "doctor", "--fix", "--pylons", ".")
+	code, out, _ = runPylon(t, dir, "doctor", "--fix", "--pylon", ".")
 	if code != 0 {
 		t.Fatalf("doctor --fix exit = %d, want 0; output:\n%s", code, out)
 	}
@@ -87,7 +87,7 @@ func TestDoctorCommandE2E(t *testing.T) {
 	}
 
 	// Healthy rerun: exit 0, advisory at most.
-	code, out, _ = runPylon(t, dir, "doctor", "--fix", "--pylons", ".")
+	code, out, _ = runPylon(t, dir, "doctor", "--fix", "--pylon", ".")
 	if code != 0 {
 		t.Fatalf("healthy doctor exit = %d, want 0; output:\n%s", code, out)
 	}
@@ -96,7 +96,7 @@ func TestDoctorCommandE2E(t *testing.T) {
 	}
 
 	// Sarif is not a doctor surface.
-	code, _, _ = runPylon(t, dir, "doctor", "--pylons", ".", "--format", "sarif")
+	code, _, _ = runPylon(t, dir, "doctor", "--pylon", ".", "--format", "sarif")
 	if code != 2 {
 		t.Fatalf("doctor --format sarif exit = %d, want 2", code)
 	}
@@ -115,7 +115,7 @@ func TestDoctorJsonHygieneAndRepairExit(t *testing.T) {
 	dir := doctorLedger(t)
 
 	// Broken: json stdout parses as findings with no prose.
-	code, out, _ := runPylon(t, dir, "doctor", "--pylons", ".", "--format", "json")
+	code, out, _ := runPylon(t, dir, "doctor", "--pylon", ".", "--format", "json")
 	if code != 1 {
 		t.Fatalf("doctor json exit = %d, want 1", code)
 	}
@@ -161,7 +161,7 @@ func TestDoctorJsonHygieneAndRepairExit(t *testing.T) {
 	write("manifests/product.json", `{"version": "test", "files": {"LICENSE": "x"}}`+"\n")
 	write("manifests/baseline.json", `{"version": 1}`+"\n")
 
-	code, out, _ = runPylon(t, dir, "doctor", "--fix", "--pylons", ".", "--format", "json")
+	code, out, _ = runPylon(t, dir, "doctor", "--fix", "--pylon", ".", "--format", "json")
 	if code != 0 {
 		t.Fatalf("doctor --fix exit = %d, want 0\nstdout:\n%s", code, out)
 	}
@@ -184,7 +184,7 @@ func TestDoctorJsonHygieneAndRepairExit(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "plans", "archive"), []byte("occupied"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	code, _, _ = runPylon(t, dir, "doctor", "--fix", "--pylons", ".")
+	code, _, _ = runPylon(t, dir, "doctor", "--fix", "--pylon", ".")
 	if code != 1 {
 		t.Fatalf("doctor --fix exit = %d with a failed repair, want 1", code)
 	}

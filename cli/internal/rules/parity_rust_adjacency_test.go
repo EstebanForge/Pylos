@@ -58,7 +58,7 @@ func rustKB(t *testing.T, source string, mutate func(*resolve.MachineDecl)) stri
 	}
 	b.WriteString("tags: [domain]\n---\n\n# Message\n")
 	mustWrite(t, filepath.Join(kb, "domain/message.md"), b.String())
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"),
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"),
 		"version: 1\nextensions: [rust]\nprojects:\n  svc:\n    path: "+root+"\n    ref: main\n")
 	return kb
 }

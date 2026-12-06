@@ -3,7 +3,7 @@
   "$id": "https://pylons.local/schemas/parity.json",
   "version": 1,
   "title": "Pylons Parity Spec Schema",
-  "description": "The closed schema for the parity: section in manifests/pylons.yaml and its per-project overrides. Unknown keys are hard errors.",
+  "description": "The closed schema for the parity: section in manifests/pylon.yaml and its per-project overrides. Unknown keys are hard errors.",
   "type": "object",
   "required": ["version"],
   "additionalProperties": false,

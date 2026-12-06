@@ -140,7 +140,7 @@ func TestSelfUpdateRollbackSecurityAndModes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	write(t, bmPath, `{"previous_version":"1.0.0","binary_path":"pylons.yaml","backed_up":{"manifests/product.json":"abc"}}`)
+	write(t, bmPath, `{"previous_version":"1.0.0","binary_path":"pylon.yaml","backed_up":{"manifests/product.json":"abc"}}`)
 	if _, err := SelfUpdateRollback(kb, false); err == nil {
 		t.Fatal("tampered binary_path must fail closed")
 	}

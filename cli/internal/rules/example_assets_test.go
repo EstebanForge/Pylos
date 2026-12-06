@@ -68,7 +68,7 @@ func TestExampleLedgerMutationBlocks(t *testing.T) {
 
 func TestExampleParityPluginExtracts(t *testing.T) {
 	kb, root := t.TempDir(), t.TempDir()
-	plugin, err := os.ReadFile(filepath.Join("..", "..", "..", "pylons", "extensions", "_examples", "pylon-ext-parity"))
+	plugin, err := os.ReadFile(filepath.Join("..", "..", "..", "pylon", "extensions", "_examples", "pylon-ext-parity"))
 	if err != nil {
 		t.Fatalf("read shipped example plugin: %v", err)
 	}
@@ -78,7 +78,7 @@ func TestExampleParityPluginExtracts(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(kb, "extensions", "pylon-ext-parity"), plugin, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	mustWrite(t, filepath.Join(kb, "manifests", "pylons.yaml"), `version: 1
+	mustWrite(t, filepath.Join(kb, "manifests", "pylon.yaml"), `version: 1
 extensions: [parity]
 parity:
   version: 1

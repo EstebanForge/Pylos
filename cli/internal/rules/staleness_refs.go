@@ -365,8 +365,8 @@ func ReviewReferenceStaleness(kbRoot string, all bool) []report.Finding {
 			RuleID:   "PYLON001",
 			Severity: report.SeverityError,
 			Grade:    report.GradeForced,
-			File:     "manifests/pylons.yaml",
-			Message:  "invalid manifests/pylons.yaml: " + err.Error(),
+			File:     "manifests/pylon.yaml",
+			Message:  "invalid manifests/pylon.yaml: " + err.Error(),
 		}}
 	}
 	var changed map[string]bool
@@ -378,7 +378,7 @@ func ReviewReferenceStaleness(kbRoot string, all bool) []report.Finding {
 				RuleID:   "PYLON001",
 				Severity: report.SeverityError,
 				Grade:    report.GradeForced,
-				File:     "manifests/pylons.yaml",
+				File:     "manifests/pylon.yaml",
 				Message:  "failed to read staged git files: " + stagedErr.Error(),
 			}}
 		}

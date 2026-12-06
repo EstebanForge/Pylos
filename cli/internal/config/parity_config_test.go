@@ -16,7 +16,7 @@ func writeManifest(t *testing.T, body string) string {
 	if err := os.MkdirAll(filepath.Join(root, "manifests"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	p := filepath.Join(root, "manifests", "pylons.yaml")
+	p := filepath.Join(root, "manifests", "pylon.yaml")
 	if err := os.WriteFile(p, []byte(body), 0o644); err != nil {
 		t.Fatal(err)
 	}

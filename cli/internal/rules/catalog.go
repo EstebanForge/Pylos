@@ -20,7 +20,7 @@ type RuleSpec struct {
 // Catalog holds all Pylons rules keyed by rule ID.
 var Catalog = map[string]RuleSpec{
 	"PYLON001": {ID: "PYLON001", Name: "frontmatter_invalid", Severity: "error", Description: "Document is missing valid YAML frontmatter or required title/type fields.", FixHint: "Add valid YAML frontmatter from templates/."},
-	"PYLON003": {ID: "PYLON003", Name: "contract_unresolved", Severity: "error", Description: "Declared contract entry could not be resolved against tracked project source.", FixHint: "Update contract id/kind, enable the needed extension in pylons.yaml, or mark pending: true on package exposes."},
+	"PYLON003": {ID: "PYLON003", Name: "contract_unresolved", Severity: "error", Description: "Declared contract entry could not be resolved against tracked project source.", FixHint: "Update contract id/kind, enable the needed extension in pylon.yaml, or mark pending: true on package exposes."},
 	"PYLON004": {ID: "PYLON004", Name: "orphan_document", Severity: "advisory", Description: "Document has no incoming markdown or frontmatter link.", FixHint: "Link the document from a package, plan, or index."},
 	"PYLON005": {ID: "PYLON005", Name: "unlinked_domain_term", Severity: "advisory", Description: "Domain entity term is mentioned without linking to domain/entities/.", FixHint: "Link the first mention to the entity document."},
 	"PYLON006": {ID: "PYLON006", Name: "ste100_violation", Severity: "advisory", Description: "Sentence exceeds ASD-STE100 maximum length (25 words descriptive).", FixHint: "Split long sentences into short active-voice statements."},

@@ -89,7 +89,7 @@ func TestPlanQuirkAndContractExtendedRules(t *testing.T) {
 	proj := t.TempDir()
 	mustWrite(t, filepath.Join(proj, "svc.go"), "package svc\nfunc Ping() {}\n")
 	mustWrite(t, filepath.Join(proj, "svc_test.go"), "package svc\nfunc TestPing() {}\n")
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: "+proj+"\n    ref: main\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: "+proj+"\n    ref: main\n")
 
 	// Plan: accepted, missing ticket:, contract.stable missing wrong_if, bad verified_by, inert glob, in-progress no trace
 	mustWrite(t, filepath.Join(kb, "plans/feature-one.md"), `---

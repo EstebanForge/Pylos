@@ -29,7 +29,7 @@ func TestProofCoverageRatchet(t *testing.T) {
 		mustWriteFile(t, filepath.Join(repo, "order.go"), "package app\nfunc PayOrder() {}\nfunc ShipOrder() {}\n")
 		mustWriteFile(t, filepath.Join(repo, "order_test.go"), "package app\nfunc TestPayOrder() {}\nfunc TestShipOrder() {}\nfunc TestOrderFSM() {}\n")
 		mustWriteFile(t, filepath.Join(repo, "spec.tla"), "---- MODULE spec ----\nTypeOK == TRUE\n====\n")
-		mustWriteFile(t, filepath.Join(kb, "manifests", "pylons.yaml"), "version: 1\nprojects:\n  app:\n    path: ../app\n")
+		mustWriteFile(t, filepath.Join(kb, "manifests", "pylon.yaml"), "version: 1\nprojects:\n  app:\n    path: ../app\n")
 		mustWriteFile(t, filepath.Join(kb, "domain", "AGENTS.md"), "# Domain\n")
 		mustWriteFile(t, filepath.Join(kb, "domain", "order.md"), "---\ntitle: Order\ntype: domain-entity\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-01-01\nowners: [Team]\ncomponents: [app]\nsources: []\nstates: [pending, paid]\nmachines:\n  - machine: lifecycle\n    states: [pending, paid]\n    initial: pending\n    terminal: [paid]\n    transitions:\n      - from: pending\n        to: paid\n        event: pay\n    verified_by: repo://app/spec.tla::TypeOK\ntags: [domain]\n---\n\n# Order\n")
 		mustWriteFile(t, filepath.Join(kb, "plans", "AGENTS.md"), "# Plans\n")

@@ -23,7 +23,7 @@ func quirkLineLedger(t *testing.T, root string, quirks int) string {
 		}
 	}
 	cfg := "version: 1\nschemes: []\nprojects:\n  alpha:\n    path: proj\n"
-	if err := os.WriteFile(filepath.Join(ledger, "manifests", "pylons.yaml"), []byte(cfg), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(ledger, "manifests", "pylon.yaml"), []byte(cfg), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	for i := 0; i < quirks; i++ {

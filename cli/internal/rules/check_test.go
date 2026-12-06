@@ -46,7 +46,7 @@ func TestNormalizeCheckTargetAbsoluteTargetWithRelativeRoot(t *testing.T) {
 		"svc": {Path: "svc"},
 	}}
 	target := filepath.Join(svc, "shipments.go")
-	// A relative --pylons root must not blind the absolute match.
+	// A relative --pylon root must not blind the absolute match.
 	restore := chdirTmp(t, tmp)
 	defer restore()
 	for i := 0; i < 50; i++ {
@@ -122,7 +122,7 @@ contract:
 func writeTwoPlanLedger(t *testing.T) string {
 	t.Helper()
 	kb := t.TempDir()
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nprojects:\n  app:\n    path: app\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nprojects:\n  app:\n    path: app\n")
 	mustWrite(t, filepath.Join(kb, "proposals/ship.md"), activePlanDoc("repo://app/src/a.go", "repo://app/src/b.go"))
 	mustWrite(t, filepath.Join(kb, "proposals/other.md"), activePlanDoc("repo://app/src/shared.go", ""))
 	return kb
@@ -201,7 +201,7 @@ func TestNormalizeCheckTargetRelativeFallsBackOutsideProjects(t *testing.T) {
 func writeComponentPlanLedger(t *testing.T) string {
 	t.Helper()
 	kb := t.TempDir()
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nprojects:\n  app:\n    path: app\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nprojects:\n  app:\n    path: app\n")
 	mustWrite(t, filepath.Join(kb, "proposals/mine.md"), componentPlanDoc("[app]", "    - repo://app/src/mine.go"))
 	mustWrite(t, filepath.Join(kb, "proposals/foreign.md"), componentPlanDoc("[other]", "    - src/**"))
 	return kb

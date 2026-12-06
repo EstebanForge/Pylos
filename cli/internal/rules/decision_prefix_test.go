@@ -12,7 +12,7 @@ import (
 func decisionKB(t *testing.T, manifestExtra, name string) string {
 	t.Helper()
 	kb := t.TempDir()
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\n"+manifestExtra)
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\n"+manifestExtra)
 	mustWrite(t, filepath.Join(kb, "decisions", name),
 		"---\ntitle: D\ntype: decision\nstatus: accepted\ncreated: 2026-11-01\nupdated: 2026-11-20\nowners: [o]\nsupersedes: []\nartifact: x\nlinks: []\ndescription: d\ntags: [d]\n---\n\n# D\n")
 	return kb

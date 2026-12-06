@@ -1,7 +1,7 @@
-# Build artifact: cd cli && go build -o ../pylons/bin/pylon ./cmd/pylon
-pylons/bin/*
-!pylons/bin/AGENTS.md
-!pylons/bin/THIRD_PARTY_NOTICES
+# Build artifact: cd cli && go build -o ../pylon/bin/pylon ./cmd/pylon
+pylon/bin/*
+!pylon/bin/AGENTS.md
+!pylon/bin/THIRD_PARTY_NOTICES
 
 # Go test leftovers
 /cli/*.test

@@ -25,7 +25,7 @@ func TestLintFlagsPlanStructureOnReviewPaths(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write(filepath.Join("manifests", "pylons.yaml"), "version: 1\n")
+	write(filepath.Join("manifests", "pylon.yaml"), "version: 1\n")
 	write(filepath.Join("proposals", "no-design.md"), "---\ntitle: No design\ntype: plan\nstatus: proposed\ncreated: 2026-01-01\nupdated: 2026-01-01\nowners: [Pylons]\ntags: []\n---\n\n## Problem\n\np\n\n## Milestones\n\nm\n")
 	write(filepath.Join("proposals", "wrong-type.md"), "---\ntitle: Wrong type\ntype: proposal\nstatus: proposed\ncreated: 2026-01-01\nupdated: 2026-01-01\nowners: [Pylons]\ntags: []\n---\n\n## Problem\n\np\n")
 	write(filepath.Join("proposals", "README.md"), "# Proposals\n\nGuide text without plan sections.\n")

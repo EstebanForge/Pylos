@@ -1,6 +1,6 @@
 # Reflection Time: Periodic Pylons Verification and Hygiene
 
-Run this protocol periodically (weekly or monthly) to keep Pylons (`{{.Root}}`) accurate, ordered, and aligned with the live codebases registered in `pylons.yaml`.
+Run this protocol periodically (weekly or monthly) to keep Pylons (`{{.Root}}`) accurate, ordered, and aligned with the live codebases registered in `pylon.yaml`.
 
 ## Workspace Context
 
@@ -14,7 +14,7 @@ Run this protocol periodically (weekly or monthly) to keep Pylons (`{{.Root}}`) 
 
 ## Core Principles
 
-- **Code is truth**: Verify every claim, symbol, route, CLI command, event, schema, and file path against source code on each project's configured base branch (`ref:` in `pylons.yaml` or package frontmatter, defaulting to `main`), never against other docs or unverified `status: shipped` claims.
+- **Code is truth**: Verify every claim, symbol, route, CLI command, event, schema, and file path against source code on each project's configured base branch (`ref:` in `pylon.yaml` or package frontmatter, defaulting to `main`), never against other docs or unverified `status: shipped` claims.
 - **Self-contained paths**: Run all checks via `{{.Bin}}`.
 - **Closed vocabularies**: Follow `pylon://manifests/vocabulary.json` for `status:`, `remediation:`, `guard:`, and folder placement.
 - **Immutable decisions**: Never edit accepted decision bodies or renumber `{{.DecisionPrefix}}NNNN-*` files. To supersede: write the new decision with `supersedes:` naming the old one, then delete the old file in the same change. Git keeps the history; the tree keeps only the live truth.
@@ -32,7 +32,7 @@ Run this protocol periodically (weekly or monthly) to keep Pylons (`{{.Root}}`) 
 | `conventions/`, `conventions/proposals/` | Phase 2 | Tooling, CI, codebase patterns | `superseded` move to `conventions/archive/` |
 | `investigations/` | Phase 2 | Fix commits and live code | `resolved` / `abandoned` move to `investigations/archive/` |
 | `tickets/` | Phase 2 | Local work items and plans | `done` / `wontfix` move to `tickets/archive/` |
-| `packages/` | Phase 3 | `pylons.yaml` registered `repo://` checkouts | `retired` move to `packages/archive/` |
+| `packages/` | Phase 3 | `pylon.yaml` registered `repo://` checkouts | `retired` move to `packages/archive/` |
 | `references/` | Phase 3 | Code, hooks, 3rd-party docs | `superseded` / `retired` move to `references/archive/` |
 | `quirks/`, `domain/` | Phase 4 | Code, tests, `review postmortem` | Retired / superseded docs move to `<zone>/archive/` |
 | `skills/`, `prompts/`, `templates/` | Phase 4 | Frontmatter, paths, `manifests/vocabulary.json` | Promote mature prompts to `skills/` |
@@ -53,7 +53,7 @@ Track counts and paths across phases:
 
 1. **Clean tree**: Inside `{{.Root}}`, run `git status -s` (when git-initialized). If dirty, stop and report to the human; do not stash or discard work.
 2. **Sync Pylons**: Pull latest changes on the base branch inside `{{.Root}}`.
-3. **Refresh tracked project refs**: Fetch `origin` in local project checkouts listed in `pylons.yaml` without modifying local working trees. Record unreachable repos under `unverified`.
+3. **Refresh tracked project refs**: Fetch `origin` in local project checkouts listed in `pylon.yaml` without modifying local working trees. Record unreachable repos under `unverified`.
 
 **Done when**: Trees are clean and available project refs are current.
 

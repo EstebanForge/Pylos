@@ -58,7 +58,7 @@ func newParityFixture(t *testing.T, lang, source, states, symbol string) (kb, ro
 		"c": "c", "cpp": "cpp", "java": "java", "kotlin": "kotlin",
 		"dart": "dart", "sql": "sql",
 	}[lang]
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"),
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"),
 		"version: 1\nextensions: ["+exts+"]\nprojects:\n  svc:\n    path: "+root+"\n    ref: main\n")
 	fm := "---\ntitle: \"Message\"\ntype: domain-entity\nstatus: accepted\ncreated: 2026-11-20\nupdated: 2026-11-20\nowners: [o]\nstates: " + states + "\nstates_symbol: \"" + symbol + "\"\ntags: [domain]\n---\n\n# Message\n"
 	mustWrite(t, filepath.Join(kb, "domain/message.md"), fm)
@@ -286,7 +286,7 @@ func TestParityProfileClaimsExtension(t *testing.T) {
 	mustWrite(t, filepath.Join(root, "go.mod"), "module example.com/svc\n")
 	mustWrite(t, filepath.Join(root, "state.custom"),
 		"package svc\n\ntype Status string\n\nconst (\n\tDraft Status = \"draft\"\n\tSent Status = \"sent\"\n)\n")
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), `version: 1
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), `version: 1
 extensions: [go]
 parity:
   version: 1
@@ -312,7 +312,7 @@ func TestParityExplicitSectionDisablesImplicit(t *testing.T) {
 	kb, _ := newParityFixture(t, "go", "package svc\n\ntype Status string\n\nconst (\n\tDraft Status = \"draft\"\n)\n",
 		"[draft]", "repo://svc/state.go::Status")
 	// Bind only rust: the go entity must no longer resolve implicitly.
-	manifest := filepath.Join(kb, "manifests/pylons.yaml")
+	manifest := filepath.Join(kb, "manifests/pylon.yaml")
 	body, err := os.ReadFile(manifest)
 	if err != nil {
 		t.Fatal(err)
@@ -333,7 +333,7 @@ func TestParityExplicitSectionDisablesImplicit(t *testing.T) {
 func TestParityBuiltinWithoutExtractor(t *testing.T) {
 	kb, root := t.TempDir(), t.TempDir()
 	mustWrite(t, filepath.Join(root, "state.py"), "class Status(enum.Enum):\n    DRAFT = 1\n")
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), `version: 1
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), `version: 1
 extensions: [python]
 parity:
   version: 1
@@ -367,7 +367,7 @@ func newParityExternalFixture(t *testing.T, pluginBody, symbol string) (kb strin
 	if err := os.WriteFile(filepath.Join(kb, "extensions", "pylon-ext-kotlin"), []byte(pluginBody), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), `version: 1
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), `version: 1
 extensions: [kotlin]
 parity:
   version: 1

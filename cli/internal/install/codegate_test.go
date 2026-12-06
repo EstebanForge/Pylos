@@ -13,7 +13,7 @@ import (
 )
 
 // codeGateFixture builds a ledger that maps alias app to a separate code
-// repository checkout. The ledger needs manifests/pylons.yaml and the
+// repository checkout. The ledger needs manifests/pylon.yaml and the
 // binary; the code repo needs nothing but git.
 func codeGateFixture(t *testing.T) (ledger, code string) {
 	t.Helper()
@@ -23,7 +23,7 @@ func codeGateFixture(t *testing.T) (ledger, code string) {
 		t.Fatal(err)
 	}
 	yaml := "version: 1\nprojects:\n  app:\n    path: " + code + "\n"
-	if err := os.WriteFile(filepath.Join(ledger, "manifests", "pylons.yaml"), []byte(yaml), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(ledger, "manifests", "pylon.yaml"), []byte(yaml), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	stubBinary(t, ledger)
@@ -73,8 +73,8 @@ func TestInstallCodeGateFreshRepo(t *testing.T) {
 	if got := codeGitConfig(t, code, "core.hooksPath"); got != wantHooks {
 		t.Fatalf("core.hooksPath = %q, want %q (absolute: linked worktrees resolve a relative path against their own toplevel)", got, wantHooks)
 	}
-	if got := codeGitConfig(t, code, "pylons.root"); got != ledger {
-		t.Fatalf("pylons.root = %q, want %q", got, ledger)
+	if got := codeGitConfig(t, code, "pylon.root"); got != ledger {
+		t.Fatalf("pylon.root = %q, want %q", got, ledger)
 	}
 	exb, err := os.ReadFile(filepath.Join(code, ".git", "info", "exclude"))
 	if err != nil || !strings.Contains(string(exb), ".pylon-githooks/") {
@@ -134,7 +134,7 @@ func TestInstallCodeGateSubdirCheckoutErrors(t *testing.T) {
 	// Point the project at a subdirectory of the code repo: hooks would
 	// gate the wrong toplevel.
 	yaml := "version: 1\nprojects:\n  app:\n    path: " + filepath.Join(code, "sub") + "\n"
-	if err := os.WriteFile(filepath.Join(ledger, "manifests", "pylons.yaml"), []byte(yaml), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(ledger, "manifests", "pylon.yaml"), []byte(yaml), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.MkdirAll(filepath.Join(code, "sub"), 0o755); err != nil {
@@ -152,7 +152,7 @@ func TestInstallCodeGateUnsafeLedgerPathErrors(t *testing.T) {
 		t.Fatal(err)
 	}
 	yaml := "version: 1\nprojects:\n  app:\n    path: " + code + "\n"
-	if err := os.WriteFile(filepath.Join(ledger, "manifests", "pylons.yaml"), []byte(yaml), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(ledger, "manifests", "pylon.yaml"), []byte(yaml), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := InstallCodeGate(ledger, "app", false); err == nil {

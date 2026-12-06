@@ -50,7 +50,7 @@ func rippleFindings(kbRoot string, cfg config.Config, targets []normalizedTarget
 		}
 		// The finding anchors to a real KB doc: the first declaring
 		// contract doc, else the project manifest.
-		file := "manifests/pylons.yaml"
+		file := "manifests/pylon.yaml"
 		if len(arts.contracts) > 0 {
 			file = strings.TrimSuffix(arts.contracts[0], " (contract)")
 		}

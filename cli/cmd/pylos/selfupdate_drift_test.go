@@ -31,7 +31,7 @@ func TestSelfUpdateDriftExitsWithReviewCode(t *testing.T) {
 		}
 	}
 	write(kb, "templates/one.md", "# user edition\n")
-	write(kb, filepath.Join("manifests", "pylons.yaml"), "version: 1\n")
+	write(kb, filepath.Join("manifests", "pylon.yaml"), "version: 1\n")
 	if out, err := exec.Command("git", "init", "-q", "-b", "main", kb).CombinedOutput(); err != nil {
 		t.Fatalf("git init: %v\n%s", err, out)
 	}
@@ -49,7 +49,7 @@ func TestSelfUpdateDriftExitsWithReviewCode(t *testing.T) {
 	write(staged, "manifests/parity.json", "{}\n")
 	write(staged, "manifests/extensions.example.json", "{}\n")
 	write(staged, "manifests/packages.example.json", "{}\n")
-	write(staged, "manifests/pylons.example.yaml", "version: 1\n")
+	write(staged, "manifests/pylon.example.yaml", "version: 1\n")
 	for _, zone := range []string{"packages", "proposals", "plans", "decisions", "conventions", "quirks", "domain", "investigations", "references", "tickets", "prompts", "skills"} {
 		write(staged, zone+"/AGENTS.md", "# "+zone+"\n")
 	}
@@ -73,7 +73,7 @@ func TestSelfUpdateDriftExitsWithReviewCode(t *testing.T) {
 	write(staged, filepath.Join("manifests", "product.json"), string(data))
 
 	// runPylon sets cmd.Dir to the ledger; --from stays absolute.
-	code, out, _ := runPylon(t, kb, "self-update", "--from", staged, "--pylons", ".")
+	code, out, _ := runPylon(t, kb, "self-update", "--from", staged, "--pylon", ".")
 	if code != 4 {
 		t.Fatalf("drift exit code = %d, want 4 (applied with drift), output:\n%s", code, out)
 	}

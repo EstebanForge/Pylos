@@ -22,7 +22,7 @@ import (
 func TestUnregisteredComponentsFlagged(t *testing.T) {
 	kb := t.TempDir()
 	os.MkdirAll(filepath.Join(kb, "plans"), 0o755)
-	os.WriteFile(filepath.Join(kb, "manifests", "pylons.yaml"), []byte("version: 1\nprojects:\n  real:\n    path: ../real\n"), 0o644)
+	os.WriteFile(filepath.Join(kb, "manifests", "pylon.yaml"), []byte("version: 1\nprojects:\n  real:\n    path: ../real\n"), 0o644)
 	os.WriteFile(filepath.Join(kb, "plans", "feature-x.md"), []byte("---\ntitle: X\ntype: plan\nstatus: accepted\nticket:\n  - id: T1\ncomponents: [typo-alias]\ncontract:\n  stable:\n    - id: file:src.go\n      wrong_if: never\n---\n\n# X\n"), 0o644)
 	findings := Lint(kb, LintOptions{HasCode: true})
 	found := false
@@ -58,7 +58,7 @@ func TestPostmortemExactHeadings(t *testing.T) {
 	}
 	kb := t.TempDir()
 	os.MkdirAll(filepath.Join(kb, "quirks"), 0o755)
-	os.WriteFile(filepath.Join(kb, "manifests", "pylons.yaml"), []byte("version: 1\nprojects: {}\n"), 0o644)
+	os.WriteFile(filepath.Join(kb, "manifests", "pylon.yaml"), []byte("version: 1\nprojects: {}\n"), 0o644)
 	os.WriteFile(filepath.Join(kb, "quirks", "feature-q.md"), []byte("---\ntitle: Q\ntype: quirk\nstatus: active\ncreated: 2026-11-19\nupdated: 2026-11-19\n---\n\n## Problems\n## Causes\n## Resolutions\n"), 0o644)
 	findings := ReviewPostmortem(kb, "quirks/feature-q.md", false)
 	if len(findings) == 0 {
@@ -132,7 +132,7 @@ func TestContractUnproven(t *testing.T) {
 	proj := t.TempDir()
 	mustWrite(t, filepath.Join(proj, "svc.go"), "package svc\nfunc Ping() {}\n")
 	mustWrite(t, filepath.Join(proj, "svc_test.go"), "package svc\nfunc TestPing() {}\n")
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: "+proj+"\n    ref: main\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: "+proj+"\n    ref: main\n")
 
 	mustWrite(t, filepath.Join(kb, "plans/feature-unproven.md"), `---
 title: "Unproven"
@@ -214,7 +214,7 @@ func TestContractUnprovenExternal(t *testing.T) {
 	kb := t.TempDir()
 	proj := t.TempDir()
 	mustWrite(t, filepath.Join(proj, "svc.php"), "<?php\nclass Svc {}\n")
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nprojects:\n  svc:\n    path: "+proj+"\n    ref: main\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nprojects:\n  svc:\n    path: "+proj+"\n    ref: main\n")
 
 	mustWrite(t, filepath.Join(kb, "plans/feature-external.md"), `---
 title: "External"
@@ -309,7 +309,7 @@ func TestAdvisoryRatchet(t *testing.T) {
 	kb := t.TempDir()
 	proj := t.TempDir()
 	mustWrite(t, filepath.Join(proj, "svc.go"), "package svc\n")
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nprojects:\n  svc:\n    path: "+proj+"\n    ref: main\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nprojects:\n  svc:\n    path: "+proj+"\n    ref: main\n")
 	// One old guard-less quirk seeds an advisory that scales per document.
 	oldQuirk := "---\ntitle: \"Q\"\ntype: quirk\nstatus: active\ncreated: %s\n---\n\n# Q\n\n## Symptom\n\nS\n\n## Cause\n\nC\n\n## Resolution\n\nR\n"
 	mustWrite(t, filepath.Join(kb, "quirks/q-old1.md"), fmt.Sprintf(oldQuirk, "2020-01-01"))
@@ -390,7 +390,7 @@ func TestReworkRate(t *testing.T) {
 	run("add", "-A")
 	run("commit", "-qm", "refactor: rework a")
 
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nprojects:\n  svc:\n    path: "+proj+"\n    ref: main\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nprojects:\n  svc:\n    path: "+proj+"\n    ref: main\n")
 
 	// An unborn second project must be skipped with a warning, not fail the run.
 	unborn := t.TempDir()
@@ -398,7 +398,7 @@ func TestReworkRate(t *testing.T) {
 	if err != nil {
 		t.Fatalf("git init unborn: %v: %s", err, out)
 	}
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nprojects:\n  svc:\n    path: "+proj+"\n    ref: main\n  unborn:\n    path: "+unborn+"\n    ref: main\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nprojects:\n  svc:\n    path: "+proj+"\n    ref: main\n  unborn:\n    path: "+unborn+"\n    ref: main\n")
 
 	reports, err := ReworkRate(kb, "", "30d")
 	if err != nil {
@@ -436,7 +436,7 @@ func TestReworkRate(t *testing.T) {
 
 func TestAdvisoryRatchetIgnoresTimeDriven(t *testing.T) {
 	kb := t.TempDir()
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nprojects: {}\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nprojects: {}\n")
 	stale := "---\ntitle: \"P\"\ntype: package\nstatus: active\npackage: p\nupdated: 2020-01-01\n---\n\n# P\n"
 	mustWrite(t, filepath.Join(kb, "packages/p1.md"), stale)
 	if _, err := RunRatchet(kb, RatchetOptions{Update: true}); err != nil {
@@ -458,18 +458,18 @@ func TestAdvisoryRatchetIgnoresTimeDriven(t *testing.T) {
 
 func TestAdvisoryRatchetBrokenConfig(t *testing.T) {
 	kb := t.TempDir()
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nprojects: {a: {path: [unclosed")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nprojects: {a: {path: [unclosed")
 	if _, err := RunRatchet(kb, RatchetOptions{}); err == nil {
-		t.Fatal("broken manifests/pylons.yaml must fail the ratchet closed")
+		t.Fatal("broken manifests/pylon.yaml must fail the ratchet closed")
 	}
 	if _, err := RunRatchet(kb, RatchetOptions{Update: true}); err == nil {
-		t.Fatal("broken manifests/pylons.yaml must refuse --update")
+		t.Fatal("broken manifests/pylon.yaml must refuse --update")
 	}
 }
 
 func TestAdvisoryRatchetCorruptBaseline(t *testing.T) {
 	kb := t.TempDir()
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nprojects: {}\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nprojects: {}\n")
 	mustWrite(t, filepath.Join(kb, "manifests/ratchet.json"), "{not json")
 	if _, err := RunRatchet(kb, RatchetOptions{}); err == nil {
 		t.Fatal("corrupt baseline must error, not pass")
@@ -484,7 +484,7 @@ func TestImportBoundary(t *testing.T) {
 	mustWrite(t, filepath.Join(helper, "util.go"), "package helper\n")
 	mustWrite(t, filepath.Join(svc, "main.go"), "package main\n\nimport \"example.com/helper/util\"\n")
 	mustWrite(t, filepath.Join(svc, "inner.go"), "package main\n\nimport \"example.com/svc/inner\"\n")
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: "+svc+"\n    ref: main\n  helper:\n    path: "+helper+"\n    ref: main\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: "+svc+"\n    ref: main\n  helper:\n    path: "+helper+"\n    ref: main\n")
 	pkg := "---\ntitle: \"Svc\"\ntype: package\nstatus: active\npackage: svc\ncomponents: [svc]\nupdated: 2026-11-19\ndepends_on: []\n---\n\n# Svc\n"
 	mustWrite(t, filepath.Join(kb, "packages/svc.md"), pkg)
 
@@ -517,7 +517,7 @@ func TestImportBoundaryTS(t *testing.T) {
 	mustWrite(t, filepath.Join(lib, "package.json"), `{"name": "@platform/libb"}`)
 	mustWrite(t, filepath.Join(lib, "index.ts"), "export const x = 1\n")
 	mustWrite(t, filepath.Join(app, "index.ts"), "import { x } from '@platform/libb'\n")
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nextensions: [typescript]\nprojects:\n  app:\n    path: "+app+"\n    ref: main\n  libb:\n    path: "+lib+"\n    ref: main\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nextensions: [typescript]\nprojects:\n  app:\n    path: "+app+"\n    ref: main\n  libb:\n    path: "+lib+"\n    ref: main\n")
 	mustWrite(t, filepath.Join(kb, "packages/svc.md"), "---\ntitle: \"App\"\ntype: package\nstatus: active\npackage: app\ncomponents: [app]\nupdated: 2026-11-19\ndepends_on: []\n---\n\n# App\n")
 	found := false
 	for _, f := range Lint(kb, LintOptions{HasCode: true}) {
@@ -534,7 +534,7 @@ func TestRippleReport(t *testing.T) {
 	kb := t.TempDir()
 	svc := t.TempDir()
 	mustWrite(t, filepath.Join(svc, "svc.go"), "package svc\n\n// SessionToken is the durable session key.\ntype SessionToken struct{}\n")
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: "+svc+"\n    ref: main\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: "+svc+"\n    ref: main\n")
 
 	// A plan declares the contract; a package exposes the same id; a
 	// quirk anchors the same file; a domain term appears in the code.
@@ -587,7 +587,7 @@ func TestSliceContext(t *testing.T) {
 	kb := t.TempDir()
 	svc := t.TempDir()
 	mustWrite(t, filepath.Join(svc, "svc.go"), "package svc\n\nfunc Ping() {}\n")
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: "+svc+"\n    ref: main\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: "+svc+"\n    ref: main\n")
 	plan := `---
 title: "Tokens"
 type: plan
@@ -635,7 +635,7 @@ func TestSliceIncomplete(t *testing.T) {
 	kb := t.TempDir()
 	svc := t.TempDir()
 	mustWrite(t, filepath.Join(svc, "svc.go"), "package svc\n\nfunc Ping() {}\n")
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: "+svc+"\n    ref: main\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: "+svc+"\n    ref: main\n")
 	slicePlan := `---
 title: "Slice"
 type: plan
@@ -687,7 +687,7 @@ func TestScenarioCoverage(t *testing.T) {
 	kb := t.TempDir()
 	svc := t.TempDir()
 	mustWrite(t, filepath.Join(svc, "svc.go"), "package svc\n\nfunc Ping() {}\n")
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: "+svc+"\n    ref: main\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: "+svc+"\n    ref: main\n")
 	slicePlan := `---
 title: "Slice"
 type: plan
@@ -750,7 +750,7 @@ func TestImportBoundaryOwnership(t *testing.T) {
 	mustWrite(t, filepath.Join(base, "b.go"), "package wbase\n")
 	mustWrite(t, filepath.Join(ui, "go.mod"), "module example.com/wui\n")
 	mustWrite(t, filepath.Join(ui, "u.go"), "package wui\n\nimport \"example.com/wbase\"\n")
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nextensions: [go]\nprojects:\n  wbase:\n    path: "+base+"\n    ref: main\n  wui:\n    path: "+ui+"\n    ref: main\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nextensions: [go]\nprojects:\n  wbase:\n    path: "+base+"\n    ref: main\n  wui:\n    path: "+ui+"\n    ref: main\n")
 	fired := func() int {
 		n := 0
 		for _, f := range Lint(kb, LintOptions{HasCode: true}) {
@@ -784,7 +784,7 @@ func TestImportBoundaryDepOnOwnerPackage(t *testing.T) {
 	mustWrite(t, filepath.Join(base, "b.go"), "package wbase\n")
 	mustWrite(t, filepath.Join(ui, "go.mod"), "module example.com/wui\n")
 	mustWrite(t, filepath.Join(ui, "u.go"), "package wui\n\nimport \"example.com/wbase\"\n")
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nextensions: [go]\nprojects:\n  wbase:\n    path: "+base+"\n    ref: main\n  wui:\n    path: "+ui+"\n    ref: main\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nextensions: [go]\nprojects:\n  wbase:\n    path: "+base+"\n    ref: main\n  wui:\n    path: "+ui+"\n    ref: main\n")
 	pkg := "---\ntitle: \"Ui\"\ntype: package\nstatus: active\npackage: ui-core\ncomponents: [wui]\nupdated: 2026-11-20\ndepends_on: []\n---\n\n# Ui\n"
 	mustWrite(t, filepath.Join(kb, "packages/ui-core.md"), pkg)
 	count := func() int {
@@ -811,7 +811,7 @@ func TestImportBoundaryGoNoise(t *testing.T) {
 	kb := t.TempDir()
 	helper := t.TempDir()
 	mustWrite(t, filepath.Join(helper, "go.mod"), "module example.com/helper\n")
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: "+t.TempDir()+"\n    ref: main\n  helper:\n    path: "+helper+"\n    ref: main\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: "+t.TempDir()+"\n    ref: main\n  helper:\n    path: "+helper+"\n    ref: main\n")
 	mustWrite(t, filepath.Join(kb, "packages/helper.md"), "---\ntitle: \"Helper\"\ntype: package\nstatus: active\npackage: helper\ncomponents: [helper]\nupdated: 2026-11-20\ndepends_on: []\n---\n\n# Helper\n")
 	if specs := extractGoImports([]byte(`package main
 
@@ -837,7 +837,7 @@ func TestImportBoundaryPython(t *testing.T) {
 	_ = osRemove
 	mustWrite(t, filepath.Join(pyB, "mod.py"), "from tokA import x\nimport tokA\n\nimport os, sys\n\n# import tokA in a comment\n")
 	mustWrite(t, filepath.Join(pyA, "mod.py"), "import tokB.y\n")
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nextensions: [python]\nprojects:\n  pya:\n    path: "+pyA+"\n    ref: main\n  pyb:\n    path: "+pyB+"\n    ref: main\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nextensions: [python]\nprojects:\n  pya:\n    path: "+pyA+"\n    ref: main\n  pyb:\n    path: "+pyB+"\n    ref: main\n")
 	mustWrite(t, filepath.Join(kb, "packages/py.md"), "---\ntitle: \"Py\"\ntype: package\nstatus: active\npackage: py\ncomponents: [pya]\nupdated: 2026-11-20\ndepends_on: []\n---\n\n# Py\n")
 	n := 0
 	for _, f := range Lint(kb, LintOptions{HasCode: true}) {
@@ -866,7 +866,7 @@ func TestImportBoundaryCollisions(t *testing.T) {
 	mustWrite(t, filepath.Join(a, "go.mod"), "module example.com/twin\n")
 	mustWrite(t, filepath.Join(b, "go.mod"), "module example.com/twin\n")
 	mustWrite(t, filepath.Join(a, "a.go"), "package twin\n")
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nextensions: [go]\nprojects:\n  twina:\n    path: "+a+"\n    ref: main\n  twinb:\n    path: "+b+"\n    ref: main\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nextensions: [go]\nprojects:\n  twina:\n    path: "+a+"\n    ref: main\n  twinb:\n    path: "+b+"\n    ref: main\n")
 	mustWrite(t, filepath.Join(kb, "packages/t.md"), "---\ntitle: \"T\"\ntype: package\nstatus: active\npackage: t\ncomponents: [twina]\nupdated: 2026-11-20\ndepends_on: []\n---\n\n# T\n")
 	for _, f := range Lint(kb, LintOptions{HasCode: true}) {
 		if f.RuleID == "PYLON043" {
@@ -890,7 +890,7 @@ func TestImportBoundaryNestedRoot(t *testing.T) {
 	mustWrite(t, filepath.Join(inner, "go.mod"), "module example.com/inner\n")
 	mustWrite(t, filepath.Join(inner, "i.go"), "package inner\n\nimport \"example.com/other\"\n")
 	mustWrite(t, filepath.Join(other, "go.mod"), "module example.com/other\n")
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nextensions: [go]\nprojects:\n  outer:\n    path: "+outer+"\n    ref: main\n  inner:\n    path: "+inner+"\n    ref: main\n  other:\n    path: "+other+"\n    ref: main\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nextensions: [go]\nprojects:\n  outer:\n    path: "+outer+"\n    ref: main\n  inner:\n    path: "+inner+"\n    ref: main\n  other:\n    path: "+other+"\n    ref: main\n")
 	mustWrite(t, filepath.Join(kb, "packages/o.md"), "---\ntitle: \"O\"\ntype: package\nstatus: active\npackage: o\ncomponents: [outer]\nupdated: 2026-11-20\ndepends_on: []\n---\n\n# O\n")
 	mustWrite(t, filepath.Join(kb, "packages/i.md"), "---\ntitle: \"I\"\ntype: package\nstatus: active\npackage: i\ncomponents: [inner]\nupdated: 2026-11-20\ndepends_on: [other]\n---\n\n# I\n")
 	for _, f := range Lint(kb, LintOptions{HasCode: true}) {
@@ -908,7 +908,7 @@ func TestImportBoundaryChangedOnly(t *testing.T) {
 	mustWrite(t, filepath.Join(svc, "go.mod"), "module example.com/svc\n")
 	mustWrite(t, filepath.Join(helper, "go.mod"), "module example.com/helper\n")
 	mustWrite(t, filepath.Join(svc, "s.go"), "package svc\n\nimport \"example.com/helper\"\n")
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: "+svc+"\n    ref: main\n  helper:\n    path: "+helper+"\n    ref: main\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: "+svc+"\n    ref: main\n  helper:\n    path: "+helper+"\n    ref: main\n")
 	mustWrite(t, filepath.Join(kb, "packages/svc.md"), "---\ntitle: \"Svc\"\ntype: package\nstatus: active\npackage: svc\ncomponents: [svc]\nupdated: 2026-11-20\ndepends_on: []\n---\n\n# Svc\n")
 	// Without git, stagedMarkdownFiles returns nil: the full scan
 	// runs. Simulate by calling the boundary scan directly.
@@ -929,7 +929,7 @@ func TestRippleGlobsAndStatus(t *testing.T) {
 	svc := t.TempDir()
 	mustWrite(t, filepath.Join(svc, "svc.go"), "package svc\n\nfunc Ping() {}\n")
 	mustWrite(t, filepath.Join(svc, "svc_test.go"), "package svc\n")
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: "+svc+"\n    ref: main\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: "+svc+"\n    ref: main\n")
 	// Glob-kind contract ripples through gitignore-style matching.
 	mustWrite(t, filepath.Join(kb, "plans/feature-g.md"), "---\ntitle: \"G\"\ntype: plan\nstatus: accepted\ncomponents: [svc]\nticket: [T-1]\ncontract:\n  stable:\n    - kind: glob\n      id: repo://svc/**/*_test.go\n      wrong_if: \"tests drift\"\n---\n\n# G\n")
 	mkPkg := func(status string) string {
@@ -975,7 +975,7 @@ func TestSliceRulesGating(t *testing.T) {
 	kb := t.TempDir()
 	svc := t.TempDir()
 	mustWrite(t, filepath.Join(svc, "svc.go"), "package svc\n\nfunc Ping() {}\n")
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: "+svc+"\n    ref: main\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: "+svc+"\n    ref: main\n")
 	plan := func(status string) string {
 		return "---\ntitle: \"S\"\ntype: plan\nstatus: " + status + "\ncomponents: [svc]\nticket: [T-1]\ncontract:\n  stable:\n    - kind: go-symbol\n      id: repo://svc/svc.go::Ping\n      wrong_if: \"Ping changes\"\n---\n\n# S\n"
 	}
@@ -1033,7 +1033,7 @@ func TestScenarioWellFormedness(t *testing.T) {
 	kb := t.TempDir()
 	svc := t.TempDir()
 	mustWrite(t, filepath.Join(svc, "svc.go"), "package svc\n\nfunc Ping() {}\n")
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: "+svc+"\n    ref: main\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: "+svc+"\n    ref: main\n")
 	plan := "---\ntitle: \"S\"\ntype: plan\nstatus: accepted\nslice: true\ncomponents: [svc]\nticket: [T-1]\nscenarios:\n  - covers: [repo://svc/svc.go::Ping]\n  - given: \"a\"\n    when: \"b\"\n    expect: \"c\"\ncontract:\n  stable:\n    - kind: go-symbol\n      id: repo://svc/svc.go::Ping\n      wrong_if: \"Ping changes\"\n---\n\n# S\n"
 	mustWrite(t, filepath.Join(kb, "plans/feature-s.md"), plan)
 	n := 0
@@ -1053,7 +1053,7 @@ func TestPlanFrontMatterParseFailureLoud(t *testing.T) {
 	kb := t.TempDir()
 	svc := t.TempDir()
 	mustWrite(t, filepath.Join(svc, "svc.go"), "package svc\n\nfunc Ping() {}\n")
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: "+svc+"\n    ref: main\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: "+svc+"\n    ref: main\n")
 	mustWrite(t, filepath.Join(kb, "plans/feature-bad.md"), "---\ntitle: \"B\"\ntype: plan\nstatus: accepted\nslice: \"true\"\ncomponents: [svc]\nticket: [T-1]\ncontract:\n  stable:\n    - kind: go-symbol\n      id: repo://svc/svc.go::Ping\n      wrong_if: \"Ping changes\"\n---\n\n# B\n")
 	found := false
 	for _, f := range Lint(kb, LintOptions{HasCode: true}) {
@@ -1071,7 +1071,7 @@ func TestPlanFrontMatterParseFailureLoud(t *testing.T) {
 
 func TestSliceContextJSONEmpty(t *testing.T) {
 	kb := t.TempDir()
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\n")
 	mustWrite(t, filepath.Join(kb, "plans/feature-empty.md"), "---\ntitle: \"E\"\ntype: plan\nstatus: proposed\ncomponents: []\nticket: []\n---\n\n# E\n")
 	rep, err := SliceContext(kb, "plans/feature-empty.md", false)
 	if err != nil {
@@ -1102,7 +1102,7 @@ func TestMergeDanger(t *testing.T) {
 	shell("git", "-C", repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "feat: base")
 	shell("git", "-C", repo, "remote", "add", "origin", repo)
 	shell("git", "-C", repo, "update-ref", "refs/remotes/origin/main", "HEAD")
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nprojects:\n  app:\n    path: "+repo+"\n    ref: main\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nprojects:\n  app:\n    path: "+repo+"\n    ref: main\n")
 
 	// A schema contract in an accepted plan makes the diff one-way.
 	mustWrite(t, filepath.Join(kb, "plans/feature-schema.md"), "---\ntitle: \"S\"\ntype: plan\nstatus: accepted\ncomponents: [app]\nticket: [T-1]\ncontract:\n  stable:\n    - kind: schema\n      id: repo://app/schema.sql\n      wrong_if: \"schema drift\"\n---\n\n# S\n")
@@ -1181,7 +1181,7 @@ func TestMergeDangerSeparateRepo(t *testing.T) {
 	shell("git", "-C", repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "feat: base")
 	shell("git", "-C", repo, "remote", "add", "origin", repo)
 	shell("git", "-C", repo, "update-ref", "refs/remotes/origin/main", "HEAD")
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nprojects:\n  app:\n    path: "+repo+"\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nprojects:\n  app:\n    path: "+repo+"\n")
 	mustWrite(t, filepath.Join(kb, "plans/feature-schema.md"), "---\ntitle: \"S\"\ntype: plan\nstatus: accepted\ncomponents: [app]\nticket: [T-1]\ncontract:\n  stable:\n    - kind: schema\n      id: repo://app/schema.sql\n      wrong_if: \"schema drift\"\n---\n\n# S\n")
 
 	oneWayBody := filepath.Join(t.TempDir(), "body.md")
@@ -1259,7 +1259,7 @@ func TestMergeDangerDirectoryPattern(t *testing.T) {
 	shell("git", "-C", repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "feat: base")
 	shell("git", "-C", repo, "remote", "add", "origin", repo)
 	shell("git", "-C", repo, "update-ref", "refs/remotes/origin/main", "HEAD")
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nprojects:\n  app:\n    path: "+repo+"\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nprojects:\n  app:\n    path: "+repo+"\n")
 	mustWrite(t, filepath.Join(kb, "plans/feature-mig.md"), "---\ntitle: \"M\"\ntype: plan\nstatus: accepted\ncomponents: [app]\nticket: [T-2]\ncontract:\n  stable:\n    - kind: schema\n      id: repo://app/db/migrations/*.sql\n      wrong_if: \"migration drift\"\n---\n\n# M\n")
 	twoWay := filepath.Join(t.TempDir(), "body.md")
 	mustWrite(t, twoWay, "Merge danger: two-way | blast radius: migrations\n")

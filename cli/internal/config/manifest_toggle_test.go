@@ -14,7 +14,7 @@ func writeToggleManifest(t *testing.T, kb string, body string) {
 	if err := os.MkdirAll(filepath.Join(kb, "manifests"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylons.yaml"), []byte(body), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylon.yaml"), []byte(body), 0o644); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -132,7 +132,7 @@ func TestDecisionPrefixValidation(t *testing.T) {
 		"version: 1\ndecision_prefix: A1\n":    false,
 	}
 	for manifest, want := range cases {
-		if err := os.WriteFile(filepath.Join(dir, "manifests", "pylons.yaml"), []byte(manifest), 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(dir, "manifests", "pylon.yaml"), []byte(manifest), 0o644); err != nil {
 			t.Fatal(err)
 		}
 		_, err := Load(dir)

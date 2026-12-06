@@ -21,7 +21,7 @@
 #   A -- <event> --> B               a transition (transitions op)
 #
 # Copy this file into your ledger's extensions/ directory as
-# pylon-ext-<name>, enable <name> in pylons.yaml, bind a profile with
+# pylon-ext-<name>, enable <name> in pylon.yaml, bind a profile with
 # "use: external:<name>", and replace the two extract functions with
 # parsing for your language. Like the shipped extractors, fail closed:
 # a line you cannot read is an error field, never a silent skip.

@@ -196,7 +196,7 @@ func TestGraphJavaAndDartEdgesFire(t *testing.T) {
 	}
 	manifest := "version: 1\nextensions: [java, dart]\nprojects:\n" +
 		pkg("app", app, "") + pkg("lib", lib, "") + pkg("dartlib", dartlib, "")
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), manifest)
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), manifest)
 	mustWrite(t, filepath.Join(kb, "packages/app.md"), pkgDocFrontmatter("app", "[app]", "[lib, dartlib]"))
 	mustWrite(t, filepath.Join(kb, "packages/lib.md"), pkgDocFrontmatter("lib", "[lib]", "[]"))
 	mustWrite(t, filepath.Join(kb, "packages/dartlib.md"), pkgDocFrontmatter("dartlib", "[dartlib]", "[]"))
@@ -370,7 +370,7 @@ func TestParityExplicitDotHConflictErrorIsDeterministic(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(root, "manifests"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(root, "manifests", "pylons.yaml"), []byte(manifest), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "manifests", "pylon.yaml"), []byte(manifest), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	first := ""

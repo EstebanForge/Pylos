@@ -10,7 +10,7 @@ import (
 // CLI may treat anything under it as live ledger content.
 func TestUnderscoreDirsAreNotCorpus(t *testing.T) {
 	kb := t.TempDir()
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nextensions: []\nprojects: {}\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nextensions: []\nprojects: {}\n")
 	mustWrite(t, filepath.Join(kb, "plans/proposals/real.md"),
 		"---\ntitle: \"Real\"\ntype: plan\nstatus: proposed\nupdated: 2026-11-21\ntags: []\n---\n\n# Real plan\n")
 	mustWrite(t, filepath.Join(kb, "plans/_examples/broken.md"), "no frontmatter at all\n")

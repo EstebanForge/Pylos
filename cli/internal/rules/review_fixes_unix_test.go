@@ -18,7 +18,7 @@ func TestImportBoundarySkipsNonRegular(t *testing.T) {
 	svc, helper := t.TempDir(), t.TempDir()
 	mustWrite(t, filepath.Join(helper, "go.mod"), "module example.com/helper\n")
 	mustWrite(t, filepath.Join(svc, "go.mod"), "module example.com/svc\n")
-	mustWrite(t, filepath.Join(kb, "manifests/pylons.yaml"), "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: "+svc+"\n    ref: main\n  helper:\n    path: "+helper+"\n    ref: main\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: "+svc+"\n    ref: main\n  helper:\n    path: "+helper+"\n    ref: main\n")
 	if err := syscall.Mkfifo(filepath.Join(svc, "poison.go"), 0o600); err != nil {
 		t.Skip("fifo unsupported")
 	}
