@@ -589,7 +589,7 @@ func checkCorpusSize(kbRoot string, cfg config.Config, cfgErr error) []Finding {
 				relDir = filepath.ToSlash(relDir)
 				if !strings.Contains(relDir, "/") {
 					switch relDir {
-					case ".git", "cli", "bin", "templates", "manifests", "protocols", "extensions", "pylons-docs":
+					case ".git", "cli", "bin", "templates", "manifests", "protocols", "extensions", "pylon-docs":
 						return filepath.SkipDir
 					}
 				}

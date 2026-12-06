@@ -1,6 +1,6 @@
 # Binaries (`bin/`)
 
-Holds the compiled `pylon` binary. The installer and `self-update` place it here; a source checkout builds it with `go build -o ../pylon/bin/pylon ./cmd/pylon` from the engine's `cli/` directory.
+Holds the compiled `pylos` binary. The installer and `self-update` place it here; a source checkout builds it with `go build -o ../pylon/bin/pylos ./cmd/pylos` from the engine's `cli/` directory.
 
 ## Rules
 

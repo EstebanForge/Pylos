@@ -57,7 +57,7 @@ func TestSelfUpdateDriftExitsWithReviewCode(t *testing.T) {
 		write(staged, keeper+"/.gitkeep", "\n")
 	}
 	write(staged, "extensions/_examples/example.sh", "#!/bin/sh\n")
-	write(staged, "pylons-docs/adopting.md", "# adopting\n")
+	write(staged, "pylon-docs/adopting.md", "# adopting\n")
 	write(staged, "protocols/agent.md", "# agent\n")
 	write(staged, "protocols/reflect.md", "# reflect\n")
 	m, err := install.BuildProductManifest(staged, "1.1.0")

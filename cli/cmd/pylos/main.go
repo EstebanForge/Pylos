@@ -1130,7 +1130,7 @@ var productLayerForInit = func() string {
 // (templates, protocols, reference pages, examples, machine manifests)
 // into a fresh ledger. Never-overwrite: existing files win.
 func initProductSurface(dest, src string) error {
-	for _, sub := range []string{"templates", "protocols", "pylons-docs", filepath.Join("extensions", "_examples")} {
+	for _, sub := range []string{"templates", "protocols", "pylon-docs", filepath.Join("extensions", "_examples")} {
 		from := filepath.Join(src, filepath.FromSlash(sub))
 		entries, err := os.ReadDir(from)
 		if err != nil {
@@ -1624,7 +1624,7 @@ func scanDocs(kbRoot string, includeArchive bool) []docEntry {
 				relDir = filepath.ToSlash(relDir)
 				if !strings.Contains(relDir, "/") {
 					switch relDir {
-					case ".git", "cli", "bin", "templates", "manifests", "protocols", "extensions", "pylons-docs":
+					case ".git", "cli", "bin", "templates", "manifests", "protocols", "extensions", "pylon-docs":
 						return filepath.SkipDir
 					}
 				}

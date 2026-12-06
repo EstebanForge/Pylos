@@ -64,7 +64,7 @@ func isRootSkippedDir(kbRoot, dirPath string) bool {
 		return filepath.Base(dirPath) == ".git"
 	}
 	switch rel {
-	case ".git", ".github", "cli", "bin", "templates", "manifests", "protocols", "extensions", "pylons-docs":
+	case ".git", ".github", "cli", "bin", "templates", "manifests", "protocols", "extensions", "pylon-docs":
 		return true
 	default:
 		return false

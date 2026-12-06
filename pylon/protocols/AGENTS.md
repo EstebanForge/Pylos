@@ -1,6 +1,6 @@
 # CLI Protocol Templates
 
-This directory is consumed directly by the `pylon` CLI (`pylon protocol <name>`, `pylon reflect`).
+This directory is consumed directly by the `pylon` CLI (`pylos protocol <name>`, `pylos reflect`).
 
 ## Rules
 

@@ -1,10 +1,10 @@
-# Reflection Time: Periodic Pylons Verification and Hygiene
+# Reflection Time: Periodic Pylos Verification and Hygiene
 
-Run this protocol periodically (weekly or monthly) to keep Pylons (`{{.Root}}`) accurate, ordered, and aligned with the live codebases registered in `pylon.yaml`.
+Run this protocol periodically (weekly or monthly) to keep Pylos (`{{.Root}}`) accurate, ordered, and aligned with the live codebases registered in `pylon.yaml`.
 
 ## Workspace Context
 
-- **Pylons root**: `{{.Root}}`
+- **Pylos root**: `{{.Root}}`
 - **CLI binary**: `{{.Bin}}`
 - **Enabled extensions**: {{if .Extensions}}{{join .Extensions ", "}}{{else}}(none){{end}}
 - **Tracked projects**: {{len .Projects}}
@@ -52,7 +52,7 @@ Track counts and paths across phases:
 ## Phase 0: Preconditions
 
 1. **Clean tree**: Inside `{{.Root}}`, run `git status -s` (when git-initialized). If dirty, stop and report to the human; do not stash or discard work.
-2. **Sync Pylons**: Pull latest changes on the base branch inside `{{.Root}}`.
+2. **Sync Pylos**: Pull latest changes on the base branch inside `{{.Root}}`.
 3. **Refresh tracked project refs**: Fetch `origin` in local project checkouts listed in `pylon.yaml` without modifying local working trees. Record unreachable repos under `unverified`.
 
 **Done when**: Trees are clean and available project refs are current.
@@ -134,7 +134,7 @@ Track counts and paths across phases:
    - `{{.Bin}} review postmortem --check-sources`
    - `{{.Bin}} staleness`
    - `{{.Bin}} map --all --json` (compare against Phase 1 baseline)
-3. **Pylons & CLI Improvement Feedback**:
+3. **Pylos & CLI Improvement Feedback**:
    - Review friction, recurring agent mistakes, zone misuse, lint blind spots, and `AGENTS.md` or template gaps discovered during Phases 1–4.
    - Propose concrete `pylon` lint rules, extension improvements, or `AGENTS.md` clarifications for human review.
 4. **Commit & push**: Wait for human approval if you flagged architectural conflicts or queued non-trivial deletions. Otherwise commit inside `{{.Root}}` grouped logically by topic/zone.
@@ -144,5 +144,5 @@ Track counts and paths across phases:
 Announce the end of the reflection pass. Output a concise summary with:
 - Before/after lint and doc counts per zone
 - **Archived**, **Updated**, **Consolidated/Pruned**, **Unverified**, and **Flagged for Human** lists
-- **Pylons / CLI Improvements**: proposed lint rules, extension enhancements, or template fixes
+- **Pylos / CLI Improvements**: proposed lint rules, extension enhancements, or template fixes
 - Verification command exit codes

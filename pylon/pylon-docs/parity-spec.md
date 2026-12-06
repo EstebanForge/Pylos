@@ -5,7 +5,7 @@ status: active
 created: 2026-11-20
 updated: 2026-11-24
 owners:
-  - Pylons
+  - Pylos
 sources: []
 description: "Schema and examples for the declarative parity spec: language profiles, machine declarations, and transition triples."
 tags: [reference, schema, parity]
@@ -92,7 +92,7 @@ machines:
 The profile extracts the enum case set and the transition triples from the named code targets. The checker compares the declared sets against the extracted ones in both directions. Each `machine:` value is an identity, not a pointer: the code-side marker must carry the same id (`// pylon:machine shipment` above the map). Machine ids are unique across the whole repo.
 
 
-The example plugin `pylon-ext-parity` lives in the ledger's own `extensions/_examples/` folder. The Pylons source repository carries a miniature ledger under `examples/ledger/` with one declared machine, an accepted plan, and a quirk.
+The example plugin `pylon-ext-parity` lives in the ledger's own `extensions/_examples/` folder. The Pylos source repository carries a miniature ledger under `examples/ledger/` with one declared machine, an accepted plan, and a quirk.
 
 ## Working-tree semantics
 

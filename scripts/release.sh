@@ -32,13 +32,13 @@ origin_sha="$(git rev-parse origin/main)"
 [ -z "$(gofmt -l cli)" ] || { echo "gofmt needed:"; gofmt -l cli; exit 1; }
 # Build first: the cmd-level tests exec the release binary, so vet and
 # test gate the same binary the release ships.
-go build -C cli -o ../pylon/bin/pylon ./cmd/pylon
+go build -C cli -o ../pylon/bin/pylos ./cmd/pylos
 (cd cli && go vet ./... && go test ./... -count=1)
-./pylon/bin/pylon lint --pylon pylons >/dev/null
+./pylon/bin/pylos lint --pylon pylon >/dev/null
 # Wire-level gates: the shipped hooks must pass on the product ledger
 # itself, not just the lint pass they wrap.
-./pylon/bin/pylon gate pre-commit --pylon pylons >/dev/null
-./pylon/bin/pylon gate pre-push --pylon pylons >/dev/null
+./pylon/bin/pylos gate pre-commit --pylon pylon >/dev/null
+./pylon/bin/pylos gate pre-push --pylon pylon >/dev/null
 junk="$(find . -name '._*' -not -path './.git/*' -print | head -n1)"
 [ -z "$junk" ] || { echo "AppleDouble junk present: $junk; sweep before releasing" >&2; exit 1; }
 export COPYFILE_DISABLE=1
@@ -53,20 +53,20 @@ pins=()
 for pair in $targets; do
 	os=${pair%/*}
 	arch=${pair#*/}
-	name="pylon-$os-$arch"
+	name="pylos-$os-$arch"
 	echo "== build $name"
-	CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -C cli -trimpath -ldflags "-s -w" -o "../dist/pylon.tmp" ./cmd/pylon
+	CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -C cli -trimpath -ldflags "-s -w" -o "../dist/pylos.tmp" ./cmd/pylos
 	mkdir -p "dist/$name/bin"
-	mv dist/pylon.tmp "dist/$name/bin/pylon"
-	exe="bin/pylon"
+	mv dist/pylos.tmp "dist/$name/bin/pylos"
+	exe="bin/pylos"
 	if [ "$os" = windows ]; then
-		mv "dist/$name/bin/pylon" "dist/$name/bin/pylon.exe"
-		exe="bin/pylon.exe"
+		mv "dist/$name/bin/pylos" "dist/$name/bin/pylos.exe"
+		exe="bin/pylos.exe"
 	fi
 	pins+=("$os-$arch=$PWD/dist/$name/$exe")
-	cp pylons/LICENSE pylons/NOTICE "dist/$name/"
+	cp pylon/LICENSE pylon/NOTICE "dist/$name/"
 	cp pylon/bin/THIRD_PARTY_NOTICES "dist/$name/bin/"
-	tar -czf "dist/pylons-$tag-$os-$arch.tar.gz" -C "dist/$name" bin LICENSE NOTICE
+	tar -czf "dist/pylos-$tag-$os-$arch.tar.gz" -C "dist/$name" bin LICENSE NOTICE
 done
 
 # Smoke test the host platform's artifact: correct version, runs.
@@ -79,14 +79,14 @@ case "$(uname -s):$(uname -m)" in
 esac
 if [ -n "$host" ]; then
 	smoke="$(mktemp -d)"
-	tar -xzf "dist/pylons-$tag-$host.tar.gz" -C "$smoke"
-	got="$("$smoke/bin/pylon" --version)"
-	[ "$got" = "pylon $version" ] || { echo "smoke test failed: '$got'" >&2; exit 1; }
+	tar -xzf "dist/pylos-$tag-$host.tar.gz" -C "$smoke"
+	got="$("$smoke/bin/pylos" --version)"
+	[ "$got" = "pylos $version" ] || { echo "smoke test failed: '$got'" >&2; exit 1; }
 	rm -rf "$smoke"
 	echo "== smoke ok ($host)"
 fi
 
-# Skeleton from tracked content only: the pylons/ tree IS the ledger
+# Skeleton from tracked content only: the pylon/ tree IS the ledger
 # payload, archived verbatim so what install.sh places in a fresh
 # ledger is exactly what this folder holds. cli/, scripts/, the
 # manual, and the example ledger stay out: none of them is ledger
@@ -95,25 +95,25 @@ fi
 # The product manifest is generated, not tracked: it lists exactly
 # what self-update may replace, so the updater can three-way every
 # product file against user edits. It is generated ledger-relative
-# (--pylon pylons) so installed ledgers can hash-compare directly.
+# (--pylon pylon) so installed ledgers can hash-compare directly.
 product_manifest="$(mktemp)"
 pin_args=()
 for p in "${pins[@]}"; do pin_args+=("--binary" "$p"); done
-./pylon/bin/pylon manifest product --release-version "$tag" --pylon pylons "${pin_args[@]}" > "$product_manifest" \
+./pylon/bin/pylos manifest product --release-version "$tag" --pylon pylon "${pin_args[@]}" > "$product_manifest" \
 	|| { echo "product manifest build failed; sweep before releasing" >&2; rm -f "$product_manifest"; exit 1; }
-for pair in $targets; do rm -rf "dist/pylon-${pair%/*}-${pair#*/}"; done
+for pair in $targets; do rm -rf "dist/pylos-${pair%/*}-${pair#*/}"; done
 
 stage="$(mktemp -d)"
-# strip-components drops the pylons/ prefix: the tarball root is the
+# strip-components drops the pylon/ prefix: the tarball root is the
 # ledger itself, so install.sh's mv stage DEST lands the ledger at the
 # target directory.
-git archive --format=tar HEAD pylons \
+git archive --format=tar HEAD pylon \
 	| tar -x --strip-components=1 -C "$stage"
 cp "$product_manifest" "$stage/manifests/product.json"
-COPYFILE_DISABLE=1 tar -cz -C "$stage" -f "dist/pylons-kb-$tag.tar.gz" .
+COPYFILE_DISABLE=1 tar -cz -C "$stage" -f "dist/pylos-kb-$tag.tar.gz" .
 rm -rf "$stage" "$product_manifest"
 
-(cd dist && { sha256sum pylons-* 2>/dev/null || shasum -a 256 pylons-*; } > checksums.txt)
+(cd dist && { sha256sum pylos-* 2>/dev/null || shasum -a 256 pylos-*; } > checksums.txt)
 
 # One SSHSIG over checksums.txt authenticates the whole release: the
 # installer already gates every asset on the sha256 list, so signing
@@ -133,8 +133,8 @@ if [ -n "$host" ]; then
 	# install.sh takes a plain folder name, so it runs from the smoke
 	# directory and installs binroot/ in place.
 	(cd "$installer_smoke" && PYLOS_BASE_URL="$dist_url" PYLOS_VERSION="$tag" bash "$install_sh" --bin-only binroot)
-	got="$("$installer_smoke/binroot/bin/pylon" --version)"
-	[ "$got" = "pylon $version" ] || { echo "installer smoke failed: '$got' (want pylon $version)" >&2; rm -rf "$installer_smoke"; exit 1; }
+	got="$("$installer_smoke/binroot/bin/pylos" --version)"
+	[ "$got" = "pylos $version" ] || { echo "installer smoke failed: '$got' (want pylos $version)" >&2; rm -rf "$installer_smoke"; exit 1; }
 	rm -rf "$installer_smoke"
 	echo "== installer smoke ok ($host)"
 fi
@@ -142,10 +142,10 @@ fi
 # Draft first: a partial upload must never become the public latest.
 if gh release view "$tag" >/dev/null 2>&1; then
 	echo "release $tag exists; uploading assets"
-	gh release upload "$tag" dist/pylons-* dist/checksums.txt dist/checksums.txt.sig --clobber
+	gh release upload "$tag" dist/pylos-* dist/checksums.txt dist/checksums.txt.sig --clobber
 else
 	gh release create "$tag" --draft --target "$head_sha" --title "$tag" --generate-notes
-	gh release upload "$tag" dist/pylons-* dist/checksums.txt dist/checksums.txt.sig
+	gh release upload "$tag" dist/pylos-* dist/checksums.txt dist/checksums.txt.sig
 	gh release edit "$tag" --draft=false
 fi
 

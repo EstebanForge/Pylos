@@ -5,7 +5,7 @@ status: active
 created: 2026-11-21
 updated: 2026-11-21
 owners:
-  - Pylons
+  - Pylos
 sources: []
 description: "What the engine reads, what it judges, and how the schemas may move."
 tags: [reference, contract, schema]

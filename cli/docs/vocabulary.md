@@ -5,15 +5,15 @@ status: active
 created: 2026-11-21
 updated: 2026-11-21
 owners:
-  - Pylons
+  - Pylos
 sources: []
-description: "The closed value sets Pylons frontmatter fields accept, and the machine-readable registry at manifests/vocabulary.json."
+description: "The closed value sets Pylos frontmatter fields accept, and the machine-readable registry at manifests/vocabulary.json."
 tags: [reference, schema, vocabulary]
 ---
 
 # The closed frontmatter vocabulary
 
-Several Pylons frontmatter fields accept values from a closed set. The machine-readable registry lives at `manifests/vocabulary.json`; this page explains it. Status values are enforced by the lint engine (`PYLON008`); the other sets are conventions, with `PYLON041` validating the post-mortem tokens.
+Several Pylos frontmatter fields accept values from a closed set. The machine-readable registry lives at `manifests/vocabulary.json`; this page explains it. Status values are enforced by the lint engine (`PYLON008`); the other sets are conventions, with `PYLON041` validating the post-mortem tokens.
 
 ## Status values
 

@@ -8,18 +8,18 @@ updated: 2026-12-05
 
 # Updating a Pylon
 
-How to bring an existing pylon to a new release: the `pylon` binary, the product files beside it, or both. First install lives in [INSTALL.md](INSTALL.md); command flags live in the dictionary in [USAGE.md](USAGE.md). A release never touches your zones (`packages/`, `plans/`, `quirks/`, and the rest). It updates the engine and the product layer only.
+How to bring an existing pylon to a new release: the `pylos` binary, the product files beside it, or both. First install lives in [INSTALL.md](INSTALL.md); command flags live in the dictionary in [USAGE.md](USAGE.md). A release never touches your zones (`packages/`, `plans/`, `quirks/`, and the rest). It updates the engine and the product layer only.
 
 ## 1. Check what you run
 
-`pylon --version` prints the engine version. The last applied release is recorded in `manifests/product.json` under `version`; that file exists after the first update or a fresh install.
+`pylos --version` prints the engine version. The last applied release is recorded in `manifests/product.json` under `version`; that file exists after the first update or a fresh install.
 
 ## 2. Pick an update path
 
 | Goal | Command | Touches |
 |---|---|---|
 | Everything, simplest | Re-run the piped installer against the ledger directory | Binary and product files |
-| Everything, manual | Download a release, then `pylon self-update --from <dir>` | Binary and product files |
+| Everything, manual | Download a release, then `pylos self-update --from <dir>` | Binary and product files |
 | Binary only | `install.sh --bin-only <ledger-dir>` | `bin/` only |
 
 ## 3. The piped installer (recommended)
@@ -27,29 +27,29 @@ How to bring an existing pylon to a new release: the `pylon` binary, the product
 Run the same command as the first install, with the ledger directory as the target:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/EstebanForge/Pylons/main/scripts/install.sh | bash -s -- path/to/ledger
+curl -fsSL https://raw.githubusercontent.com/EstebanForge/Pylos/main/scripts/install.sh | bash -s -- path/to/ledger
 ```
 
-The installer sees `manifests/pylons.yaml` in the target, downloads the latest release, verifies the release signature and `checksums.txt`, and hands the staged release to the new binary. The binary runs `self-update` under the hood; section 5 says what that does. Pin a version, or read from a local bundle:
+The installer sees `manifests/pylon.yaml` in the target, downloads the latest release, verifies the release signature and `checksums.txt`, and hands the staged release to the new binary. The binary runs `self-update` under the hood; section 5 says what that does. Pin a version, or read from a local bundle:
 
 ```bash
-curl -fsSL ... | PYLONS_VERSION=0.10.4 bash -s -- path/to/ledger
-curl -fsSL ... | PYLONS_BASE_URL=file:///mnt/offline PYLONS_VERSION=0.10.4 bash -s -- path/to/ledger
+curl -fsSL ... | PYLOS_VERSION=0.10.4 bash -s -- path/to/ledger
+curl -fsSL ... | PYLOS_BASE_URL=file:///mnt/offline PYLOS_VERSION=0.10.4 bash -s -- path/to/ledger
 ```
 
 If the run ends with `update applied with kept edits`, some files carried your edits. Review them (section 6), then run the same command again; the rerun ends clean.
 
 ## 4. Manual self-update
 
-Download `pylons-<tag>-<os>-<arch>.tar.gz` and `pylons-kb-<tag>.tar.gz` from the releases page. Verify the signature on `checksums.txt` first (the one-time `allowed_signers` setup is in `docs/INSTALL.md`), then verify both archives against it, then stage and update:
+Download `pylos-<tag>-<os>-<arch>.tar.gz` and `pylos-kb-<tag>.tar.gz` from the releases page. Verify the signature on `checksums.txt` first (the one-time `allowed_signers` setup is in `docs/INSTALL.md`), then verify both archives against it, then stage and update:
 
 ```bash
 ssh-keygen -Y verify -f allowed_signers -I pylons-release -n pylons-release -s checksums.txt.sig < checksums.txt
 mkdir stage
 tar -xzf pylons-0.10.4-linux-amd64.tar.gz -C stage
 tar -xzf pylons-kb-0.10.4.tar.gz -C stage        # the release manifest lands here
-./stage/bin/pylon self-update --from stage --pylons path/to/ledger --dry-run   # preview
-./stage/bin/pylon self-update --from stage --pylons path/to/ledger
+./stage/bin/pylos self-update --from stage --pylon path/to/ledger --dry-run   # preview
+./stage/bin/pylos self-update --from stage --pylon path/to/ledger
 ```
 
 Both archives go into one stage: the platform tarball brings `bin/`, the kb tarball brings the product files and `manifests/product.json`. `--from` is required; `self-update` refuses to run without a staged release directory. The staged files are checked against the release manifest before anything is written. Use `--force` only when you want the shipped copies to win over local edits (the backups of section 5 keep your versions).
@@ -89,10 +89,21 @@ When only the engine changed, skip the file merge:
 curl -fsSL ... | bash -s -- --bin-only path/to/ledger
 ```
 
-`--bin-only` needs an existing directory. It strips the tarball's `bin/` into the ledger's `bin/` and stops; it never scaffolds, initializes git, or touches hooks. Gate hooks are thin shims that call `bin/pylon`, so a binary swap is enough.
+`--bin-only` needs an existing directory. It strips the tarball's `bin/` into the ledger's `bin/` and stops; it never scaffolds, initializes git, or touches hooks. Gate hooks are thin shims that call `bin/pylos`, so a binary swap is enough.
 
 ## 9. Migrating decision archives
 
 Releases after 1.0.2 drop the decisions archive flow. The `decisions/` status vocabulary is `proposed` and `accepted` only, and a superseding decision deletes its predecessor in the same change that adds it.
 
 If your ledger has a `decisions/archive/` folder, delete the files in it; git keeps the history. Decisions still carrying `status: superseded` or `status: deprecated` fail lint until they are gone.
+
+## 10. Migrating from Pylons 1.x to Pylos 2.0
+
+Pylos 2.0.0 renames the product, repository (`EstebanForge/Pylos`), Go module (`github.com/estebanforge/pylos/cli`), and binary (`pylos`). The ledger unit stays `pylon` (`PYLON0xx` rule IDs are unchanged), while ledger identifiers singularize: `--pylon`, `manifests/pylon.yaml`, `pylon.root`, `pylon-docs/`, and `PYLOS_*` environment variables.
+
+To upgrade an existing 1.x ledger in place:
+
+1. Rename `manifests/pylons.yaml` to `manifests/pylon.yaml` (and `manifests/pylons.example.yaml` to `manifests/pylon.example.yaml`, if present).
+2. Run the piped installer against the ledger directory (or `install.sh --bin-only <ledger>`), then run `./bin/pylos install --force` to refresh `.githooks/` for `bin/pylos`.
+3. For any mapped code repository, re-run `./bin/pylos install --project <alias> --force` from the ledger so `.pylon-githooks/` and `git config pylon.root` replace the old `pylons.root` pointer.
+4. Remove the old `bin/pylon` binary once `bin/pylos --version` succeeds.

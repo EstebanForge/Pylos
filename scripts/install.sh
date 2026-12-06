@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# One-time Pylons installer: places a working pylon in ./pylons (or
+# One-time Pylos installer: places a working pylon in ./pylon (or
 # the directory you name), with the pylon binary and its own git
 # repository.
 #
-#   curl -fsSL https://raw.githubusercontent.com/EstebanForge/Pylons/main/scripts/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/EstebanForge/Pylos/main/scripts/install.sh | bash
 #   curl -fsSL ... | bash -s -- my-kb                  # custom directory
 #   curl -fsSL ... | PYLOS_VERSION=0.2.0 bash        # pinned version
 #   PYLOS_BASE_URL=https://mirror.example/dl         # asset mirror (optional)
@@ -11,14 +11,14 @@
 #   curl -fsSL ... | bash -s -- --bin-only .          # binary only, into an existing directory
 #
 # Run from a file (bash install.sh) the installer asks for the ledger
-# folder name, default pylons. A piped install takes the default or
+# folder name, default pylon. A piped install takes the default or
 # the positional argument without a prompt. A fresh install creates
 # the ledger with its own remote-less git repository; an install over
 # an existing pylon updates it in place and never touches user files.
 #
-# --bin-only places bin/pylon (with its license files) into an
+# --bin-only places bin/pylos (with its license files) into an
 # existing directory and nothing else: no scaffolding, no git, no
-# hooks. For ledgers that predate Pylons.
+# hooks. For ledgers that predate Pylos.
 #
 # Requires bash, curl or wget, a sha256 tool, and ssh-keygen (the
 # SSHSIG verify needs OpenSSH 8.2+). The installer never
@@ -26,7 +26,7 @@
 main() {
 	set -euo pipefail
 
-	REPO="EstebanForge/Pylons"
+	REPO="EstebanForge/Pylos"
 	VERSION="${PYLOS_VERSION:-latest}"
 	BIN_ONLY=0
 	# The release signing public key; principal pylons-release. The
@@ -41,14 +41,14 @@ main() {
 		# Ask for the ledger folder name. A piped install (curl | bash)
 		# has the script on stdin, so -t 0 is false there and the
 		# default applies without a prompt.
-		printf 'pylons-install: ledger folder name [pylons]: '
+		printf 'pylos-install: ledger folder name [pylon]: '
 		IFS= read -r answer || answer=""
-		DEST="${answer:-pylons}"
+		DEST="${answer:-pylon}"
 	else
-		DEST="${1:-pylons}"
+		DEST="${1:-pylon}"
 	fi
-	log() { printf 'pylons-install: %s\n' "$*"; }
-	die() { printf 'pylons-install: %s\n' "$*" >&2; exit 1; }
+	log() { printf 'pylos-install: %s\n' "$*"; }
+	die() { printf 'pylos-install: %s\n' "$*" >&2; exit 1; }
 
 	case "$DEST" in
 		*/*|*'>'*) die "ledger folder name must be a plain folder name, got '$DEST'" ;;
@@ -125,8 +125,8 @@ main() {
 	esac
 
 	# --- download + verify, before touching the target ------------------
-	bin_asset="pylons-$VERSION-$os-$arch.tar.gz"
-	kb_asset="pylons-kb-$VERSION.tar.gz"
+	bin_asset="pylos-$VERSION-$os-$arch.tar.gz"
+	kb_asset="pylos-kb-$VERSION.tar.gz"
 	work="$(mktemp -d)"
 	trap 'rm -rf "$work"' EXIT
 
@@ -170,12 +170,12 @@ main() {
 		for f in LICENSE NOTICE; do
 			[ -f "$work/extract/$f" ] && cp "$work/extract/$f" "$DEST/bin/$f"
 			done
-		chmod +x "$DEST/bin/pylon"
+		chmod +x "$DEST/bin/pylos"
 		printf -v q '%q' "$DEST"
-		log "binary installed at $DEST/bin/pylon"
+		log "binary installed at $DEST/bin/pylos"
 		log "next steps:"
 		log "  1. write manifests/pylon.yaml in $q (see the README)"
-		log "  2. $DEST/bin/pylon install --pylon $DEST"
+		log "  2. $DEST/bin/pylos install --pylon $DEST"
 		log "  3. consider adding bin/ to .gitignore"
 		log "done"
 		return 0
@@ -184,7 +184,7 @@ main() {
 	mkdir -p "$work/stage"
 	tar -xzf "$work/$bin_asset" -C "$work/stage"
 	tar -xzf "$work/$kb_asset" -C "$work/stage"
-	chmod +x "$work/stage/bin/pylon"
+	chmod +x "$work/stage/bin/pylos"
 
 	# --- target: fresh install or in-place update -----------------------
 	printf -v q '%q' "$DEST"
@@ -196,7 +196,7 @@ main() {
 		# and leaves your edits as .pylons-new copies for review.
 		log "existing pylon at $DEST; updating in place"
 		update_exit=0
-		"$work/stage/bin/pylon" self-update --from "$work/stage" --pylon "$DEST" || update_exit=$?
+		"$work/stage/bin/pylos" self-update --from "$work/stage" --pylon "$DEST" || update_exit=$?
 		case "$update_exit" in
 			0)
 				log "update applied; review with: cd $q2 && git status"
@@ -230,29 +230,29 @@ main() {
 	if command -v git >/dev/null 2>&1; then
 		if (cd "$DEST" && git init -q -b main 2>/dev/null || { git init -q && git symbolic-ref HEAD refs/heads/main; }); then
 			log "initialized a fresh git repository in $DEST (no remote)"
-			if (cd "$DEST" && ./bin/pylon install --pylon .); then
+			if (cd "$DEST" && ./bin/pylos install --pylon .); then
 				log "gate hooks wired"
 			else
-				log "hooks not wired; run: cd $q && ./bin/pylon install --pylon ."
+				log "hooks not wired; run: cd $q && ./bin/pylos install --pylon ."
 			fi
 			# Scaffolders commit: an untracked skeleton tracks nothing.
-			if commit_err="$(cd "$DEST" && git add -A && git commit -qm "chore: scaffold pylons" 2>&1)"; then
+			if commit_err="$(cd "$DEST" && git add -A && git commit -qm "chore: scaffold pylon" 2>&1)"; then
 				log "initial commit created"
 			else
 				log "initial commit failed: $commit_err"
-				log "if git identity is missing: cd $q && git config user.name <name> && git config user.email <email> && git add -A && git commit -m 'chore: scaffold pylons'"
+				log "if git identity is missing: cd $q && git config user.name <name> && git config user.email <email> && git add -A && git commit -m 'chore: scaffold pylon'"
 			fi
 		else
-			log "git init failed; run it later: cd $q && git init && ./bin/pylon install --pylon ."
+			log "git init failed; run it later: cd $q && git init && ./bin/pylos install --pylon ."
 		fi
 	else
-		log "git not found; run: cd $q && git init && ./bin/pylon install --pylon ."
+		log "git not found; run: cd $q && git init && ./bin/pylos install --pylon ."
 	fi
 
 	log "installed $VERSION in $DEST/"
 	log "next steps:"
 	log "  1. cd $q and register your code repositories in manifests/pylon.yaml"
-	log "  2. ./bin/pylon --help"
+	log "  2. ./bin/pylos --help"
 }
 # Sourced callers (tests, mirrors) may pre-define the fetch surface;
 # a direct run keeps the https-only transport.

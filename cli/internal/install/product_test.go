@@ -59,7 +59,7 @@ func writeProductTree(t *testing.T, root string) {
 	write(t, filepath.Join(root, "protocols", "reflect.md"), "reflect\n")
 	write(t, filepath.Join(root, "templates", "plan.md"), "plan template\n")
 	write(t, filepath.Join(root, "templates", "manifesto.md"), "manifesto\n")
-	write(t, filepath.Join(root, "pylons-docs", "adopting.md"), "adopting\n")
+	write(t, filepath.Join(root, "pylon-docs", "adopting.md"), "adopting\n")
 	write(t, filepath.Join(root, "extensions", "_examples", "pylon-ext-js"), "plugin\n")
 	for _, zone := range zoneSeeds {
 		write(t, filepath.Join(root, zone, "AGENTS.md"), "# "+zone+"\n")
@@ -136,7 +136,7 @@ func TestProductManifestIsTheAllowlist(t *testing.T) {
 		"manifests/vocabulary.json", "manifests/parity.json",
 		"manifests/rules.json", "manifests/pylon.example.yaml",
 		"extensions/_examples/pylon-ext-js",
-		"pylons-docs/adopting.md",
+		"pylon-docs/adopting.md",
 		"packages/AGENTS.md", "plans/archive/.gitkeep", "domain/entities/.gitkeep",
 		"bin/THIRD_PARTY_NOTICES", "bin/AGENTS.md", "extensions/AGENTS.md", "protocols/AGENTS.md",
 	} {
@@ -230,7 +230,7 @@ func TestProductManifestCoversRealLedger(t *testing.T) {
 	for _, rel := range []string{
 		"protocols/agent.md", "protocols/reflect.md",
 		"templates/plan.md", "templates/quirk.md",
-		"pylons-docs/adopting.md", "pylons-docs/parity-spec.md", "pylons-docs/pylons-yaml.md",
+		"pylon-docs/adopting.md", "pylon-docs/parity-spec.md", "pylon-docs/pylon-yaml.md",
 		"extensions/_examples/pylon-ext-parity",
 		"manifests/vocabulary.json", "manifests/parity.json", "manifests/rules.json",
 	} {

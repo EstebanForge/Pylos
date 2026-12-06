@@ -5,7 +5,7 @@ status: active
 created: 2026-11-20
 updated: 2026-11-23
 owners:
-  - Pylons
+  - Pylos
 sources: []
 description: "Schema and examples for manifests/pylon.yaml, the per-ledger configuration file."
 tags: [reference, config, schema]
@@ -60,7 +60,7 @@ projects:
 | `generate` | no | Manifests the gate hooks maintain: `rules`, `packages`, `vocabulary`. Absent means all three; an exact list is exact, so the named ones stay gate-maintained and the rest are yours to regenerate by hand. |
 | `schemes` | no | Extra URI schemes the ledger recognizes; declared-scheme links are checked for well-formedness only. The engine's own `pylon://` scheme needs no declaration: body links resolve against the ledger root, and a missing document fires `PYLON012`. |
 | `exclude` | no | KB-relative globs never linted and never indexed. A whole folder takes `folder/**`; a trailing `/**` needs at least one segment under it. |
-| `receipts` | no | Serve-time audit trail. `receipts: true` makes brief, search, context, and doctor append one credential-scrubbed JSON line to `_pylon/receipt.jsonl` (gitignored by `pylon install`); rotation keeps the newest 1000 lines. Nothing in the engine reads it; `pylon receipt` prints it. |
+| `receipts` | no | Serve-time audit trail. `receipts: true` makes brief, search, context, and doctor append one credential-scrubbed JSON line to `_pylon/receipt.jsonl` (gitignored by `pylos install`); rotation keeps the newest 1000 lines. Nothing in the engine reads it; `pylos receipt` prints it. |
 | `projects.<alias>.ref` | no | Git ref the checker reads when resolving the project's code. Unset means the working tree. |
 | `projects.<alias>.tier` | no | Free-form tier hint, for example `core`, `app`, or `service`. |
 | `decision_prefix` | no | One to four uppercase letters naming accepted-decision files `<prefix>NNNN-slug.md`. Absent means `D`. |
@@ -77,4 +77,4 @@ projects:
 
 Adding a key or a value is free and needs no version bump. Removing a key, renaming a key, or changing a value's meaning bumps `version` and lands in the changelog. No migration layer ships.
 
-The per-type frontmatter key registry lives in `manifests/vocabulary.json` under `frontmatter_keys` and mirrors the engine. The full contract (what machines read, the closed prose exceptions, and strict frontmatter decoding) lives in `cli/docs/machine-contract.md` of the Pylons source repository.
+The per-type frontmatter key registry lives in `manifests/vocabulary.json` under `frontmatter_keys` and mirrors the engine. The full contract (what machines read, the closed prose exceptions, and strict frontmatter decoding) lives in `cli/docs/machine-contract.md` of the Pylos source repository.

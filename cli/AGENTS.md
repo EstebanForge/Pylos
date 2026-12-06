@@ -1,31 +1,31 @@
-# Pylon CLI Source (`cli/`)
+# Pylos CLI Source (`cli/`)
 
-Go module (`github.com/estebanforge/pylons/cli`) for the `pylon` command-line tool.
+Go module (`github.com/estebanforge/pylos/cli`) for the `pylos` command-line tool.
 
 ## Layout
 
-- `cmd/pylon/`: CLI entry point, flag dispatch, and `review-brief` command.
+- `cmd/pylos/`: CLI entry point, flag dispatch, and `review-brief` command.
 - `internal/config/`: `pylon.yaml` loader, project registry, and per-project extension config.
 - `internal/resolve/`: YAML frontmatter parser, `repo://`/`pylon://` URI parser, core contract resolvers, drop-in language/external extensions, and BM25 search index.
 - `internal/rules/`: `PYLON*` rule catalog (`manifests/rules.json`), linter passes, collision `check`, `contract`, `staleness`, `review`, and package manifest builder.
 - `internal/report/`: `human`, `json`, `sarif`, and `--stop-block` renderers.
 - `internal/protocols/`: Protocol loader and `text/template` renderer (reads `../protocols/*.md`, falls back to `templates/*.md`).
-- `docs/`: engine-facing reference pages (`machine-contract.md`, `vocabulary.md`, `extension-protocol.md`). Not shipped to ledgers; `pylons/pylons-docs/` carries the end-user equivalents.
-- The ledger lives in `pylons/` and the built binary at `pylon/bin/pylon`; build with `go build -o ../pylon/bin/pylon ./cmd/pylon`.
+- `docs/`: engine-facing reference pages (`machine-contract.md`, `vocabulary.md`, `extension-protocol.md`). Not shipped to ledgers; `pylon/pylon-docs/` carries the end-user equivalents.
+- The ledger lives in `pylon/` and the built binary at `pylon/bin/pylos`; build with `go build -o ../pylon/bin/pylos ./cmd/pylos`.
 - `templates/`: Compiled-in default `.md` protocol templates (`//go:embed *.md`).
 
 ## Build and Test
 
 ```bash
 cd cli
-go build -o ../pylon/bin/pylon ./cmd/pylon
+go build -o ../pylon/bin/pylos ./cmd/pylos
 go test ./...
 ```
 
-The `cmd/pylon` tests exec the built binary at `pylon/bin/pylon`; `go test` never rebuilds it, so build before testing or a fresh clone fails those tests.
+The `cmd/pylos` tests exec the built binary at `pylon/bin/pylos`; `go test` never rebuilds it, so build before testing or a fresh clone fails those tests.
 
 ## Rules
 
 - Run `go test ./...` before and after every change.
-- After adding or editing rules in `internal/rules/catalog.go`, regenerate `pylon/manifests/rules.json` via `../pylon/bin/pylon manifest rules --pylon ../pylons`.
+- After adding or editing rules in `internal/rules/catalog.go`, regenerate `pylon/manifests/rules.json` via `../pylon/bin/pylos manifest rules --pylon ../pylon`.
 - Keep core contract resolution dependency-light; language-specific or external resolvers belong in `internal/resolve/extension.go` or external `pylon-ext-<name>` executables.

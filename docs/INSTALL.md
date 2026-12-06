@@ -1,18 +1,18 @@
 ---
-title: "Installing and Setting Up Pylons"
+title: "Installing and Setting Up Pylos"
 type: meta
 status: active
 created: 2026-11-19
 updated: 2026-12-05
 ---
 
-# Installing and Setting Up Pylons
+# Installing and Setting Up Pylos
 
-Pylons has two parts: the pylon itself (a directory of Markdown, `manifests/pylons.yaml`, and gate hooks) and the `pylon` Go CLI binary.
+Pylos has two parts: the pylon itself (a directory of Markdown, `manifests/pylon.yaml`, and gate hooks) and the `pylon` Go CLI binary.
 
 ## 1. Prerequisites
 
-- One of: the one-line installer (needs `curl` or `wget`, plus `git`), Go 1.27+ to build `pylon` from `cli/`, or a release tarball from the [GitHub releases](https://github.com/EstebanForge/Pylons/releases).
+- One of: the one-line installer (needs `curl` or `wget`, plus `git`), Go 1.27+ to build `pylon` from `cli/`, or a release tarball from the [GitHub releases](https://github.com/EstebanForge/Pylos/releases).
 - Git (optional, used for `--changed` staged-file checks and `@branch` validation).
 
 ## 2. Install the `pylon` CLI and a Pylon
@@ -20,15 +20,15 @@ Pylons has two parts: the pylon itself (a directory of Markdown, `manifests/pylo
 The installer places a ready-to-use pylon in `./pylons`: the `pylon` binary in `bin/`, the skeleton, a fresh git repository, and wired gate hooks. It never writes outside that directory.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/EstebanForge/Pylons/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/EstebanForge/Pylos/main/scripts/install.sh | bash
 ```
 
 Variants:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/EstebanForge/Pylons/main/scripts/install.sh | bash -s -- my-kb          # custom directory
-curl -fsSL https://raw.githubusercontent.com/EstebanForge/Pylons/main/scripts/install.sh | PYLONS_VERSION=0.2.0 bash  # pinned version
-curl -fsSL https://raw.githubusercontent.com/EstebanForge/Pylons/main/scripts/install.sh | bash -s -- --bin-only .    # binary only, into an existing directory
+curl -fsSL https://raw.githubusercontent.com/EstebanForge/Pylos/main/scripts/install.sh | bash -s -- my-kb          # custom directory
+curl -fsSL https://raw.githubusercontent.com/EstebanForge/Pylos/main/scripts/install.sh | PYLOS_VERSION=0.2.0 bash  # pinned version
+curl -fsSL https://raw.githubusercontent.com/EstebanForge/Pylos/main/scripts/install.sh | bash -s -- --bin-only .    # binary only, into an existing directory
 ```
 
 The installer needs `bash`, `curl` or `wget`, a sha256 tool, and `ssh-keygen` (the SSHSIG verify needs OpenSSH 8.2+). Minimal containers without `bash` cannot run it; download the release tarballs manually there.
@@ -43,38 +43,38 @@ ssh-keygen -Y verify -f allowed_signers -I pylons-release -n pylons-release -s c
 
 Rotating the signing key: generate a new ed25519 key (comment `pylons-release`), replace the `RELEASE_PUB` constant in `scripts/install.sh`, re-sign `checksums.txt` for every release that still needs installs, and upload the new `.sig` files.
 
-To install manually instead, download `pylons-X.Y.Z-<os>-<arch>.tar.gz` and `pylons-kb-X.Y.Z.tar.gz` from a release, unpack both into one directory, run `git init`, then `./bin/pylon install --pylons .`.
+To install manually instead, download `pylons-X.Y.Z-<os>-<arch>.tar.gz` and `pylos-kb-X.Y.Z.tar.gz` from a release, unpack both into one directory, run `git init`, then `./bin/pylos install --pylon .`.
 
 ## 3. Build the `pylon` CLI from Source
 
-Build the binary into `pylons/bin/pylon` or install it onto your `PATH`:
+Build the binary into `pylon/bin/pylos` or install it onto your `PATH`:
 
 ```bash
 cd cli
 go test ./...
-go build -o ../pylons/bin/pylon ./cmd/pylon
+go build -o ../pylon/bin/pylos ./cmd/pylos
 ```
 
 To install globally on your `PATH`:
 
 ```bash
 cd cli
-go install ./cmd/pylon
+go install ./cmd/pylos
 ```
 
-## 4. Initialize a Pylons Workspace
+## 4. Initialize a Pylos Workspace
 
 If starting a fresh pylon, run:
 
 ```bash
-pylon init /path/to/my-ledger
+pylos init /path/to/my-ledger
 ```
 
-If cloning this repository directly, `manifests/pylons.yaml`, `templates/`, `manifests/vocabulary.json`, and `protocols/` are already in place. Section 2's installer produces the same shape without the clone.
+If cloning this repository directly, `manifests/pylon.yaml`, `templates/`, `manifests/vocabulary.json`, and `protocols/` are already in place. Section 2's installer produces the same shape without the clone.
 
-## 5. Register Tracked Projects in `manifests/pylons.yaml`
+## 5. Register Tracked Projects in `manifests/pylon.yaml`
 
-Add each project or repository you want Pylons to track in `manifests/pylons.yaml`:
+Add each project or repository you want Pylos to track in `manifests/pylon.yaml`:
 
 ```yaml
 version: 1
@@ -88,7 +88,7 @@ projects:
     extensions: [typescript]
 ```
 
-- `path`: Local path to the project checkout (relative to the Pylons root or absolute).
+- `path`: Local path to the project checkout (relative to the Pylos root or absolute).
 - `ref`: Default base branch for the project (defaults to `main`).
 - `extensions`: Language or custom extensions enabled globally or per project.
 
@@ -97,26 +97,26 @@ projects:
 The repo ships gate hooks in `.githooks/`. Enable them once per clone:
 
 ```bash
-./bin/pylon install
+./bin/pylos install
 ```
 
-The command is idempotent: it writes only missing hook scripts and reports what it kept. `pylon init` wires the same hooks automatically when it runs inside a git repository.
+The command is idempotent: it writes only missing hook scripts and reports what it kept. `pylos init` wires the same hooks automatically when it runs inside a git repository.
 
-The shipped hooks are thin shims: all gate logic lives in the compiled engine, so the shim files rarely change and `self-update` never needs to touch them. When `bin/pylon` is absent the shim falls back to whatever `pylon` is on your `PATH`, and that fallback has no version check: a stale PATH copy can run old gate logic, so keep `bin/pylon` present in the ledger you gate.
+The shipped hooks are thin shims: all gate logic lives in the compiled engine, so the shim files rarely change and `self-update` never needs to touch them. When `bin/pylos` is absent the shim falls back to whatever `pylon` is on your `PATH`, and that fallback has no version check: a stale PATH copy can run old gate logic, so keep `bin/pylos` present in the ledger you gate.
 
-If another tool owns your hooks, `pylon install` refuses instead of silently leaving you ungated. Two ways out:
+If another tool owns your hooks, `pylos install` refuses instead of silently leaving you ungated. Two ways out:
 
-1. Chain the engine from your own hook template. Add one line to it: `bin/pylon gate pre-commit || exit 1` (and `bin/pylon gate pre-push || exit 1` for push). The engine entry is stable across releases.
-2. Take over with `pylon install --force`. Your previous hook files are kept beside the new ones as `.bak` copies.
+1. Chain the engine from your own hook template. Add one line to it: `bin/pylos gate pre-commit || exit 1` (and `bin/pylos gate pre-push || exit 1` for push). The engine entry is stable across releases.
+2. Take over with `pylos install --force`. Your previous hook files are kept beside the new ones as `.bak` copies.
 
-In either case, add `pylon lint` and `pylon review gate-surface` to CI as the backstop.
+In either case, add `pylos lint` and `pylos review gate-surface` to CI as the backstop.
 
 `pre-commit` regenerates the manifests and auto-stages drift, lints changed docs, and reviews staged proposals and quirks. `pre-push` blocks on stale manifests, full-corpus lint findings, and quirk source validation.
 
 In CI, run full corpus validation with:
 
 ```bash
-./bin/pylon lint --format sarif
+./bin/pylos lint --format sarif
 ```
 
 To bring an existing pylon to a new release later, see [UPDATING.md](UPDATING.md).

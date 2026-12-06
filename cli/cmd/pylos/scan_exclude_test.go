@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-// exclude: promises "never linted and never indexed" (pylons-yaml.md).
+// exclude: promises "never linted and never indexed" (pylon-yaml.md).
 // The corpus map feeds map/search/status, so it must skip excluded
 // docs just like the lint walk does.
 func TestScanDocsHonorsExclude(t *testing.T) {

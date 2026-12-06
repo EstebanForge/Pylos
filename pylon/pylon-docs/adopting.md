@@ -4,25 +4,25 @@ type: reference
 status: active
 created: 2026-11-21
 updated: 2026-11-24
-owners: [Pylons]
+owners: [Pylos]
 sources: []
-description: "Bringing a ledger that predates Pylons under the engine, without losing your content."
+description: "Bringing a ledger that predates Pylos under the engine, without losing your content."
 tags: [adoption, migration, reference]
 ---
 
 # Adopting an existing ledger
 
-A ledger can predate Pylons: its own frontmatter conventions, its own URI schemes, its own hook tooling, and years of accepted debt. Pylons absorbs all of it through configuration. Nothing is renamed, nothing is rewritten, and the engine never edits your files.
+A ledger can predate Pylos: its own frontmatter conventions, its own URI schemes, its own hook tooling, and years of accepted debt. Pylos absorbs all of it through configuration. Nothing is renamed, nothing is rewritten, and the engine never edits your files.
 
 ## The order that works
 
-1. Place the binary. `scripts/install.sh --bin-only .` drops `bin/pylon` and its license files into the existing directory and touches nothing else. The binary is engine-owned; a later run upgrades it in place.
+1. Place the binary. `scripts/install.sh --bin-only .` drops `bin/pylos` and its license files into the existing directory and touches nothing else. The binary is engine-owned; a later run upgrades it in place.
 2. Write the smallest `manifests/pylon.yaml` that names your reality. Register your code repositories under `projects:`. Declare your own link schemes under `schemes:`, so links the engine cannot resolve stay recognized instead of dark.
 3. Decide who maintains the manifests. `generate: []` hands a manifest to foreign tooling; an absent `generate:` means the gates maintain both. A manifest the gates do not maintain never reports drift.
 4. Point `exclude:` at anything the engine should not judge, and configure `decision_prefix:` if your accepted-decision files are not named `DNNNN-slug.md`.
-5. Absorb the accepted debt once: `pylon lint --update-baseline`. The baseline is a readable ledger of what you accepted, with counts; anything not in it still fails. Re-run it after paid debt shrinks. Path-numbered entries stay distinct, so renumbering a file is new debt, not a free pass.
-6. Wire the gates last. `pylon install --pylon .` writes the hook shims. Or chain the engine into your own hook template with one line: `bin/pylon gate pre-commit || exit 1`. The source repository's manual covers the wiring (docs/INSTALL.md, section 6).
-7. Update with `pylon self-update --from <staged-release>` or `scripts/install.sh` again. Product files three-way against the release; your edits come back as `.pylons-new` copies; user files are never touched. Two truths about that first update. `pylon new` reads `templates/` from the ledger itself. A ledger created before templates shipped must copy `templates/` from the release first. And a ledger with no `manifests/product.json` yet reports every product file as drifted on the first `self-update`. That is the expected first-pass shape; resolve it with `--force` or by hand. The full procedure, with the drift review and the rerun-to-converge flow, lives in [UPDATING.md](https://github.com/EstebanForge/Pylons/blob/main/docs/UPDATING.md).
+5. Absorb the accepted debt once: `pylos lint --update-baseline`. The baseline is a readable ledger of what you accepted, with counts; anything not in it still fails. Re-run it after paid debt shrinks. Path-numbered entries stay distinct, so renumbering a file is new debt, not a free pass.
+6. Wire the gates last. `pylos install --pylon .` writes the hook shims. Or chain the engine into your own hook template with one line: `bin/pylos gate pre-commit || exit 1`. The source repository's manual covers the wiring (docs/INSTALL.md, section 6).
+7. Update with `pylos self-update --from <staged-release>` or `scripts/install.sh` again. Product files three-way against the release; your edits come back as `.pylons-new` copies; user files are never touched. Two truths about that first update. `pylos new` reads `templates/` from the ledger itself. A ledger created before templates shipped must copy `templates/` from the release first. And a ledger with no `manifests/product.json` yet reports every product file as drifted on the first `self-update`. That is the expected first-pass shape; resolve it with `--force` or by hand. The full procedure, with the drift review and the rerun-to-converge flow, lives in [UPDATING.md](https://github.com/EstebanForge/Pylos/blob/main/docs/UPDATING.md).
 
 ## What the knobs absorb
 
@@ -62,8 +62,8 @@ Four facts keep the migration honest:
 - The package catalog is the docs, not the registry: a `depends_on:` name with no `packages/*.md` doc of `type: package` is an unknown package (PYLON013). Write one stub doc per third-party name.
 - Contract kinds are closed: `file`, `glob`, `symbol`, `route`, `cli`, `event`, `schema`, plus enabled extensions. Remap foreign kinds before lint (`rest-route` to `route`, `template-glob` to `glob`).
 - Quirk `sources:` name code and resolve against the ledger root or a project. Rewrite stack-relative paths to `repo://<alias>/<path>`.
-- Absorb the prose debt once with `pylon lint --update-baseline`, then wire the gates. Advisories exit 0; the ratchet keeps the budget from growing.
+- Absorb the prose debt once with `pylos lint --update-baseline`, then wire the gates. Advisories exit 0; the ratchet keeps the budget from growing.
 
 ## The ratchet, not the switch
 
-Adoption is a ratchet: absorb the debt, wire the cheapest gate, then tighten. The gates judge only what you declared, and the baseline shrinks as you pay. Nothing in this document requires a Pylons release cycle; every knob above ships in the current binary.
+Adoption is a ratchet: absorb the debt, wire the cheapest gate, then tighten. The gates judge only what you declared, and the baseline shrinks as you pay. Nothing in this document requires a Pylos release cycle; every knob above ships in the current binary.

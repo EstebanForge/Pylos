@@ -5,7 +5,7 @@ status: active
 created: 2026-11-20
 updated: 2026-11-20
 owners:
-  - Pylons
+  - Pylos
 sources: []
 description: "Formal schema, manifest, and wire examples for drop-in pylon-ext-<name> plugins."
 tags: [reference, schema, extensions]
@@ -15,7 +15,7 @@ tags: [reference, schema, extensions]
 
 ## Overview
 
-The formal JSON Schema (version 1) lives at `manifests/extensions.json`. It defines two documents: the optional plugin manifest, and the stdin/stdout wire protocol between `pylon` and a `pylon-ext-<name>` executable. Inspect it with `pylon extensions schema`; list installed extensions with `pylon extensions list`.
+The formal JSON Schema (version 1) lives at `manifests/extensions.json`. It defines two documents: the optional plugin manifest, and the stdin/stdout wire protocol between `pylon` and a `pylon-ext-<name>` executable. Inspect it with `pylos extensions schema`; list installed extensions with `pylos extensions list`.
 
 ## Manifest example
 

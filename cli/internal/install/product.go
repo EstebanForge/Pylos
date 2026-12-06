@@ -61,7 +61,7 @@ var productKeepers = []string{
 // a new file inside a tree enters the next release without an edit
 // here. The product manual and the example ledger stay out: both live
 // in the source repository only and never travel into a ledger.
-var productTrees = []string{"templates", "protocols", "extensions/_examples", "pylons-docs"}
+var productTrees = []string{"templates", "protocols", "extensions/_examples", "pylon-docs"}
 
 // requiredTreeFiles must exist inside a product tree even though the
 // tree walk alone would pass with them gone. They are the shipped

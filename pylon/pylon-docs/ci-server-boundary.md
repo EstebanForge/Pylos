@@ -5,7 +5,7 @@ status: active
 created: 2026-12-01
 updated: 2026-12-05
 owners:
-  - Pylons
+  - Pylos
 sources: []
 description: "Reference CI workflow, GitHub ruleset JSON, and CODEOWNERS template to close local git-hook bypasses at the server boundary."
 tags: [reference, ci, enforcement, security]
@@ -27,7 +27,7 @@ Local git hooks do not travel with a push. A server-side check on pull requests 
 Save as `.github/workflows/pylon.yml`. The `gate-surface` rule protects `.github/`, so edits to this workflow require review by ledger owners.
 
 ```yaml
-name: Pylons Gate
+name: Pylos Gate
 
 on:
   pull_request:
@@ -51,30 +51,30 @@ jobs:
 
       - name: Download pinned pylon binary
         run: |
-          curl -fsSL -o /tmp/pylon "https://github.com/EstebanForge/Pylons/releases/download/${PYLON_VERSION}/pylon-linux-amd64"
+          curl -fsSL -o /tmp/pylon "https://github.com/EstebanForge/Pylos/releases/download/${PYLON_VERSION}/pylon-linux-amd64"
           echo "${PYLON_SHA256}  /tmp/pylon" | sha256sum -c -
           chmod +x /tmp/pylon
 
       - name: Verify manifests
         run: |
-          /tmp/pylon manifest rules --check --pylon "${LEDGER_DIR}"
-          /tmp/pylon manifest packages --check --pylon "${LEDGER_DIR}"
-          /tmp/pylon manifest vocabulary --check --pylon "${LEDGER_DIR}"
+          /tmp/pylos manifest rules --check --pylon "${LEDGER_DIR}"
+          /tmp/pylos manifest packages --check --pylon "${LEDGER_DIR}"
+          /tmp/pylos manifest vocabulary --check --pylon "${LEDGER_DIR}"
 
       - name: Lint ledger
-        run: /tmp/pylon lint --pylon "${LEDGER_DIR}"
+        run: /tmp/pylos lint --pylon "${LEDGER_DIR}"
 
       - name: Review gate surface and history
         run: |
-          /tmp/pylon review gate-surface --base "origin/${{ github.base_ref }}" --pylon "${LEDGER_DIR}"
-          /tmp/pylon review history --base "origin/${{ github.base_ref }}" --pylon "${LEDGER_DIR}"
+          /tmp/pylos review gate-surface --base "origin/${{ github.base_ref }}" --pylon "${LEDGER_DIR}"
+          /tmp/pylos review history --base "origin/${{ github.base_ref }}" --pylon "${LEDGER_DIR}"
 
       - name: Review merge danger and ratchet
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: |
-          printf '%s\n' "$PR_BODY" | /tmp/pylon review merge-danger --body - --base "origin/${{ github.base_ref }}" --pylon "${LEDGER_DIR}"
-          /tmp/pylon review ratchet --pylon "${LEDGER_DIR}"
+          printf '%s\n' "$PR_BODY" | /tmp/pylos review merge-danger --body - --base "origin/${{ github.base_ref }}" --pylon "${LEDGER_DIR}"
+          /tmp/pylos review ratchet --pylon "${LEDGER_DIR}"
 ```
 
 ## 2. Example GitHub ruleset JSON
@@ -83,7 +83,7 @@ Apply this ruleset in GitHub repository settings (or via the REST API). Pin the 
 
 ```json
 {
-  "name": "Protect main (Pylons server boundary)",
+  "name": "Protect main (Pylos server boundary)",
   "target": "branch",
   "enforcement": "active",
   "bypass_actors": [],
@@ -143,12 +143,12 @@ Save as `.github/CODEOWNERS` so changes to any gate surface require ledger-owner
 
 ## 4. Code-repository workflow: check the changed paths
 
-The workflow above gates the ledger. This one gates a mapped code repository: it runs `pylon check` over the pull request's changed paths, with the ledger checked out beside the code. A pull request cannot skip it; this is the path local hooks cannot guarantee.
+The workflow above gates the ledger. This one gates a mapped code repository: it runs `pylos check` over the pull request's changed paths, with the ledger checked out beside the code. A pull request cannot skip it; this is the path local hooks cannot guarantee.
 
 Save in the code repository as `.github/workflows/pylon-code.yml`. `LEDGER_REPO` is the ledger's git URL, `LEDGER_REF` its branch, and `PYLON_ALIAS` the project alias the ledger maps to this checkout.
 
 ```yaml
-name: Pylons Code Gate
+name: Pylos Code Gate
 
 on:
   pull_request:
@@ -181,13 +181,13 @@ jobs:
 
       - name: Download pinned pylon binary
         run: |
-          curl -fsSL -o /tmp/pylon "https://github.com/EstebanForge/Pylons/releases/download/${PYLON_VERSION}/pylon-linux-amd64"
+          curl -fsSL -o /tmp/pylon "https://github.com/EstebanForge/Pylos/releases/download/${PYLON_VERSION}/pylon-linux-amd64"
           echo "${PYLON_SHA256}  /tmp/pylon" | sha256sum -c -
           chmod +x /tmp/pylon
 
       - name: Check changed paths against the ledger
         run: |
-          paths=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" | sed "s|^|repo://${PYLON_ALIAS}/|" | tr '\n' '\0' | xargs -r -0 /tmp/pylon check --pylon pylons-ledger)
+          paths=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" | sed "s|^|repo://${PYLON_ALIAS}/|" | tr '\n' '\0' | xargs -r -0 /tmp/pylos check --pylon pylons-ledger)
 ```
 
 The `repo://<alias>/` prefix pins attribution to this checkout's project, so the check cannot depend on how paths resolve on the runner.

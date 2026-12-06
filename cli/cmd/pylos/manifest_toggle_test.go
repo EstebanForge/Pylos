@@ -161,7 +161,7 @@ func seedProductTree(t *testing.T, root string) {
 		"manifests/extensions.example.json", "manifests/packages.example.json",
 		"manifests/pylon.example.yaml", "protocols/agent.md", "protocols/reflect.md",
 		"templates/plan.md", "extensions/_examples/pylon-ext-js",
-		"pylons-docs/adopting.md",
+		"pylon-docs/adopting.md",
 		"packages/AGENTS.md", "proposals/AGENTS.md", "plans/AGENTS.md",
 		"decisions/AGENTS.md", "conventions/AGENTS.md", "quirks/AGENTS.md",
 		"domain/AGENTS.md", "investigations/AGENTS.md",

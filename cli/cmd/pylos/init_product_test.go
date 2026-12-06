@@ -27,7 +27,7 @@ func TestInitSeedsWorkingLedgerFromProductLayer(t *testing.T) {
 	mustWrite("manifests/parity.json", "{}\n")
 	mustWrite("manifests/rules.json", "{}\n")
 	mustWrite("protocols/agent.md", "# loop\n")
-	mustWrite("pylons-docs/adopting.md", "# adopting\n")
+	mustWrite("pylon-docs/adopting.md", "# adopting\n")
 	mustWrite("extensions/_examples/README.md", "# examples\n")
 
 	restore := productLayerForInit
@@ -40,7 +40,7 @@ func TestInitSeedsWorkingLedgerFromProductLayer(t *testing.T) {
 	}
 	for _, rel := range []string{
 		"templates/quirk.md", "manifests/vocabulary.json", "manifests/parity.json",
-		"manifests/rules.json", "protocols/agent.md", "pylons-docs/adopting.md",
+		"manifests/rules.json", "protocols/agent.md", "pylon-docs/adopting.md",
 		"extensions/_examples/README.md",
 	} {
 		if _, err := os.Stat(filepath.Join(dest, filepath.FromSlash(rel))); err != nil {
