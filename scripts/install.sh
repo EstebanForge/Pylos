@@ -82,9 +82,16 @@ main() {
 	log() { printf 'pylos-install: %s\n' "$*"; }
 	die() { printf 'pylos-install: %s\n' "$*" >&2; exit 1; }
 
+	while [ "$DEST" != "/" ] && [ "${DEST%/}" != "$DEST" ]; do
+		DEST="${DEST%/}"
+	done
+	DEST="${DEST#./}"
+	[ -n "$DEST" ] || DEST="."
 	case "$DEST" in
-		*/*|*'>'*) die "ledger folder name must be a plain folder name, got '$DEST'" ;;
+		""|*'>'*|/) die "invalid target directory '$DEST'" ;;
 	esac
+	printf -v q '%q' "$DEST"
+	printf -v q2 '%q' "$DEST"
 
 	# --- tools, up front ------------------------------------------------
 	command -v curl >/dev/null 2>&1 || command -v wget >/dev/null 2>&1 ||
@@ -156,6 +163,18 @@ main() {
 		*) base="$base/$VERSION" ;;
 	esac
 
+	if [ "$BIN_ONLY" != 1 ] && [ -d "$DEST" ] && [ -f "$DEST/manifests/pylos.yaml" ] && [ -x "$DEST/bin/pylos" ] && [ -f "$DEST/manifests/product.json" ]; then
+		installed_ver="$("$DEST/bin/pylos" --version 2>/dev/null || true)"
+		if [ "$installed_ver" = "pylos $VERSION" ]; then
+			log "pylos at $DEST is already at $VERSION"
+			if [ "$ADD_AGENTS" = 1 ]; then
+				(cd "$DEST" && ./bin/pylos install --agents --pylos .) || log "agents pointer not added; run: cd $q && ./bin/pylos install --agents --pylos ."
+			fi
+			log "done"
+			return 0
+		fi
+	fi
+
 	# --- download + verify, before touching the target ------------------
 	bin_asset="pylos-$VERSION-$os-$arch.tar.gz"
 	kb_asset="pylos-kb-$VERSION.tar.gz"
@@ -219,8 +238,6 @@ main() {
 	chmod +x "$work/stage/bin/pylos"
 
 	# --- target: fresh install or in-place update -----------------------
-	printf -v q '%q' "$DEST"
-	printf -v q2 '%q' "$DEST"
 	if [ -d "$DEST" ] && [ -f "$DEST/manifests/pylos.yaml" ]; then
 		# An installed pylos: hand the staged release to the NEW binary.
 		# self-update never touches user files; it three-ways every
@@ -231,16 +248,17 @@ main() {
 		"$work/stage/bin/pylos" self-update --from "$work/stage" --pylos "$DEST" || update_exit=$?
 		case "$update_exit" in
 			0)
-				log "update applied; review with: cd $q2 && git status"
+				log "update applied; run: cd $q2 && ./bin/pylos lint"
+				log "remove _pylos-backup/ once clean, then review with: cd $q2 && git status"
 				;;
 			4)
 				# Drift is the three-way mechanism working: your edits
-				# were kept and the new copies sit beside them. Rerunning
-				# converges once the release is recorded.
-				log "update applied with kept edits; review the .pylos-new copies, merge or remove each, then rerun this installer to finish"
+				# were kept and the new copies sit beside them.
+				log "update applied with kept edits; review the .pylos-new copies, merge or remove each, then run: cd $q2 && ./bin/pylos lint"
+				log "if advisory counts shifted, run ./bin/pylos review ratchet --update; remove _pylos-backup/ once clean"
 				;;
 			*)
-				die "self-update failed; inspect $DEST for .pylos-new copies, resolve each one, then rerun this installer"
+				die "self-update failed; inspect $DEST for .pylos-new copies, resolve each one, then run ./bin/pylos lint"
 				;;
 		esac
 		if [ "$ADD_AGENTS" = 1 ]; then
@@ -249,6 +267,8 @@ main() {
 		log "done"
 		return 0
 	fi
+	[ "$DEST" = "." ] && die "fresh install needs a folder name, not '.'"
+	mkdir -p "$(dirname "$DEST")"
 	# An existing repository inside the target is never touched: a
 	# folder holding a repo but no pylos.yaml is someone's work, not
 	# a fresh install.

@@ -1267,7 +1267,7 @@ func cmdInit(dir string) int {
 	}
 	giPath := filepath.Join(dir, ".gitignore")
 	if _, err := os.Lstat(giPath); os.IsNotExist(err) {
-		if err := os.WriteFile(giPath, []byte("._*\n.DS_Store\n/bin/\n"), 0o644); err != nil {
+		if err := os.WriteFile(giPath, []byte("._*\n.DS_Store\n/bin/\n_pylos/\n_pylos-backup/\n"), 0o644); err != nil {
 			fmt.Fprintf(os.Stderr, "pylos init: %v\n", err)
 			return 1
 		}
