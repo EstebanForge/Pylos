@@ -2,7 +2,7 @@
   "$id": "https://pylos.local/schemas/vocabulary.json",
   "version": 1,
   "title": "Pylos closed frontmatter vocabulary",
-  "description": "The closed value sets Pylons frontmatter fields accept. Status values are enforced by the lint engine (PYLON008); the other sets are conventions, with PYLON041 validating the post-mortem tokens.",
+  "description": "The closed value sets Pylos frontmatter fields accept. Status values are enforced by the lint engine (PYLON008); the other sets are conventions, with PYLON041 validating the post-mortem tokens.",
   "status": {
     "proposals": [
       "proposed"

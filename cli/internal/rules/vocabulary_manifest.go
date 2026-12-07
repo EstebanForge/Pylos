@@ -129,7 +129,7 @@ const (
 	vocabularyID          = "https://pylos.local/schemas/vocabulary.json"
 	vocabularyVersion     = 1
 	vocabularyTitle       = "Pylos closed frontmatter vocabulary"
-	vocabularyDescription = "The closed value sets Pylons frontmatter fields accept. Status values are enforced by the lint engine (PYLON008); the other sets are conventions, with PYLON041 validating the post-mortem tokens."
+	vocabularyDescription = "The closed value sets Pylos frontmatter fields accept. Status values are enforced by the lint engine (PYLON008); the other sets are conventions, with PYLON041 validating the post-mortem tokens."
 )
 
 type vocabularyManifest struct {
