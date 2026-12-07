@@ -452,6 +452,11 @@ func resolveSymbol(projectRoot, ref string, kind Kind, id string) Verdict {
 // containsSymbol matches sym on word boundaries so Get does not resolve
 // inside GetString; boundaries apply only when both ends are word chars.
 func containsSymbol(data []byte, sym string) bool {
+	if sym == "" {
+		// the exported SymbolPresent has no upstream empty guard; an
+		// empty pattern would match every byte boundary
+		return false
+	}
 	pattern := regexp.QuoteMeta(sym)
 	if isWordByte(sym[0]) && isWordByte(sym[len(sym)-1]) {
 		pattern = `\b` + pattern + `\b`
