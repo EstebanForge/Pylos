@@ -77,7 +77,11 @@ expect() {
 	local name="$1" want_rc="$2" want_sub="$3" old="$4" new="$5" extra="${6:-}"
 	local out rc
 	set +e
-	out="$(env ${extra:+"$extra"} PYLOS_PARITY_OLD_BIN="$old" PYLOS_PARITY_NEW_BIN="$new" "$repo/scripts/release-parity.sh" 2>&1)"
+	# Cases define their own waiver state; an inherited PYLOS_PARITY_SKIP
+	# from a release run would silently waive the fail-closed cases.
+	out="$(env -u PYLOS_PARITY_SKIP -u PYLOS_PARITY_OLD_BIN -u PYLOS_PARITY_NEW_BIN \
+		${extra:+"$extra"} PYLOS_PARITY_OLD_BIN="$old" PYLOS_PARITY_NEW_BIN="$new" \
+		"$repo/scripts/release-parity.sh" 2>&1)"
 	rc=$?
 	set -e
 	if [ "$rc" -ne "$want_rc" ]; then
