@@ -24,15 +24,23 @@ var suppressibleRules = map[string]bool{
 	"PYLON071": true, // stale_reference: docs keeping dead names on purpose
 }
 
+// ruleDocScoped names the suppressible rules whose findings are
+// document-level: one marker covers the whole doc, references the
+// author never saw included. Every other suppressible rule is
+// line-scoped, marker on the finding's own line.
+var ruleDocScoped = map[string]bool{
+	"PYLON071": true,
+}
+
 // suppressMarkerRe matches one suppression marker comment:
 // `<!-- pylos-suppress: PYLON0xx reason -->`. The reason is mandatory
 // in the shape, and the rule must also be in suppressibleRules.
 var suppressMarkerRe = regexp.MustCompile(`<!--\s*pylos-suppress:\s*(PYLON\d{3})\s+([^>]+?)\s*-->`)
 
 // suppressionSet carries one document's valid markers. Line findings
-// are suppressed by the marker on their line; document findings (line
-// 1) by any marker in the doc. Coordinates are body-relative, matching
-// the line numbers the body scans report.
+// are suppressed by the marker on their line; document findings by
+// any marker in the doc. Coordinates are body-relative, matching the
+// line numbers the body scans report.
 type suppressionSet struct {
 	lines map[int]map[string]bool
 	doc   map[string]bool
@@ -40,8 +48,18 @@ type suppressionSet struct {
 
 func parseSuppressions(body string) suppressionSet {
 	s := suppressionSet{lines: map[int]map[string]bool{}, doc: map[string]bool{}}
+	inFence := false
 	for i, line := range strings.Split(body, "\n") {
-		for _, m := range suppressMarkerRe.FindAllStringSubmatch(line, -1) {
+		if strings.HasPrefix(strings.TrimSpace(line), "```") {
+			inFence = !inFence
+			continue
+		}
+		if inFence {
+			continue
+		}
+		// A marker inside inline code quotes the syntax; it is not
+		// a marker.
+		for _, m := range suppressMarkerRe.FindAllStringSubmatch(inlineCodeRe.ReplaceAllString(line, " "), -1) {
 			rule, reason := m[1], strings.TrimSpace(m[2])
 			if !suppressibleRules[rule] || reason == "" {
 				continue
@@ -79,8 +97,8 @@ func suppressedBy(f report.Finding, m suppressionSet) bool {
 	if !suppressibleRules[f.RuleID] || f.Grade != report.GradeAdvisory {
 		return false
 	}
-	if f.Line > 1 {
-		return m.lines[f.Line][f.RuleID]
+	if ruleDocScoped[f.RuleID] {
+		return m.doc[f.RuleID]
 	}
-	return m.doc[f.RuleID]
+	return m.lines[f.Line][f.RuleID]
 }

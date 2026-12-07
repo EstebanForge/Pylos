@@ -891,7 +891,7 @@ func checkSTE100(rel, body string) []report.Finding {
 		if isProceduralLine(trim) {
 			limit = 20
 		}
-		cleaned := sizingTailRe.ReplaceAllString(inlineCodeRe.ReplaceAllString(htmlCommentRe.ReplaceAllString(trim, " "), "code"), "")
+		cleaned := sizingTailRe.ReplaceAllString(inlineCodeRe.ReplaceAllString(strings.TrimSpace(htmlCommentRe.ReplaceAllString(trim, " ")), "code"), "")
 		for _, sentence := range strings.Split(cleaned, ". ") {
 			words := nonSymbolTokens(sentence)
 			if len(words) > limit {

@@ -255,7 +255,7 @@ Documentation you cannot verify is a rumor with formatting. This group makes eve
 
 - **The pain**: Wordy, ambiguous documentation burns context tokens and reads differently to every session, so two agents "obey" the same doc two different ways.
 - **How it works**: Pylos mandates ASD-STE100, the aerospace controlled-English standard: short sentences, active voice, closed vocabulary, hard sentence caps per document. It reads identically to a human and to a model.
-- **Guard**: `pylos lint` enforces sentence limits, voice, and vocabulary across the corpus. Two advisory rules accept a reason-carrying inline marker: `<!-- pylos-suppress: PYLON006 reason -->` on a flagged sentence, and the same marker naming `PYLON071` anywhere in a doc holding deliberate dead references. The reason is mandatory and the set is closed; a marker without a reason, or naming any other rule, changes nothing.
+- **Guard**: `pylos lint` enforces sentence limits, voice, and vocabulary across the corpus. Two advisory rules accept a reason-carrying inline marker: `<!-- pylos-suppress: PYLON006 reason -->` on a flagged sentence, and the same marker naming `PYLON071` anywhere in a doc holding deliberate dead references. The reason is mandatory and the set is closed; a marker without a reason, or naming any other rule, changes nothing. The marker is single-line and must trail the flagged line for `PYLON006`; a `PYLON071` marker covers the whole document, references added later included.
 
 #### Two grades only: `FORCED` and `ADVISORY`
 

@@ -54,6 +54,61 @@ func TestSuppressLineFindings(t *testing.T) {
 	}
 }
 
+// A PYLON006 marker scopes to its own line only: a marker elsewhere
+// never silences the first body line, the coordinate where doc-level
+// findings also carry line 1.
+func TestSuppressLine1SurvivesForeignMarker(t *testing.T) {
+	sentence := strings.TrimSuffix(strings.Repeat("filler ", 26), " ") + "."
+	probe := "---\ntitle: Probe\ntype: reference\nstatus: active\n---\n" + sentence + "\n<!-- pylos-suppress: PYLON006 quoted contract language -->\n"
+	kb := t.TempDir()
+	mustWrite(t, filepath.Join(kb, "manifests", "pylos.yaml"), "version: 1\nschemes: []\n")
+	mustWrite(t, filepath.Join(kb, "references", "probe.md"), probe)
+	flagged := false
+	for _, f := range Lint(kb, LintOptions{}) {
+		if f.RuleID == "PYLON006" {
+			flagged = true
+		}
+	}
+	if !flagged {
+		t.Fatal("a marker on another line must not silence a line-1 sentence finding")
+	}
+}
+
+// A marker inside a fence or inline code quotes the syntax; it
+// suppresses nothing.
+func TestSuppressQuotedMarkersIgnored(t *testing.T) {
+	probe := "---\ntitle: Probe\ntype: reference\nstatus: active\n---\n\n- repo://proj/src/gone.php\n\n```\n<!-- pylos-suppress: PYLON071 quoted syntax in a fence -->\n```\n\n- `<!-- pylos-suppress: PYLON071 quoted syntax in code -->`\n"
+	root := t.TempDir()
+	stalenessProject(t, filepath.Join(root, "proj"))
+	ledger := stalenessLedger(t, root, "../proj", map[string]string{
+		"references/probe.md": probe,
+	})
+	flagged := false
+	for _, f := range ReviewReferenceStaleness(ledger, true) {
+		if f.RuleID == "PYLON071" {
+			flagged = true
+		}
+	}
+	if !flagged {
+		t.Fatal("a marker quoted in a fence or inline code must suppress nothing")
+	}
+}
+
+// The sizing tail must still strip when the line ends in an HTML
+// comment: the comment replacement leaves a trailing space, so the
+// stripped line needs a trim before the tail matches.
+func TestSTE100SizingTailWithTrailingComment(t *testing.T) {
+	line := "- " + strings.TrimSuffix(strings.Repeat("word ", 16), " ") + " dev 2 + qa 3 = PY-123 <!-- reviewer note -->"
+	kb := t.TempDir()
+	mustWrite(t, filepath.Join(kb, "manifests", "pylos.yaml"), "version: 1\nschemes: []\n")
+	mustWrite(t, filepath.Join(kb, "references", "probe.md"), "---\ntitle: Probe\ntype: reference\nstatus: active\n---\n\n"+line+"\n")
+	for _, f := range Lint(kb, LintOptions{}) {
+		if f.RuleID == "PYLON006" {
+			t.Fatalf("sizing tail must strip past a trailing comment: %+v", f)
+		}
+	}
+}
+
 // The marker comment must not count toward the sentence limit: a
 // comment is not prose, with or without a marker inside. The comment
 // sits inside the sentence, so the raw word count crosses the limit
