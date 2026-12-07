@@ -26,6 +26,7 @@ import (
 	"github.com/estebanforge/pylos/cli/internal/report"
 	"github.com/estebanforge/pylos/cli/internal/resolve"
 	"github.com/estebanforge/pylos/cli/internal/rules"
+	"github.com/estebanforge/pylos/cli/internal/skills"
 	"github.com/estebanforge/pylos/cli/internal/sync"
 	"github.com/estebanforge/pylos/cli/internal/version"
 )
@@ -63,6 +64,7 @@ Usage:
   pylos sync             [--detached] [--pylos <path>]
   pylos review-brief <plan> [--stdout] [--base <ref>] [--validate <file> | --validate-resolutions <file>] [--format=human|json] [--pylos <path>]
   pylos protocol [list|agent|<name>] [--template <path>] [--pylos <path>]
+  pylos skill [list|first-time-setup|general-usage]
   pylos reflect          [--template <path>] [--pylos <path>]
   pylos extensions [list|schema] [--format=human|json] [--json] [--pylos <path>]
   pylos map              [--type <t>] [--package <p>] [--tag <t>] [--status <s>] [--folder <dir>] [--query <q>] [--limit <n>] [--all] [--format=human|json] [--json] [--pylos <path>]
@@ -352,7 +354,7 @@ func run(args []string) int {
 	}
 	// Only findings-producing commands can render SARIF.
 	switch cmd {
-	case "map", "search", "brief", "extensions", "protocol", "manifest", "install", "init", "review-brief", "harvest":
+	case "map", "search", "brief", "extensions", "protocol", "skill", "manifest", "install", "init", "review-brief", "harvest":
 		if format == report.FormatSARIF {
 			fmt.Fprintf(os.Stderr, "pylos: format sarif is not supported for %s\n", cmd)
 			return 2
@@ -370,6 +372,26 @@ func run(args []string) int {
 			return 2
 		}
 		fmt.Printf("%s (%s, %s)\n%s\nFix: %s\n", spec.ID, spec.Name, spec.Severity, spec.Description, spec.FixHint)
+		return 0
+	}
+
+	if cmd == "skill" {
+		if len(rest) == 0 || rest[0] == "list" {
+			for _, name := range skills.List() {
+				fmt.Println(name)
+			}
+			return 0
+		}
+		if len(rest) != 1 {
+			fmt.Fprintln(os.Stderr, "pylos: skill takes [list|first-time-setup|general-usage]")
+			return 2
+		}
+		out, err := skills.Get(rest[0])
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "pylos: %v\n", err)
+			return 2
+		}
+		fmt.Print(out)
 		return 0
 	}
 

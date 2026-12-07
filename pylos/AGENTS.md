@@ -2,6 +2,8 @@
 
 Pylos stores shared architectural context, domain knowledge, and decisions. Keep documentation accurate or delete it. Source Code is Truth.
 
+> Setting up a new or migrated ledger? Run `./bin/pylos skill first-time-setup`. Working day-to-day in an active ledger? Run `./bin/pylos skill general-usage` (or `./bin/pylos protocol agent` for the session loop).
+
 ## Zones
 
 | Zone | Holds |
@@ -70,6 +72,7 @@ Pylos documents reference files with URI schemes, never machine paths.
 - `pylos sync [--detached]` - fetch origin in the background and fast-forward when the tree is clean.
 - `pylos review-brief <plan> [--stdout] [--base <ref>] [--validate <file> | --validate-resolutions <file>]` - generate a reviewer packet for a plan.
 - `pylos protocol [list|<name>] [--template <path>]` - render an agent protocol (`reflect` is the hygiene pass; `agent` is the session loop).
+- `pylos skill [list|first-time-setup|general-usage]` - print an embedded agent skill for first-time setup or daily ledger work.
 - `pylos reflect [--template <path>]` - run the hygiene reflection protocol.
 - `pylos extensions [list|schema]` - list enabled language extensions and their contract kinds.
 - `pylos map [--type <t>] [--package <p>] [--tag <t>] [--status <s>] [--folder <dir>] [--query <q>] [--limit <n>] [--all]` - find documents by zone, status, or query.

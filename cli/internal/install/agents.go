@@ -23,7 +23,9 @@ type AgentsResult struct {
 // AgentsGuidanceSnippet returns the minimal context pointer for a ledger directory name.
 func AgentsGuidanceSnippet(ledgerName string) string {
 	return fmt.Sprintf(
-		"## Pylos\n\n`./%s/` is this project's Deterministic Architecture Record (map, plans, decisions, quirks, contracts). Read `./%s/AGENTS.md` before editing code, planning changes, or recording decisions.\n",
+		"## Pylos\n\n`./%s/` is this project's Deterministic Architecture Record (map, plans, decisions, quirks, contracts). Read `./%s/AGENTS.md` before editing code, planning changes, or recording decisions. Run `./%s/bin/pylos skill first-time-setup` on a fresh ledger, or `./%s/bin/pylos skill general-usage` for daily work.\n",
+		ledgerName,
+		ledgerName,
 		ledgerName,
 		ledgerName,
 	)

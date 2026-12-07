@@ -12,6 +12,7 @@ Documentation about Pylos and the `pylos` CLI. This folder is the source reposit
 
 - [FEATURES.md](FEATURES.md): feature guide: what each zone and command fixes, with the workflows and the exit codes; the command dictionary lives in USAGE.md.
 - [INSTALL.md](INSTALL.md): how to install `pylos`, initialize a Pylos ledger, register projects, and wire git hooks or CI.
+- [FIRST_TIME_SETUP.md](FIRST_TIME_SETUP.md): post-install setup sequence (`pylos skill first-time-setup`) for configuring `pylos.yaml`, migrating docs, baselining debt, and wiring hooks.
 - [UPDATING.md](UPDATING.md): how to update an existing pylos to a new release: the piped installer, manual `self-update`, the three-way file merge, and drift review.
 - [USAGE.md](USAGE.md): daily workflow, CLI command reference, contracts, and lifecycle rules.
 - [EXTENSIONS.md](EXTENSIONS.md): how to enable built-in language extensions and author custom `pylos-ext-<name>` plugins.

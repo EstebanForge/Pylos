@@ -34,7 +34,7 @@ func TestEnsureAgentsGuidance(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		want := "## Pylos\n\n`./pylos/` is this project's Deterministic Architecture Record (map, plans, decisions, quirks, contracts). Read `./pylos/AGENTS.md` before editing code, planning changes, or recording decisions.\n"
+		want := "## Pylos\n\n`./pylos/` is this project's Deterministic Architecture Record (map, plans, decisions, quirks, contracts). Read `./pylos/AGENTS.md` before editing code, planning changes, or recording decisions. Run `./pylos/bin/pylos skill first-time-setup` on a fresh ledger, or `./pylos/bin/pylos skill general-usage` for daily work.\n"
 		if string(got) != want {
 			t.Fatalf("got content:\n%q\nwant:\n%q", string(got), want)
 		}
