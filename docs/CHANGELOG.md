@@ -12,6 +12,7 @@ Notable changes to the Pylos format and `pylos` CLI.
 
 ## 2026-12-07
 
+- 1.2.2: The vocabulary manifest description says Pylos now: the rename flipped the vocabulary title but missed its description constant, so regenerated manifests still described Pylons frontmatter fields.
 - 1.2.1: Renamed the installed ledger unit to `pylos/`: `manifests/pylos.yaml`, the `--pylos` flag, `pylos.root`, `pylos-docs/`, `_pylos/` receipts, `.pylos-review-brief.md`, `pylos-ext-*` extensions, the `pylos://` scheme, `pylos:machine` parity markers, `pylos-commit-stamp`, `.pylos-githooks`, `PYLOS_HOOKS_OPTIONAL`, and the `.pylos-new` drift suffix. `PYLON0xx` rule IDs, `PYLON-CHECK-*` gate IDs, and the `Pylon-Gate` trailer stay: each rule is a single PYLON. Release parity now probes three flag shapes (`--pylons`, `--pylon`, `--pylos`) so baselines from any era still compare. Migration steps live in `docs/UPDATING.md` section 11.
 ## 2026-12-06
 
