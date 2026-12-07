@@ -10,13 +10,20 @@ repo="$PWD"
 
 # the release version and the rule ID its CHANGELOG entry names: the
 # fixtures and the waiver must track the tree, or this test rots the
-# moment version.go moves
+# moment version.go moves. An entry naming no rule (a prose or tooling
+# release) is legitimate: the two cases that need an entry-named rule
+# drop out, because parity would refuse any changed rule anyway.
 ver="$(sed -n 's/^const Version = "\(.*\)"$/\1/p' cli/internal/version/version.go)"
 [ -n "$ver" ] || { echo "cannot read version from cli/internal/version/version.go" >&2; exit 1; }
 entry="$(grep -F -m1 -- "- ${ver}:" docs/CHANGELOG.md || true)"
 [ -n "$entry" ] || { echo "docs/CHANGELOG.md has no ${ver} entry for the fixtures to reference" >&2; exit 1; }
-doc_rule="$(printf '%s\n' "$entry" | grep -oE 'PYLON0(xx|[0-9]{2})' | head -1)"
-[ -n "$doc_rule" ] || { echo "the ${ver} CHANGELOG entry names no PYLON0xx rule; the documented-change fixture cannot be built" >&2; exit 1; }
+doc_rule="$(printf '%s\n' "$entry" | { grep -oE 'PYLON0(xx|[0-9]{2})' || true; } | head -1)"
+have_doc_rule=1
+if [ -z "$doc_rule" ]; then
+	have_doc_rule=0
+	doc_rule="PYLON001"
+	echo "release-parity-test: the ${ver} entry names no rule; documented-change cases skipped"
+fi
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
@@ -105,8 +112,10 @@ expect "undocumented change fails" 1 "does not name changed rule(s)" \
 	"$tmp/old-a" "$tmp/new-b"
 
 # $doc_rule is named in the current version's CHANGELOG entry, so this diff passes.
+if [ "$have_doc_rule" = 1 ]; then
 expect "documented change passes" 0 "changes documented in the ${ver} CHANGELOG entry" \
 	"$tmp/old-doc" "$tmp/new-doc"
+fi
 
 # pylos/ answers change while examples/ledger stays clean: the shared
 # diff must keep the pylos findings (a per-corpus overwrite here would
