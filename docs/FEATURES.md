@@ -97,7 +97,7 @@ Every card answers in the same order: **What** names the feature, **The pain** n
 - **What**: Platform-wide patterns for the recurring jobs: helpers, boundaries, models, release automation. How things are built here, written down once.
 - **The pain**: Without a conventions layer, every developer rediscovers a registration pattern from a random older repository, and the platform accumulates 4 dialects of the same idea.
 - **How it works**: Convention docs live in `conventions/` (proposals in `conventions/proposals/`), and `pylos context` surfaces them alongside contracts when your paths match.
-- **Guard**: Lint validates structure and links. An enforced convention must carry enforcement evidence: resolving `enforced_by:` pointers, or an `artifact:` naming the enforcing catalog rule or checker flag (`PYLON077`). Agents receive them as advisory context, not trivia.
+- **Guard**: Lint validates structure and links. An enforced convention must carry enforcement evidence: resolving `enforced_by:` pointers, or an `artifact:` naming the enforcing catalog rule or checker flag (`PYLON077`). An `enforced_by:` pointer may name any project file, so it can point at an external checker's rule file (for example `repo://app/.semguard/rules/no-cycle.dl`) or a CI workflow: the ledger proves the file exists, and the repo's CI runs it. Agents receive them as advisory context, not trivia.
 
 #### Cross-linked, machine-resolvable references
 
@@ -255,7 +255,7 @@ Documentation you cannot verify is a rumor with formatting. This group makes eve
 
 - **The pain**: Wordy, ambiguous documentation burns context tokens and reads differently to every session, so two agents "obey" the same doc two different ways.
 - **How it works**: Pylos mandates ASD-STE100, the aerospace controlled-English standard: short sentences, active voice, closed vocabulary, hard sentence caps per document. It reads identically to a human and to a model.
-- **Guard**: `pylos lint` enforces sentence limits, voice, and vocabulary across the corpus.
+- **Guard**: `pylos lint` enforces sentence limits, voice, and vocabulary across the corpus. Two advisory rules accept a reason-carrying inline marker: `<!-- pylos-suppress: PYLON006 reason -->` on a flagged sentence, and the same marker naming `PYLON071` anywhere in a doc holding deliberate dead references. The reason is mandatory and the set is closed; a marker without a reason, or naming any other rule, changes nothing.
 
 #### Two grades only: `FORCED` and `ADVISORY`
 

@@ -12,6 +12,8 @@ Notable changes to the Pylos format and `pylos` CLI.
 
 ## 2026-12-07
 
+- 1.2.5: Added `PYLON083` `depends_on_cycle`: a declared `depends_on` cycle among package docs (a package depending on itself included) advises once per cycle on the lexicographically first member. Advisory rules `PYLON006` and `PYLON071` accept a reason-carrying inline marker `<!-- pylos-suppress: PYLON0xx reason -->` (line-scoped for `PYLON006`, document-scoped for `PYLON071`): the reason is mandatory, the set is closed to those two rules, and a marker without a reason, or naming any other rule, changes nothing. HTML comments no longer count toward STE100 sentence limits. A test pins that `enforced_by:` resolves against external checker rule files and CI workflows (`repo://app/.semguard/rules/x.dl`, `repo://app/.github/workflows/y.yml`).
+
 - 1.2.4: Added `pylos skill [list|first-time-setup|general-usage]` with embedded CLI skills for first-time ledger setup and day-to-day usage, documented in `docs/FIRST_TIME_SETUP.md`, and added skill pointers to `pylos/AGENTS.md` and `pylos install --agents`.
 - 1.2.3: `pylos install --agents` and `scripts/install.sh` can now add a minimal Pylos context pointer to the parent workspace's `AGENTS.md`, `CLAUDE.md`, or `GEMINI.md` (creating `AGENTS.md` if none exist, or appending non-destructively and idempotently to the first match). Interactive fresh installs prompt; piped installs accept `--agents`.
 - 1.2.2: The vocabulary manifest description says Pylos now: the rename flipped the vocabulary title but missed its description constant, so regenerated manifests still described Pylons frontmatter fields.

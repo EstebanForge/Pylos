@@ -530,5 +530,12 @@
     "severity": "advisory",
     "description": "Contract assumption reference points to a removed or moved target.",
     "fix_hint": "Re-prove the claim or re-point the assumption."
+  },
+  {
+    "id": "PYLON083",
+    "name": "depends_on_cycle",
+    "severity": "advisory",
+    "description": "A declared depends_on cycle exists among package docs: no member can build or read before another.",
+    "fix_hint": "Break the cycle: repoint or drop one depends_on entry, or split a package so the dependency order is total."
   }
 ]

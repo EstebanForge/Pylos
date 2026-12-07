@@ -345,7 +345,7 @@ func scanReferenceStaleness(kbRoot string, rawDocs []corpusDoc, cfg config.Confi
 			continue
 		}
 		_, dead, _, names := s.Classify(d.content)
-		if dead > 0 {
+		if dead > 0 && !parseSuppressions(resolve.WithoutFrontMatter(d.content)).doc["PYLON071"] {
 			out = append(out, advFinding("PYLON071", d.rel,
 				fmt.Sprintf("%d stale reference(s): %s", dead, strings.Join(names, "; "))))
 		}
@@ -423,7 +423,7 @@ func ReviewReferenceStaleness(kbRoot string, all bool) []report.Finding {
 			return nil
 		}
 		_, dead, _, names := s.Classify(content)
-		if dead > 0 {
+		if dead > 0 && !parseSuppressions(resolve.WithoutFrontMatter(content)).doc["PYLON071"] {
 			out = append(out, advFinding("PYLON071", rel,
 				fmt.Sprintf("%d stale reference(s): %s", dead, strings.Join(names, "; "))))
 		}

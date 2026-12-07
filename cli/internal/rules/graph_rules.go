@@ -6,6 +6,7 @@ package rules
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/estebanforge/pylos/cli/internal/report"
@@ -23,8 +24,130 @@ func scanGraphRules(kbRoot string, docs []corpusDoc) []report.Finding {
 	findings = append(findings, checkOrphanDocs(kbRoot, docs)...)
 	findings = append(findings, checkUnlinkedDomainTerms(docs)...)
 	findings = append(findings, checkPackageDependencies(docs)...)
+	findings = append(findings, checkPackageDepCycles(docs)...)
 	findings = append(findings, checkSupersessionLinks(kbRoot, docs)...)
 	return findings
+}
+
+// checkPackageDepCycles reports declared depends_on cycles. A cycle
+// means no member can build or read before another, so the declared
+// order the map promises is not total. Archived package docs define
+// nothing, matching checkPackageDependencies, and unknown targets stay
+// PYLON013's finding: they form no edges here. One advisory per cycle,
+// on the lexicographically first member, so the baseline key names the
+// whole cycle once instead of once per member.
+func checkPackageDepCycles(docs []corpusDoc) []report.Finding {
+	type owner struct {
+		rel  string
+		deps []string
+	}
+	owners := map[string]owner{}
+	var order []string
+	for _, d := range docs {
+		if strings.Contains(d.rel, "/archive/") {
+			continue
+		}
+		var fm resolve.PackageFrontMatter
+		if !resolve.ParsePackageFrontMatter(d.content, &fm) || fm.Type != "package" {
+			continue
+		}
+		name := fm.Package
+		if name == "" {
+			name = strings.TrimSuffix(filepath.Base(d.rel), ".md")
+		}
+		if _, seen := owners[name]; seen {
+			continue
+		}
+		deps := make([]string, 0, len(fm.DependsOn))
+		seen := map[string]bool{}
+		for _, dep := range fm.DependsOn {
+			dep = strings.TrimSpace(dep)
+			if dep == "" || seen[dep] {
+				continue
+			}
+			seen[dep] = true
+			deps = append(deps, dep)
+		}
+		slices.Sort(deps)
+		owners[name] = owner{rel: d.rel, deps: deps}
+		order = append(order, name)
+	}
+	slices.Sort(order)
+	adj := map[string][]string{}
+	for _, name := range order {
+		for _, dep := range owners[name].deps {
+			if _, live := owners[dep]; live {
+				adj[name] = append(adj[name], dep)
+			}
+		}
+	}
+
+	// Tarjan SCC over the declared graph; sorted iteration keeps the
+	// SCC grouping and finding order deterministic.
+	index := 0
+	idx := map[string]int{}
+	low := map[string]int{}
+	onStack := map[string]bool{}
+	var stack []string
+	var sccs [][]string
+	var strongconnect func(v string)
+	strongconnect = func(v string) {
+		idx[v] = index
+		low[v] = index
+		index++
+		stack = append(stack, v)
+		onStack[v] = true
+		for _, w := range adj[v] {
+			if _, seen := idx[w]; !seen {
+				strongconnect(w)
+				low[v] = min(low[v], low[w])
+			} else if onStack[w] {
+				low[v] = min(low[v], idx[w])
+			}
+		}
+		if low[v] == idx[v] {
+			var scc []string
+			for {
+				w := stack[len(stack)-1]
+				stack = stack[:len(stack)-1]
+				onStack[w] = false
+				scc = append(scc, w)
+				if w == v {
+					break
+				}
+			}
+			sccs = append(sccs, scc)
+		}
+	}
+	for _, name := range order {
+		if _, seen := idx[name]; !seen {
+			strongconnect(name)
+		}
+	}
+
+	var out []report.Finding
+	for _, scc := range sccs {
+		slices.Sort(scc)
+		cyclic := len(scc) > 1
+		if !cyclic {
+			// A lone node is a cycle only through itself.
+			for _, dep := range adj[scc[0]] {
+				if dep == scc[0] {
+					cyclic = true
+					break
+				}
+			}
+		}
+		if !cyclic {
+			continue
+		}
+		msg := "depends_on cycle among: " + strings.Join(scc, ", ")
+		if len(scc) == 1 {
+			msg = "depends_on cycle: " + scc[0] + " depends on itself"
+		}
+		out = append(out, advisoryFinding("PYLON083", owners[scc[0]].rel, 1, msg))
+	}
+	return out
 }
 
 func checkOrphanDocs(kbRoot string, docs []corpusDoc) []report.Finding {

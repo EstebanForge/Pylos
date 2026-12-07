@@ -10,8 +10,8 @@ Go module (`github.com/estebanforge/pylos/cli`) for the `pylos` command-line too
 - `internal/rules/`: `PYLON*` rule catalog (`manifests/rules.json`), linter passes, collision `check`, `contract`, `staleness`, `review`, and package manifest builder.
 - `internal/report/`: `human`, `json`, `sarif`, and `--stop-block` renderers.
 - `internal/protocols/`: Protocol loader and `text/template` renderer (reads `../protocols/*.md`, falls back to `templates/*.md`).
-- `docs/`: engine-facing reference pages (`machine-contract.md`, `vocabulary.md`, `extension-protocol.md`). Not shipped to ledgers; `pylon/pylos-docs/` carries the end-user equivalents.
-- The ledger lives in `pylon/` and the built binary at `pylos/bin/pylos`; build with `go build -o ../pylos/bin/pylos ./cmd/pylos`.
+- `docs/`: engine-facing reference pages (`machine-contract.md`, `vocabulary.md`, `extension-protocol.md`). Not shipped to ledgers; `pylos/pylos-docs/` carries the end-user equivalents.
+- The ledger lives in `pylos/` and the built binary at `pylos/bin/pylos`; build with `go build -o ../pylos/bin/pylos ./cmd/pylos`.
 - `templates/`: Compiled-in default `.md` protocol templates (`//go:embed *.md`).
 
 ## Build and Test
@@ -32,5 +32,5 @@ The `cmd/pylos` tests exec the built binary at `pylos/bin/pylos`; `go test` neve
 ## Rules
 
 - Run `go test ./...` before and after every change.
-- After adding or editing rules in `internal/rules/catalog.go`, regenerate `pylon/manifests/rules.json` via `../pylos/bin/pylos manifest rules --pylos ../pylon`.
+- After adding or editing rules in `internal/rules/catalog.go`, regenerate `pylos/manifests/rules.json` via `../pylos/bin/pylos manifest rules --pylos ../pylos`.
 - Keep core contract resolution dependency-light; language-specific or external resolvers belong in `internal/resolve/extension.go` or external `pylos-ext-<name>` executables.
