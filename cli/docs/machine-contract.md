@@ -26,7 +26,7 @@ The engine judges prose only through a closed list. No new exceptions without a 
 3. Term links and the ubiquitous language (PYLON005, PYLON039).
 4. Raw paths in quirks (PYLON033).
 5. The pull request body lines `Merge danger:` and `Data migration:` (PYLON047).
-6. The line marker `pylons-allow-secret` exempts exactly its own line from the secret rules (PYLON060, PYLON061). Use it on quoted provider example keys, never on real credentials.
+6. The line marker `pylos-allow-secret` exempts exactly its own line from the secret rules (PYLON060, PYLON061). Use it on quoted provider example keys, never on real credentials.
 
 ## Strict frontmatter
 

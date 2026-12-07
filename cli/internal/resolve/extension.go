@@ -31,7 +31,7 @@ type ExtensionInfo struct {
 	Path    string   `json:"path,omitempty"`
 }
 
-// ListExtensions returns all built-in extensions plus external pylon-ext-* binaries in extDir.
+// ListExtensions returns all built-in extensions plus external pylos-ext-* binaries in extDir.
 func ListExtensions(enabled []string, extDir string) []ExtensionInfo {
 	var out []ExtensionInfo
 	for name, kindsMap := range builtinExtensions {
@@ -50,10 +50,10 @@ func ListExtensions(enabled []string, extDir string) []ExtensionInfo {
 	if extDir != "" {
 		if entries, err := os.ReadDir(extDir); err == nil {
 			for _, e := range entries {
-				if e.IsDir() || !strings.HasPrefix(e.Name(), "pylon-ext-") {
+				if e.IsDir() || !strings.HasPrefix(e.Name(), "pylos-ext-") {
 					continue
 				}
-				name := strings.TrimPrefix(e.Name(), "pylon-ext-")
+				name := strings.TrimPrefix(e.Name(), "pylos-ext-")
 				if name == "" {
 					continue
 				}
@@ -267,7 +267,7 @@ func (r *Registry) tryExternalExtension(projectRoot string, kind Kind, id string
 		}
 		bin := r.findExternalBinary(name)
 		if bin == "" {
-			return Verdict{Kind: kind, ID: id, Resolved: false, Detail: fmt.Sprintf("extension binary pylon-ext-%s not found", name)}, true
+			return Verdict{Kind: kind, ID: id, Resolved: false, Detail: fmt.Sprintf("extension binary pylos-ext-%s not found", name)}, true
 		}
 		reqBytes, err := json.Marshal(extRequest{SchemaVersion: 1, Kind: string(kind), ID: id, Root: projectRoot})
 		if err != nil {
@@ -324,7 +324,7 @@ func runExternalJSON(bin string, reqBytes []byte, response any) error {
 	return nil
 }
 
-// CallExternal runs the pylon-ext-<name> plugin for one non-contract
+// CallExternal runs the pylos-ext-<name> plugin for one non-contract
 // request (parity ops and future protocol users). The plugin must be
 // an enabled extension and --allow-external-extensions must be on.
 func (r *Registry) CallExternal(name string, request, response any) error {
@@ -336,7 +336,7 @@ func (r *Registry) CallExternal(name string, request, response any) error {
 	}
 	bin := r.findExternalBinary(name)
 	if bin == "" {
-		return fmt.Errorf("extension binary pylon-ext-%s not found", name)
+		return fmt.Errorf("extension binary pylos-ext-%s not found", name)
 	}
 	reqBytes, err := json.Marshal(request)
 	if err != nil {
@@ -360,7 +360,7 @@ func (r *Registry) findExternalBinary(name string) string {
 	if strings.ContainsAny(name, "/\\") {
 		return ""
 	}
-	exeName := "pylon-ext-" + name
+	exeName := "pylos-ext-" + name
 	for _, candidate := range []string{exeName, exeName + ".exe"} {
 		if r.extDir != "" {
 			p := filepath.Join(r.extDir, candidate)

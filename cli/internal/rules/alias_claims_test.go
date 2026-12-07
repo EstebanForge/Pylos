@@ -31,9 +31,9 @@ func TestLintFlagsAliasClaimCollisions(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write(filepath.Join("manifests", "pylon.yaml"), "", nil)
+	write(filepath.Join("manifests", "pylos.yaml"), "", nil)
 	// Replace the config doc with a real one; the helper writes entity docs.
-	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylon.yaml"), []byte("version: 1\nschemes: []\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylos.yaml"), []byte("version: 1\nschemes: []\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	// Two entities sharing one alias: the second claimant flags.
@@ -109,7 +109,7 @@ func TestLintAliasClaimsSkipArchiveAndNonEntities(t *testing.T) {
 		}
 		return fm + "tags: []\n---\n\nEntity body.\n"
 	}
-	write(filepath.Join("manifests", "pylon.yaml"), "version: 1\nschemes: []\n")
+	write(filepath.Join("manifests", "pylos.yaml"), "version: 1\nschemes: []\n")
 	write(filepath.Join("domain", "entities", "membership.md"), entity("Membership", nil))
 	write(filepath.Join("domain", "entities", "archive", "old-membership.md"), entity("Membership", nil))
 	// A package doc titled Membership is not an entity claim.
@@ -142,7 +142,7 @@ func TestLintAliasClaimsSkipSupersededPredecessor(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(kb, "manifests"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylon.yaml"), []byte("version: 1\nschemes: []\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylos.yaml"), []byte("version: 1\nschemes: []\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	write(filepath.Join("domain", "entities", "old-widget.md"), "Widget", "superseded")

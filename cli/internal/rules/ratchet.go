@@ -69,8 +69,8 @@ func RunRatchet(kbRoot string, opts RatchetOptions) ([]report.Finding, error) {
 	// PYLON001 error; the counts would be empty and --update would
 	// clobber a good baseline with it. Fail closed instead.
 	for _, f := range findings {
-		if f.Severity == report.SeverityError && strings.HasSuffix(f.File, "manifests/pylon.yaml") {
-			return nil, fmt.Errorf("manifests/pylon.yaml does not load: %s", f.Message)
+		if f.Severity == report.SeverityError && strings.HasSuffix(f.File, "manifests/pylos.yaml") {
+			return nil, fmt.Errorf("manifests/pylos.yaml does not load: %s", f.Message)
 		}
 	}
 	counts := advisoryCounts(findings)
@@ -98,7 +98,7 @@ func RunRatchet(kbRoot string, opts RatchetOptions) ([]report.Finding, error) {
 				File:        "manifests/ratchet.json",
 				Line:        1,
 				Message:     "no advisory baseline; the ratchet adopts on the first --update",
-				Remediation: "Run pylon review ratchet --update to create manifests/ratchet.json, review it, and commit it.",
+				Remediation: "Run pylos review ratchet --update to create manifests/ratchet.json, review it, and commit it.",
 			}}
 			return out, nil
 		}

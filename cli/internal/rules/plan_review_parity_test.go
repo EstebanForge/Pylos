@@ -11,7 +11,7 @@ import (
 
 // Lint must surface the plan structure rules (PYLON020/PYLON021) on
 // the same path set the commit gate reviews. Otherwise the rules are
-// invisible until commit time, and `pylon lint` lies about what the
+// invisible until commit time, and `pylos lint` lies about what the
 // gate will block on.
 func TestLintFlagsPlanStructureOnReviewPaths(t *testing.T) {
 	kb := t.TempDir()
@@ -25,7 +25,7 @@ func TestLintFlagsPlanStructureOnReviewPaths(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write(filepath.Join("manifests", "pylon.yaml"), "version: 1\n")
+	write(filepath.Join("manifests", "pylos.yaml"), "version: 1\n")
 	write(filepath.Join("proposals", "no-design.md"), "---\ntitle: No design\ntype: plan\nstatus: proposed\ncreated: 2026-01-01\nupdated: 2026-01-01\nowners: [Pylons]\ntags: []\n---\n\n## Problem\n\np\n\n## Milestones\n\nm\n")
 	write(filepath.Join("proposals", "wrong-type.md"), "---\ntitle: Wrong type\ntype: proposal\nstatus: proposed\ncreated: 2026-01-01\nupdated: 2026-01-01\nowners: [Pylons]\ntags: []\n---\n\n## Problem\n\np\n")
 	write(filepath.Join("proposals", "README.md"), "# Proposals\n\nGuide text without plan sections.\n")

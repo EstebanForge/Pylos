@@ -19,7 +19,7 @@ enum ShipmentStatus: string
 
 final class ShipmentTransitions
 {
-    // pylon:machine shipment
+    // pylos:machine shipment
     public const MAP = [
         'pending' => [
             'pick' => 'picked',
@@ -80,7 +80,7 @@ pub enum Event {
     Ship,
 }
 
-// pylon:machine shipment
+// pylos:machine shipment
 pub fn transition(s: Status, e: Event) -> Status {
     match (s, e) {
         (Status::Pending, Event::Pick) => Status::Picked,
@@ -122,7 +122,7 @@ func TestRustTransitionsWrongMarker(t *testing.T) {
 
 func TestRustTransitionsSecondMachine(t *testing.T) {
 	returns := `
-// pylon:machine returns
+// pylos:machine returns
 pub fn transition_returns(s: Status, e: Event) -> Status {
     match (s, e) {
         (Status::Shipped, Event::Pick) => Status::Pending,

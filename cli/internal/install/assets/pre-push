@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Pylons pre-push gate shim: all gate logic lives in the compiled
-# engine (pylon gate pre-push). Enable with: pylon install
-# (or git config core.hooksPath .githooks). Opt out: PYLON_HOOKS_OPTIONAL=1
+# Pylos pre-push gate shim: all gate logic lives in the compiled
+# engine (pylos gate pre-push). Enable with: pylos install
+# (or git config core.hooksPath .githooks). Opt out: PYLOS_HOOKS_OPTIONAL=1
 
 set -euo pipefail
 
@@ -9,18 +9,18 @@ DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 find_bin() {
     local cand
-    for cand in "$DIR/bin/pylos" "$DIR/bin/pylos.exe" "$DIR/pylon/bin/pylos"; do
+    for cand in "$DIR/bin/pylos" "$DIR/bin/pylos.exe" "$DIR/pylos/bin/pylos"; do
         [[ -x "$cand" ]] && { printf '%s\n' "$cand"; return 0; }
     done
     command -v pylos 2>/dev/null
 }
 
 if ! BIN="$(find_bin)"; then
-    if [[ "${PYLON_HOOKS_OPTIONAL:-0}" == "1" ]]; then
-        echo "pylon: PYLON_HOOKS_OPTIONAL=1; skipping pre-push gate" >&2
+    if [[ "${PYLOS_HOOKS_OPTIONAL:-0}" == "1" ]]; then
+        echo "pylos: PYLOS_HOOKS_OPTIONAL=1; skipping pre-push gate" >&2
         exit 0
     fi
-    echo "pylon: no pylos binary found (build: cd cli && go build -o ../pylon/bin/pylos ./cmd/pylos; opt out: PYLON_HOOKS_OPTIONAL=1)" >&2
+    echo "pylos: no pylos binary found (build: cd cli && go build -o ../pylos/bin/pylos ./cmd/pylos; opt out: PYLOS_HOOKS_OPTIONAL=1)" >&2
     exit 1
 fi
 

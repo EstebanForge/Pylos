@@ -22,7 +22,7 @@ func receiptLedger(t *testing.T, root string, receipts bool) string {
 	if receipts {
 		cfg = "version: 1\nschemes: []\nreceipts: true\n"
 	}
-	if err := os.WriteFile(filepath.Join(ledger, "manifests", "pylon.yaml"), []byte(cfg), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(ledger, "manifests", "pylos.yaml"), []byte(cfg), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	doc := func(rel, title string) {
@@ -43,7 +43,7 @@ func receiptLedger(t *testing.T, root string, receipts bool) string {
 
 func readReceipt(t *testing.T, ledger string) []string {
 	t.Helper()
-	data, err := os.ReadFile(filepath.Join(ledger, "_pylon", "receipt.jsonl"))
+	data, err := os.ReadFile(filepath.Join(ledger, "_pylos", "receipt.jsonl"))
 	if err != nil {
 		t.Fatalf("read receipt: %v", err)
 	}
@@ -91,7 +91,7 @@ func TestReceiptOffWritesNothing(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("search exit 0, got %d: %s", code, stderr)
 	}
-	if _, err := os.Stat(filepath.Join(ledger, "_pylon")); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(ledger, "_pylos")); !os.IsNotExist(err) {
 		t.Fatalf("receipts off must write nothing, stat err: %v", err)
 	}
 }
@@ -104,7 +104,7 @@ func TestReceiptArgvScrubbed(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("search exit 0, got %d", code)
 	}
-	data, err := os.ReadFile(filepath.Join(ledger, "_pylon", "receipt.jsonl"))
+	data, err := os.ReadFile(filepath.Join(ledger, "_pylos", "receipt.jsonl"))
 	if err != nil {
 		t.Fatal(err)
 	}

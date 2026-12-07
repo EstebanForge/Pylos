@@ -258,7 +258,7 @@ func ffState(kbRoot string) (behind, ahead int, clean bool, err error) {
 	return behind, ahead, strings.TrimSpace(string(status)) == "", nil
 }
 
-func statePath(gitDir string) string { return filepath.Join(gitDir, "pylon-sync.json") }
+func statePath(gitDir string) string { return filepath.Join(gitDir, "pylos-sync.json") }
 
 func readState(gitDir string) (state, bool) {
 	raw, err := os.ReadFile(statePath(gitDir))
@@ -279,7 +279,7 @@ func writeState(gitDir string, st state) error {
 	if err != nil {
 		return err
 	}
-	tmp, err := os.CreateTemp(gitDir, "pylon-sync-*.json")
+	tmp, err := os.CreateTemp(gitDir, "pylos-sync-*.json")
 	if err != nil {
 		return err
 	}
@@ -298,7 +298,7 @@ func writeState(gitDir string, st state) error {
 // children. A lock left by a dead process is taken over; a lock from
 // a live fetch skips the launch. The child releases it.
 func acquireSyncLock(gitDir string) error {
-	lock := filepath.Join(gitDir, "pylon-sync.lock")
+	lock := filepath.Join(gitDir, "pylos-sync.lock")
 	if raw, err := os.ReadFile(lock); err == nil {
 		if pid, convErr := strconv.Atoi(strings.TrimSpace(string(raw))); convErr == nil {
 			if pidAlive(pid) {
@@ -315,7 +315,7 @@ func acquireSyncLock(gitDir string) error {
 // releaseSyncLock removes the lock if it belongs to this process; a
 // lock taken over by another run stays.
 func releaseSyncLock(gitDir string) {
-	lock := filepath.Join(gitDir, "pylon-sync.lock")
+	lock := filepath.Join(gitDir, "pylos-sync.lock")
 	if raw, err := os.ReadFile(lock); err == nil {
 		if pid, convErr := strconv.Atoi(strings.TrimSpace(string(raw))); convErr == nil && pid == os.Getpid() {
 			_ = os.Remove(lock)

@@ -14,7 +14,7 @@ func TestSelfUpdatePreservesExecBits(t *testing.T) {
 	staged := t.TempDir()
 	buildInstalled(t, installed, "1.0.0")
 	buildStaged(t, staged, "1.1.0", func(dir string) {
-		p := filepath.Join(dir, "extensions", "_examples", "pylon-ext-js")
+		p := filepath.Join(dir, "extensions", "_examples", "pylos-ext-js")
 		// Change the content too: skip-identical must not hide the mode
 		// the replacement would have written. WriteFile applies perm only
 		// at creation, so the chmod is explicit.
@@ -29,7 +29,7 @@ func TestSelfUpdatePreservesExecBits(t *testing.T) {
 	if err != nil {
 		t.Fatalf("SelfUpdate: %v", err)
 	}
-	dst := filepath.Join(installed, "extensions", "_examples", "pylon-ext-js")
+	dst := filepath.Join(installed, "extensions", "_examples", "pylos-ext-js")
 	info, err := os.Stat(dst)
 	if err != nil {
 		t.Fatal(err)

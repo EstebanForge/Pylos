@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-// pylon import adopts existing markdown into the ledger: dry-run is
+// pylos import adopts existing markdown into the ledger: dry-run is
 // the default, --write applies, and nothing valid is ever invented
 // (an unparseable frontmatter block is refused, not guessed).
 func TestImportScaffolder(t *testing.T) {
@@ -25,7 +25,7 @@ func TestImportScaffolder(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write(filepath.Join("manifests", "pylon.yaml"), "version: 1\nschemes: []\n")
+	write(filepath.Join("manifests", "pylos.yaml"), "version: 1\nschemes: []\n")
 	src := filepath.Join(t.TempDir(), "old-notes.md")
 	if err := os.WriteFile(src, []byte("# Old notes\n\nLegacy body kept verbatim.\n"), 0o644); err != nil {
 		t.Fatal(err)
@@ -109,7 +109,7 @@ func TestImportScaffolder(t *testing.T) {
 	}
 }
 
-// pylon import --profile okf adopts Open Knowledge Format records:
+// pylos import --profile okf adopts Open Knowledge Format records:
 // a fixed type table maps them onto ledger types (unknown to
 // reference), draft becomes proposed, every other status falls to the
 // type default with the original recorded, counterpart-less keys land
@@ -126,7 +126,7 @@ func TestImportOkfProfile(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write(filepath.Join("manifests", "pylon.yaml"), "version: 1\nschemes: []\n")
+	write(filepath.Join("manifests", "pylos.yaml"), "version: 1\nschemes: []\n")
 	// Zone entry points that link every imported doc, so the
 	// lint-clean assertions judge the import, not fixture hygiene.
 	// Markdown links resolve doc-dir-relative, which is what the

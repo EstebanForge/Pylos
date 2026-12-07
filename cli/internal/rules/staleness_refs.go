@@ -365,8 +365,8 @@ func ReviewReferenceStaleness(kbRoot string, all bool) []report.Finding {
 			RuleID:   "PYLON001",
 			Severity: report.SeverityError,
 			Grade:    report.GradeForced,
-			File:     "manifests/pylon.yaml",
-			Message:  "invalid manifests/pylon.yaml: " + err.Error(),
+			File:     "manifests/pylos.yaml",
+			Message:  "invalid manifests/pylos.yaml: " + err.Error(),
 		}}
 	}
 	var changed map[string]bool
@@ -378,7 +378,7 @@ func ReviewReferenceStaleness(kbRoot string, all bool) []report.Finding {
 				RuleID:   "PYLON001",
 				Severity: report.SeverityError,
 				Grade:    report.GradeForced,
-				File:     "manifests/pylon.yaml",
+				File:     "manifests/pylos.yaml",
 				Message:  "failed to read staged git files: " + stagedErr.Error(),
 			}}
 		}
@@ -468,7 +468,7 @@ func scanPlanAssumptionStaleness(kbRoot, rel, content string, s *RefStaleness) [
 			case strings.HasPrefix(a, "repo://"):
 				refPart, sym, _ := strings.Cut(a, "::")
 				v = s.classifyOne(refPart, sym)
-			case strings.HasPrefix(a, "pylon://"):
+			case strings.HasPrefix(a, "pylos://"):
 				refPart, _, _ := strings.Cut(a, "::")
 				if u, ok := resolve.ParseURI(refPart); ok && u.Path != "" {
 					v = s.pathVerdict(kbRoot, u.Path, "")

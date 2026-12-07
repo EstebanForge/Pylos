@@ -170,7 +170,7 @@ func renderSARIF(w io.Writer, findings []Finding) error {
 			map[string]any{
 				"tool": map[string]any{
 					"driver": map[string]any{
-						"name": "pylon",
+						"name": "pylos",
 					},
 				},
 				"results": results,

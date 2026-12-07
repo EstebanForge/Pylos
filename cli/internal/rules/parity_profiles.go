@@ -17,9 +17,9 @@ import (
 // enums, case names for Rust unit enums.
 
 // machineDirectivePrefix marks the declaration line above a machine.
-const machineDirectivePrefix = "pylon:machine "
+const machineDirectivePrefix = "pylos:machine "
 
-// markerLineID returns the machine id on a // pylon:machine <id>
+// markerLineID returns the machine id on a // pylos:machine <id>
 // line, or ok=false for any other line.
 func markerLineID(line string) (string, bool) {
 	text := strings.TrimSpace(line)
@@ -59,9 +59,9 @@ func extractPhpTransitions(source, machineID string) ([]parityTransition, error)
 	}
 	if !found {
 		if sawID != "" {
-			return nil, fmt.Errorf("no pylon:machine %s directive found (the file carries %s)", machineID, sawID)
+			return nil, fmt.Errorf("no pylos:machine %s directive found (the file carries %s)", machineID, sawID)
 		}
-		return nil, fmt.Errorf("no pylon:machine %s directive found", machineID)
+		return nil, fmt.Errorf("no pylos:machine %s directive found", machineID)
 	}
 	return out, nil
 }
@@ -238,9 +238,9 @@ func extractRustTransitions(source, machineID string) ([]parityTransition, error
 	}
 	if !found {
 		if sawID != "" {
-			return nil, fmt.Errorf("no pylon:machine %s directive found (the file carries %s)", machineID, sawID)
+			return nil, fmt.Errorf("no pylos:machine %s directive found (the file carries %s)", machineID, sawID)
 		}
-		return nil, fmt.Errorf("no pylon:machine %s directive found", machineID)
+		return nil, fmt.Errorf("no pylos:machine %s directive found", machineID)
 	}
 	if !inBody {
 		return nil, fmt.Errorf("machine %s: no match body under the directive", machineID)
@@ -447,9 +447,9 @@ func extractTSTransitions(source, machineID string) ([]parityTransition, error) 
 	}
 	if !found {
 		if sawID != "" {
-			return nil, fmt.Errorf("no pylon:machine %s directive found (the file carries %s)", machineID, sawID)
+			return nil, fmt.Errorf("no pylos:machine %s directive found (the file carries %s)", machineID, sawID)
 		}
-		return nil, fmt.Errorf("no pylon:machine %s directive found", machineID)
+		return nil, fmt.Errorf("no pylos:machine %s directive found", machineID)
 	}
 	return out, nil
 }

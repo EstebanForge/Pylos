@@ -22,7 +22,7 @@ func TestExternalExtensionFailClosed(t *testing.T) {
 		if v.Resolved {
 			t.Fatal("expected Resolved=false when extension binary is missing")
 		}
-		if !strings.Contains(v.Detail, "pylon-ext-kotlin not found") {
+		if !strings.Contains(v.Detail, "pylos-ext-kotlin not found") {
 			t.Fatalf("Detail = %q, want missing binary message", v.Detail)
 		}
 	})
@@ -33,7 +33,7 @@ func TestExternalExtensionFailClosed(t *testing.T) {
 		if err := os.MkdirAll(extDir, 0o755); err != nil {
 			t.Fatal(err)
 		}
-		bin := filepath.Join(extDir, "pylon-ext-big")
+		bin := filepath.Join(extDir, "pylos-ext-big")
 		// Emit valid JSON followed by padding past maxExtStdoutBytes (64 KiB).
 		// One printf of a static string, no pipeline: the engine's 5s
 		// fail-closed deadline must not race process startup under load.
@@ -62,7 +62,7 @@ func TestExternalExtensionFailClosed(t *testing.T) {
 		if err := os.MkdirAll(extDir, 0o755); err != nil {
 			t.Fatal(err)
 		}
-		bin := filepath.Join(extDir, "pylon-ext-err")
+		bin := filepath.Join(extDir, "pylos-ext-err")
 		script := "#!/bin/sh\nprintf '{\"resolved\":true,\"detail\":\"\",\"error\":\"parser crashed\"}\\n'\n"
 		if err := os.WriteFile(bin, []byte(script), 0o755); err != nil {
 			t.Fatal(err)

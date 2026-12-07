@@ -16,7 +16,7 @@ func repoRoot(t *testing.T) string {
 		t.Fatal(err)
 	}
 	for {
-		if _, err := os.Stat(filepath.Join(dir, "pylon", "manifests", "pylon.yaml")); err == nil {
+		if _, err := os.Stat(filepath.Join(dir, "pylos", "manifests", "pylos.yaml")); err == nil {
 			return dir
 		}
 		parent := filepath.Dir(dir)

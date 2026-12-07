@@ -51,7 +51,7 @@ func SessionCapture(kbRoot, since string) (CaptureManifest, error) {
 	}
 	kbChanged, err := diffSincePaths(kbRoot, since)
 	if err != nil {
-		manifest.Warnings = append(manifest.Warnings, "the pylon repository could not be diffed; every declared doc reads as not updated")
+		manifest.Warnings = append(manifest.Warnings, "the pylos repository could not be diffed; every declared doc reads as not updated")
 		kbChanged = nil
 	}
 	declared := captureSurfaces(kbRoot)

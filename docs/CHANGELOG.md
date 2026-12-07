@@ -3,13 +3,16 @@ title: "Pylos Changelog"
 type: meta
 status: active
 created: 2026-01-26
-updated: 2026-12-06
+updated: 2026-12-07
 ---
 
 # Pylos Changelog
 
 Notable changes to the Pylos format and `pylos` CLI.
 
+## 2026-12-07
+
+- Unreleased: Renamed the installed ledger unit to `pylos/`: `manifests/pylos.yaml`, the `--pylos` flag, `pylos.root`, `pylos-docs/`, `_pylos/` receipts, `.pylos-review-brief.md`, `pylos-ext-*` extensions, the `pylos://` scheme, `pylos:machine` parity markers, `pylos-commit-stamp`, `.pylos-githooks`, `PYLOS_HOOKS_OPTIONAL`, and the `.pylos-new` drift suffix. `PYLON0xx` rule IDs, `PYLON-CHECK-*` gate IDs, and the `Pylon-Gate` trailer stay: each rule is a single PYLON. Release parity now probes three flag shapes (`--pylons`, `--pylon`, `--pylos`) so baselines from any era still compare. Migration steps live in `docs/UPDATING.md` section 11.
 ## 2026-12-06
 
 - 1.2.0: `--help`, `USAGE.md`, and review usage errors name one command set, held together by a drift test that parses all three sources and runs every documented command (`gate prepare-commit-msg`, `manifest vocabulary`, `protocol agent`, and exit 4 were missing from `--help`; a dead `recommend` row sat in `USAGE.md`; a `review retro` error mention named no subcommand). A family parity test pins gate and lint to the same FORCED findings for the plan and quirk families, with the history and commit-in-transit families named gate-only by design, so the 2026-11-26 second-unbaselined-path failure mode comes back as a red test instead of a commit block. Every release now gates on answer parity with the previous release: `scripts/release-parity.sh` diffs lint verdicts (rule, grade, file, line) between the previous release's binary and the one shipping, across the product and example ledgers, and refuses when a changed rule is not named in the new version's CHANGELOG entry; `scripts/release-parity-test.sh` drives the comparable path with fake binaries before any release ships. The agent guide codifies the `TestRegression_PYLON0xx_<slug>` naming and the `verified_by: repo://<project>/<path>_test.go::<TestName>` quirk-guard convention.

@@ -14,7 +14,7 @@ import (
 func TestContractAssumptionsGrammarAndProvenance(t *testing.T) {
 	kb := t.TempDir()
 	repo := t.TempDir()
-	mustWriteFile(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nprojects:\n  app:\n    path: "+repo+"\n    ref: main\n")
+	mustWriteFile(t, filepath.Join(kb, "manifests/pylos.yaml"), "version: 1\nprojects:\n  app:\n    path: "+repo+"\n    ref: main\n")
 	mustWriteFile(t, filepath.Join(repo, "svc.go"), "package app\nfunc Run() {}\n")
 	mustWriteFile(t, filepath.Join(repo, "svc_test.go"), "package app\nfunc TestRun() {}\n")
 
@@ -62,7 +62,7 @@ func TestContractAssumptionsStalenessAndStrictProofs(t *testing.T) {
 	shell("git", "-C", repo, "rm", "-q", "flags.yaml")
 	shell("git", "-C", repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "remove flags")
 
-	mustWriteFile(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nprojects:\n  app:\n    path: "+repo+"\n    ref: HEAD\n")
+	mustWriteFile(t, filepath.Join(kb, "manifests/pylos.yaml"), "version: 1\nprojects:\n  app:\n    path: "+repo+"\n    ref: HEAD\n")
 	mustWriteFile(t, filepath.Join(kb, "plans/stale-assumption.md"), "---\ntitle: Stale Assumption\ntype: plan\nstatus: accepted\nticket: [T-1]\ncomponents: [app]\ncontract:\n  stable:\n    - kind: symbol\n      id: repo://app/svc.go::Run\n      wrong_if: \"breaks\"\n      verified_by: svc_test.go::TestRun\n      assumptions:\n        - repo://app/flags.yaml\n        - \"prose assumption never graded\"\n---\n\n# Stale\n")
 	mustWriteFile(t, filepath.Join(kb, "plans/live-assumption.md"), "---\ntitle: Live Assumption\ntype: plan\nstatus: accepted\nticket: [T-1]\ncomponents: [app]\ncontract:\n  stable:\n    - kind: symbol\n      id: repo://app/svc.go::Run\n      wrong_if: \"breaks\"\n      verified_by: svc_test.go::TestRun\n      assumptions:\n        - repo://app/svc.go\n        - \"prose assumption\"\n---\n\n# Live\n")
 
@@ -92,7 +92,7 @@ func TestContractAssumptionsStalenessAndStrictProofs(t *testing.T) {
 	// Shallow clone never grades dead.
 	shallowRepo := t.TempDir()
 	shell("git", "clone", "--depth", "1", "file://"+repo, shallowRepo)
-	mustWriteFile(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nprojects:\n  app:\n    path: "+shallowRepo+"\n    ref: HEAD\n")
+	mustWriteFile(t, filepath.Join(kb, "manifests/pylos.yaml"), "version: 1\nprojects:\n  app:\n    path: "+shallowRepo+"\n    ref: HEAD\n")
 	shallowFS := ReviewReferenceStaleness(kb, true)
 	for _, f := range shallowFS {
 		if f.RuleID == "PYLON082" {

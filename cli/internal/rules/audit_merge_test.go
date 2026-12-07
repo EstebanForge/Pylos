@@ -17,7 +17,7 @@ import (
 // investigation checks stop applying to them.
 func TestAuditDocsLiveInInvestigations(t *testing.T) {
 	kb := t.TempDir()
-	mustWrite(t, filepath.Join(kb, "manifests", "pylon.yaml"), "version: 1\n")
+	mustWrite(t, filepath.Join(kb, "manifests", "pylos.yaml"), "version: 1\n")
 	mustWrite(t, filepath.Join(kb, "investigations", "2026-01-01-plain.md"), "---\ntitle: \"Inc\"\ntype: investigation\nstatus: active\n---\n\n# Inc\n")
 	mustWrite(t, filepath.Join(kb, "investigations", "sec-audit.md"), `---
 title: "Sec Audit"
@@ -57,7 +57,7 @@ reaudit: 2020-01-01
 // a Status column, wherever that column sits.
 func TestAuditFindingsTableNeedsStatusColumn(t *testing.T) {
 	kb := t.TempDir()
-	mustWrite(t, filepath.Join(kb, "manifests", "pylon.yaml"), "version: 1\n")
+	mustWrite(t, filepath.Join(kb, "manifests", "pylos.yaml"), "version: 1\n")
 	mustWrite(t, filepath.Join(kb, "investigations", "evidence-audit.md"), `---
 title: "Damage Audit"
 type: audit
@@ -101,7 +101,7 @@ status: active
 // once the due month has fully passed.
 func TestReauditMonthGranularity(t *testing.T) {
 	kb := t.TempDir()
-	mustWrite(t, filepath.Join(kb, "manifests", "pylon.yaml"), "version: 1\n")
+	mustWrite(t, filepath.Join(kb, "manifests", "pylos.yaml"), "version: 1\n")
 	mustWrite(t, filepath.Join(kb, "investigations", "month-audit.md"), `---
 title: "A"
 type: audit
@@ -131,7 +131,7 @@ reaudit: "2027-02"
 
 func TestAuditTerminalStatusesArchiveInInvestigations(t *testing.T) {
 	kb := t.TempDir()
-	mustWrite(t, filepath.Join(kb, "manifests", "pylon.yaml"), "version: 1\n")
+	mustWrite(t, filepath.Join(kb, "manifests", "pylos.yaml"), "version: 1\n")
 	for _, tc := range []struct {
 		rel    string
 		status string

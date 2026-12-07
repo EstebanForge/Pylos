@@ -34,7 +34,7 @@ func TestLintFlagsSupersededOutsideArchive(t *testing.T) {
 		}
 		return fm + "---\n\nDecision body.\n"
 	}
-	write(filepath.Join("manifests", "pylon.yaml"), "version: 1\nschemes: []\n")
+	write(filepath.Join("manifests", "pylos.yaml"), "version: 1\nschemes: []\n")
 	write(filepath.Join("decisions", "a0001-old-way.md"), decision("Old way", "superseded", ""))
 	write(filepath.Join("decisions", "a0002-new-way.md"), decision("New way", "accepted", "decisions/a0001-old-way.md"))
 	write(filepath.Join("decisions", "archive", "a0000-oldest.md"), decision("Oldest", "superseded", ""))
@@ -76,7 +76,7 @@ func TestLintFlagsContractClaimCollisions(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(kb, "manifests"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylon.yaml"), []byte("version: 1\nschemes: []\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylos.yaml"), []byte("version: 1\nschemes: []\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	// Twice in one doc, then again from a second doc: both extras flag.
@@ -128,7 +128,7 @@ func TestLintContractClaimsSkipArchive(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write(filepath.Join("manifests", "pylon.yaml"), "version: 1\nschemes: []\n")
+	write(filepath.Join("manifests", "pylos.yaml"), "version: 1\nschemes: []\n")
 	write(filepath.Join("packages", "archive", "legacy.md"), "exposes:\n  - kind: func\n    id: old.Thing\n")
 	write(filepath.Join("packages", "live.md"), "exposes:\n  - kind: func\n    id: old.Thing\n")
 

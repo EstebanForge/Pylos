@@ -1,7 +1,7 @@
 // Copyright 2026 EstebanForge <esteban at attitude dot cl>
 // SPDX-License-Identifier: Apache-2.0
 
-// Package install wires the Pylons gate hooks into the surrounding git
+// Package install wires the Pylos gate hooks into the surrounding git
 // repository: hook scripts in .githooks/ and core.hooksPath pointing there.
 package install
 
@@ -55,7 +55,7 @@ type Result struct {
 // fails over a gitignore it cannot write.
 func EnsureGitignore(kbRoot string) (string, error) {
 	path := filepath.Join(kbRoot, ".gitignore")
-	const marker = "_pylon/"
+	const marker = "_pylos/"
 	existing, err := os.ReadFile(path)
 	if err != nil && !os.IsNotExist(err) {
 		return "", err
@@ -79,12 +79,12 @@ func EnsureGitignore(kbRoot string) (string, error) {
 		if _, err := f.WriteString(marker + "\n"); err != nil {
 			return "", err
 		}
-		return "appended _pylon/ to .gitignore", nil
+		return "appended _pylos/ to .gitignore", nil
 	}
 	if err := os.WriteFile(path, []byte(marker+"\n"), 0o644); err != nil {
 		return "", err
 	}
-	return "wrote .gitignore with _pylon/", nil
+	return "wrote .gitignore with _pylos/", nil
 }
 
 func EnsureHooks(kbRoot string, force bool) (Result, error) {
@@ -105,7 +105,7 @@ func EnsureHooks(kbRoot string, force bool) (Result, error) {
 	curBytes, err := resolve.GitRun(top, nil, "config", "--get", "core.hooksPath")
 	currentPath := strings.TrimSpace(string(curBytes))
 	if err == nil && currentPath != "" && currentPath != ".githooks" && !force {
-		return res, fmt.Errorf("%w: %s (use pylon install --force to replace)", ErrHooksPathConflict, currentPath)
+		return res, fmt.Errorf("%w: %s (use pylos install --force to replace)", ErrHooksPathConflict, currentPath)
 	}
 	if err == nil && currentPath != "" && currentPath != ".githooks" && force {
 		res.PreviousHooksPath = currentPath

@@ -228,7 +228,7 @@ func TestUsageDocMatchesDispatch(t *testing.T) {
 // Each run gets a throwaway cwd so stateful commands (init, install)
 // write there, never into the package tree.
 func TestDocumentedCommandsRun(t *testing.T) {
-	bin, err := filepath.Abs(filepath.Join("..", "..", "..", "pylon", "bin", "pylos"))
+	bin, err := filepath.Abs(filepath.Join("..", "..", "..", "pylos", "bin", "pylos"))
 	if err != nil {
 		t.Fatal(err)
 	}

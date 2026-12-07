@@ -16,14 +16,14 @@ import (
 
 // CodeHooksDir is the hooks directory the code-repo gate uses,
 // distinct from the ledger's .githooks so one repo can carry both.
-const CodeHooksDir = ".pylon-githooks"
+const CodeHooksDir = ".pylos-githooks"
 
 // aliasRe is the closed alias set the shim can embed safely.
 var aliasRe = regexp.MustCompile(`^[A-Za-z0-9._-]+$`)
 
 // InstallCodeGate wires the code-repository gate into the checkout a
-// ledger project maps: a pre-commit shim under .pylon-githooks,
-// core.hooksPath pointing there, and the pylon.root pointer carrying
+// ledger project maps: a pre-commit shim under .pylos-githooks,
+// core.hooksPath pointing there, and the pylos.root pointer carrying
 // the absolute ledger path. The pointer and the hooksPath are git
 // config --local values; they stay out of the team tree. A foreign
 // core.hooksPath conflicts unless force takes it over. The checkout
@@ -37,10 +37,10 @@ func InstallCodeGate(kbRoot, alias string, force bool) (Result, error) {
 	}
 	cfg, err := config.Load(kbRoot)
 	if err != nil {
-		return res, fmt.Errorf("manifests/pylon.yaml: %w", err)
+		return res, fmt.Errorf("manifests/pylos.yaml: %w", err)
 	}
 	if _, ok := cfg.Projects[alias]; !ok {
-		return res, fmt.Errorf("project %q is not in manifests/pylon.yaml", alias)
+		return res, fmt.Errorf("project %q is not in manifests/pylos.yaml", alias)
 	}
 	if !aliasRe.MatchString(alias) {
 		// The shim embeds the alias inside a quoted shell string; an
@@ -70,7 +70,7 @@ func InstallCodeGate(kbRoot, alias string, force bool) (Result, error) {
 	currentPath := strings.TrimSpace(string(curBytes))
 	ours := filepath.Join(top, CodeHooksDir)
 	if err == nil && currentPath != "" && currentPath != ours && !force {
-		return res, fmt.Errorf("%w: %s (use pylon install --project %s --force to replace)", ErrHooksPathConflict, currentPath, alias)
+		return res, fmt.Errorf("%w: %s (use pylos install --project %s --force to replace)", ErrHooksPathConflict, currentPath, alias)
 	}
 	if err == nil && currentPath != "" && currentPath != ours && force {
 		res.PreviousHooksPath = currentPath
@@ -88,8 +88,8 @@ func InstallCodeGate(kbRoot, alias string, force bool) (Result, error) {
 	}
 	res.WroteHooks = []string{"pre-commit"}
 
-	if _, err := resolve.GitRun(top, nil, "config", "--local", "pylon.root", kbRoot); err != nil {
-		return res, fmt.Errorf("set pylon.root: %w", err)
+	if _, err := resolve.GitRun(top, nil, "config", "--local", "pylos.root", kbRoot); err != nil {
+		return res, fmt.Errorf("set pylos.root: %w", err)
 	}
 	hooksPath := filepath.Join(top, CodeHooksDir)
 	if _, err := resolve.GitRun(top, nil, "config", "--local", "core.hooksPath", hooksPath); err != nil {

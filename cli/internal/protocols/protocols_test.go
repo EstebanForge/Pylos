@@ -103,7 +103,7 @@ func TestListAndRenderEmbeddedAgent(t *testing.T) {
 	}
 	out, err := Render("agent", Data{
 		Root:       "/tmp/kb",
-		Bin:        "pylon",
+		Bin:        "pylos",
 		Extensions: []string{"go"},
 		Projects: []ProjectInfo{
 			{Alias: "svc", Ref: "main"},
@@ -112,7 +112,7 @@ func TestListAndRenderEmbeddedAgent(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Render(agent) failed: %v", err)
 	}
-	for _, want := range []string{"Agent Session Loop", "/tmp/kb", "svc", "go", "pylon check", "lint --changed"} {
+	for _, want := range []string{"Agent Session Loop", "/tmp/kb", "svc", "go", "pylos check", "lint --changed"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("expected rendered agent protocol to contain %q", want)
 		}

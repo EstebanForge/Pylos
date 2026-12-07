@@ -28,7 +28,7 @@ func leanKB(t *testing.T, files map[string]string) string {
 	repo := filepath.Join(root, "app")
 	kb := filepath.Join(root, "kb")
 	mustWriteFile(t, filepath.Join(repo, "main.go"), "package app\nfunc Run() {}\n")
-	mustWriteFile(t, filepath.Join(kb, "manifests", "pylon.yaml"), "version: 1\nparity:\n  version: 1\n  profiles:\n    go:\n      use: builtin:go\nprojects:\n  app:\n    path: ../app\n")
+	mustWriteFile(t, filepath.Join(kb, "manifests", "pylos.yaml"), "version: 1\nparity:\n  version: 1\n  profiles:\n    go:\n      use: builtin:go\nprojects:\n  app:\n    path: ../app\n")
 	for rel, body := range files {
 		mustWriteFile(t, filepath.Join(kb, rel), body)
 	}
@@ -219,7 +219,7 @@ func TestLeanSupersededOutsideArchiveComputed(t *testing.T) {
 
 func TestLeanProofFloorRetired(t *testing.T) {
 	kb := leanKB(t, map[string]string{
-		"manifests/pylon.yaml": "version: 1\nmin_proof_coverage: 0.9\nprojects:\n  app:\n    path: ../app\n",
+		"manifests/pylos.yaml": "version: 1\nmin_proof_coverage: 0.9\nprojects:\n  app:\n    path: ../app\n",
 	})
 	findings := Lint(kb, LintOptions{HasCode: true, HeadTS: 0})
 	for _, f := range findings {
@@ -230,7 +230,7 @@ func TestLeanProofFloorRetired(t *testing.T) {
 			t.Fatalf("PYLON079 still fires: %+v", f)
 		}
 	}
-	t.Fatal("min_proof_coverage is still an accepted pylon.yaml key")
+	t.Fatal("min_proof_coverage is still an accepted pylos.yaml key")
 }
 
 // PYLON034 retires: doctor owns zone entry docs.

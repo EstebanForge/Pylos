@@ -47,7 +47,7 @@ func TestMapCarriesReferenceVerdicts(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	writeFile("manifests/pylon.yaml", "version: 1\nschemes: []\nprojects:\n  proj:\n    path: ../proj\n")
+	writeFile("manifests/pylos.yaml", "version: 1\nschemes: []\nprojects:\n  proj:\n    path: ../proj\n")
 	writeFile("references/probe.md", "---\ntitle: Probe\ntype: reference\nstatus: active\n---\n\n# Probe\n\n- repo://proj/src/gone.php\n- repo://proj/src/typo.php\n")
 
 	_, out1, _ := runPylon(t, kb, "map", "--all", "--json")

@@ -25,9 +25,9 @@ AI coding agents poured gas on all 4. An agent writes in minutes what a human wr
 
 Pylos attacks the root cause. It gives any tracked project or multi-repo platform a shared memory, and a deterministic lie detector for that memory. That is the pitch: engineering standards that check themselves.
 
-## What lives in a pylon
+## What lives in Pylos
 
-A pylon is organized by rate of change. Slow-moving knowledge sits apart from fast-moving knowledge, so nothing fights over the same files.
+Pylos is organized by rate of change. Slow-moving knowledge sits apart from fast-moving knowledge, so nothing fights over the same files.
 
 | Zone | Folder | Holds |
 |---|---|---|
@@ -43,9 +43,9 @@ A pylon is organized by rate of change. Slow-moving knowledge sits apart from fa
 | References | `references/` | External 3rd-party API and tool references (`references/archive/`). |
 | Templates | `templates/` | Canonical schema templates for every document type. |
 | Protocols | `protocols/` | CLI-consumed protocol templates (`pylos protocol`, `pylos reflect`). |
-| Extensions | `extensions/` | Drop-in `pylon-ext-<name>` plugins for language or domain contract checks. |
+| Extensions | `extensions/` | Drop-in `pylos-ext-<name>` plugins for language or domain contract checks. |
 | Manifests | `manifests/` | Machine-generated indexes (`rules.json`, `packages.json`). |
-| Pylon | `pylon/` | The ledger itself: every zone above, the machine manifests, templates, and the reference pages that travel with it. |
+| Pylos | `pylos/` | The ledger itself: every zone above, the machine manifests, templates, and the reference pages that travel with it. |
 
 ## Contracts, the core unit
 
@@ -53,11 +53,11 @@ A contract is a written promise about a piece of code: its name, what it does, a
 
 `stable` means safe to build on. `unstable` means the surface is about to move, so coordinate first. `editing` means somebody is in there right now: stop, and resolve the collision before you type.
 
-Contracts are typed. Pylos ships 7 language-agnostic core kinds (`file`, `glob`, `symbol`, `route`, `cli`, `event`, `schema`) so promises about routes, CLI commands, events, or schemas carry the same checkable form as symbols. Drop-in extensions enabled in `pylon.yaml` add language-specific kinds (`go`, `rust`, `typescript`, `python`, `php`) or custom external `pylon-ext-<name>` resolvers.
+Contracts are typed. Pylos ships 7 language-agnostic core kinds (`file`, `glob`, `symbol`, `route`, `cli`, `event`, `schema`) so promises about routes, CLI commands, events, or schemas carry the same checkable form as symbols. Drop-in extensions enabled in `pylos.yaml` add language-specific kinds (`go`, `rust`, `typescript`, `python`, `php`) or custom external `pylos-ext-<name>` resolvers.
 
 ## The checker
 
-The `pylos` binary builds from `cli/` and runs deterministically with 0 model calls. In this repository the engine, the release scripts, and the manual sit beside the dogfood ledger in `pylon/`. Every check is schema validation, pattern or symbol matching, git inspection, or exact set intersections.
+The `pylos` binary builds from `cli/` and runs deterministically with 0 model calls. In this repository the engine, the release scripts, and the manual sit beside the dogfood ledger in `pylos/`. Every check is schema validation, pattern or symbol matching, git inspection, or exact set intersections.
 
 `check` is the collision detector: point it at the files you are about to touch, and it names every active plan editing or destabilizing that ground, plus protected globs. `lint` walks the whole library for drift: broken links, orphaned documents, schema violations, stale dates, unresolved contracts, and style. `context` hands an agent or human only the slice that applies to the files at hand. `brief`, `map`, and `search` orient sessions and rank matching documents with BM25. `contract`, `staleness`, `review`, `review-brief`, `protocol`, `reflect`, `manifest`, and `explain` verify plans, post-mortems, review packets, and rule specs.
 
@@ -75,23 +75,23 @@ Every session starts by reading the map (`pylos brief`, `pylos map`) instead of 
 
 `examples/ledger` is a miniature ledger (one machine, one plan, one quirk, and the Go code they check) plus a runnable parity plugin. Lint it, break it, and watch the checker catch the drift:
 
-    pylon/bin/pylos lint --pylon examples/ledger
+    pylos/bin/pylos lint --pylos examples/ledger
 
 ## Quick start
 
-1. Install a pylon into your project: a plain-text map of your platform, a deterministic checker that fails when the map drifts from the code, and gate hooks that enforce it, tracked in its own git repository (downloads the `pylos` binary, unpacks the ledger into `pylon/`, and asks for the folder name first (default `pylon`)):
+1. Install Pylos into your project: a plain-text map of your platform, a deterministic checker that fails when the map drifts from the code, and gate hooks that enforce it, tracked in its own git repository (downloads the `pylos` binary, unpacks the ledger into `pylos/`, and asks for the folder name first (default `pylos`)):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/EstebanForge/Pylos/main/scripts/install.sh | bash
 ```
 
-2. Register tracked repositories and extensions in `pylon/manifests/pylon.yaml`.
-3. Run `pylon/bin/pylos brief` at session start, `pylon/bin/pylos check <paths...>` before edits, and `pylon/bin/pylos lint` before commits.
+2. Register tracked repositories and extensions in `pylos/manifests/pylos.yaml`.
+3. Run `pylos/bin/pylos brief` at session start, `pylos/bin/pylos check <paths...>` before edits, and `pylos/bin/pylos lint` before commits.
 
-Prefer to build from source, or want the pylon to live inside this repository instead of a fresh install? See [docs/INSTALL.md](docs/INSTALL.md).
+Prefer to build from source, or want Pylos to live inside this repository instead of a fresh install? See [docs/INSTALL.md](docs/INSTALL.md).
 
 See [docs/INDEX.md](docs/INDEX.md) for installation, usage, drop-in extensions, and design philosophy. Planned work lives in the [roadmap](docs/ROADMAP.md); shipped work lands in the [changelog](docs/CHANGELOG.md).
 
 ## License
 
-Apache License 2.0. See [pylon/LICENSE](pylon/LICENSE) and [pylon/NOTICE](pylon/NOTICE).
+Apache License 2.0. See [pylos/LICENSE](pylos/LICENSE) and [pylos/NOTICE](pylos/NOTICE).

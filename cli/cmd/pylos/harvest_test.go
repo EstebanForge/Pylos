@@ -21,7 +21,7 @@ func TestHarvestFlagPath(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(kb, "packages", "core.md"), []byte("---\ntitle: Core\ntype: package\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-06-01\npackage: core\ncomponents: [svc]\n---\nThe core package.\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylon.yaml"), []byte("version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: svc\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylos.yaml"), []byte("version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: svc\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(kb, "svc", "src", "api.go"), []byte("package src\n\nfunc Known() {}\n"), 0o644); err != nil {
@@ -37,15 +37,15 @@ func TestHarvestFlagPath(t *testing.T) {
 	}
 
 	// Missing --diff is a usage error.
-	if code := run([]string{"harvest", "pr", "--pylon", kb}); code != 2 {
+	if code := run([]string{"harvest", "pr", "--pylos", kb}); code != 2 {
 		t.Fatalf("missing --diff must exit 2, got %d", code)
 	}
 	// Unparsable metadata fails closed.
-	if code := run([]string{"harvest", "pr", "--pylon", kb, "--diff", diffPath, "--metadata", metaPath}); code != 2 {
+	if code := run([]string{"harvest", "pr", "--pylos", kb, "--diff", diffPath, "--metadata", metaPath}); code != 2 {
 		t.Fatalf("unparsable metadata must exit 2, got %d", code)
 	}
 	// Unknown subcommand is a usage error.
-	if code := run([]string{"harvest", "nope", "--pylon", kb, "--diff", diffPath}); code != 2 {
+	if code := run([]string{"harvest", "nope", "--pylos", kb, "--diff", diffPath}); code != 2 {
 		t.Fatalf("unknown harvest subcommand must exit 2, got %d", code)
 	}
 
@@ -53,7 +53,7 @@ func TestHarvestFlagPath(t *testing.T) {
 		t.Fatal(err)
 	}
 	stdout := captureStdout(t, func() {
-		if code := run([]string{"harvest", "pr", "--pylon", kb, "--diff", diffPath, "--metadata", metaPath}); code != 0 {
+		if code := run([]string{"harvest", "pr", "--pylos", kb, "--diff", diffPath, "--metadata", metaPath}); code != 0 {
 			t.Fatalf("a real harvest must exit 0, got %d", code)
 		}
 	})

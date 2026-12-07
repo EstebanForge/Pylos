@@ -1,0 +1,17 @@
+version: 1
+# Global drop-in extensions enabled across tracked projects.
+# Built-in extensions: go, rust, typescript, python, php
+# External extensions: executable `pylos-ext-<name>` on PATH or in extensions/
+extensions: []
+
+# Serve-time audit trail at _pylos/receipt.jsonl (gitignored by
+# pylos install). Off by default; opt in when wanted.
+# receipts: true
+
+projects: {}
+# Example:
+#   core-api:
+#     path: ../core-api
+#     ref: main
+#     tier: core
+#     extensions: [go]

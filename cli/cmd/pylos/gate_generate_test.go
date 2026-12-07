@@ -21,7 +21,7 @@ func TestGateGenerateOffSkipsDriftStage(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylon.yaml"),
+	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylos.yaml"),
 		[]byte("version: 1\ngenerate: []\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}

@@ -32,7 +32,7 @@ func gitRepoKB(t *testing.T) string {
 func appleDoubleKB(t *testing.T) string {
 	t.Helper()
 	kb := gitRepoKB(t)
-	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nprojects: {}\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylos.yaml"), "version: 1\nprojects: {}\n")
 	mustWrite(t, filepath.Join(kb, "tickets/AGENTS.md"), "---\ntitle: \"Tickets\"\ntype: reference\nstatus: active\n---\n\n# Tickets\n")
 	mustWrite(t, filepath.Join(kb, "tickets/._AGENTS.md"), "\x00\x01\x02macOS AppleDouble junk\x00")
 	mustWrite(t, filepath.Join(kb, "quirks/AGENTS.md"), "---\ntitle: \"Quirks\"\ntype: reference\nstatus: active\n---\n\n# Quirks\n")

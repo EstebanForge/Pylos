@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-const tsMachineFixture = `// pylon:machine order
+const tsMachineFixture = `// pylos:machine order
 export function next(s: State, e: Event): State {
   switch (s) {
     case "pending":
@@ -75,7 +75,7 @@ func TestTSTransitionsAbsorbAndDefaultSkipped(t *testing.T) {
 }
 
 func TestTSTransitionsArrowReducer(t *testing.T) {
-	src := `// pylon:machine sync
+	src := `// pylos:machine sync
 const next = (s: SyncState, e: SyncEvent): SyncState => {
   switch (s) {
     case 'idle':
@@ -93,7 +93,7 @@ const next = (s: SyncState, e: SyncEvent): SyncState => {
 }
 
 func TestTSTransitionsSecondMachineIsolated(t *testing.T) {
-	src := tsMachineFixture + "\n// pylon:machine other\nfunction n(s: S, e: E): S {\n  switch (s) {\n    case 'a':\n      switch (e) {\n        case 'go':\n          return \"b\";\n      }\n  }\n}\n"
+	src := tsMachineFixture + "\n// pylos:machine other\nfunction n(s: S, e: E): S {\n  switch (s) {\n    case 'a':\n      switch (e) {\n        case 'go':\n          return \"b\";\n      }\n  }\n}\n"
 	got := tsTriples(t, src, "other")
 	if len(got) != 1 || got[0].to != "b" {
 		t.Fatalf("second machine triples: %+v", got)
@@ -108,7 +108,7 @@ func TestTSTransitionsWrongMarker(t *testing.T) {
 }
 
 func TestTSTransitionsEmptySwitchFails(t *testing.T) {
-	src := "// pylon:machine empty\nfunction next(s: S, e: E): S {\n  switch (s) {\n  }\n}\n"
+	src := "// pylos:machine empty\nfunction next(s: S, e: E): S {\n  switch (s) {\n  }\n}\n"
 	if _, err := extractTSTransitions(src, "empty"); err == nil {
 		t.Fatal("an empty reducer must fail closed")
 	}
@@ -152,7 +152,7 @@ func TestTSTransitionsDefaultReturnFailsClosed(t *testing.T) {
 // A case with no body between it and the next case drops its state
 // silently; that must fail closed instead.
 func TestTSTransitionsEmptyCaseFails(t *testing.T) {
-	src := `// pylon:machine order
+	src := `// pylos:machine order
 function next(s: State, e: Event): State {
   switch (s) {
     case "pending":

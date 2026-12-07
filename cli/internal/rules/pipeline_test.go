@@ -14,7 +14,7 @@ import (
 
 func TestUnifiedCheckPipelineParity(t *testing.T) {
 	kb := t.TempDir()
-	mustWriteFile(t, filepath.Join(kb, "manifests", "pylon.yaml"), "version: 1\nexclude:\n  - plans/ignored.md\n")
+	mustWriteFile(t, filepath.Join(kb, "manifests", "pylos.yaml"), "version: 1\nexclude:\n  - plans/ignored.md\n")
 	mustWriteFile(t, filepath.Join(kb, "plans", "AGENTS.md"), "# Plans\n")
 	mustWriteFile(t, filepath.Join(kb, "plans", "bad-plan.md"), "---\ntitle: Bad Plan\ntype: plan\nstatus: accepted\ncreated: 2026-01-01\nupdated: 2026-01-01\nowners: [Team]\nticket: []\ntags: [plans]\n---\n\n# Bad Plan\n")
 	mustWriteFile(t, filepath.Join(kb, "plans", "ignored.md"), "---\ntitle: Ignored\ntype: plan\nstatus: accepted\ncreated: 2026-01-01\nupdated: 2026-01-01\nowners: [Team]\nticket: []\ntags: [plans]\n---\n\n# Ignored\n")

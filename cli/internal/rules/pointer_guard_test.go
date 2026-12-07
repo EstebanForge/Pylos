@@ -16,7 +16,7 @@ func TestEnforcedByAndQuirkGuardPointer(t *testing.T) {
 		repo := filepath.Join(root, "app")
 		kb := filepath.Join(root, "kb")
 		mustWriteFile(t, filepath.Join(repo, "rule.go"), "package app\nfunc Check() {}\n")
-		mustWriteFile(t, filepath.Join(kb, "manifests", "pylon.yaml"), "version: 1\nprojects:\n  app:\n    path: ../app\n")
+		mustWriteFile(t, filepath.Join(kb, "manifests", "pylos.yaml"), "version: 1\nprojects:\n  app:\n    path: ../app\n")
 		mustWriteFile(t, filepath.Join(kb, "conventions", "AGENTS.md"), "# Conventions\n")
 		mustWriteFile(t, filepath.Join(kb, "conventions", "missing-pointer.md"), "---\ntitle: Missing\ntype: convention\nslug: conv.a.missing\nlevel: MUST\nstatus: enforced\ncreated: 2026-01-01\nupdated: 2026-01-01\nowners: [Team]\nticket: []\napplies_to: [all]\nsupersedes: []\nartifact: \"\"\nanti_patterns: []\ndescription: d\ntags: [conventions]\n---\n\n## Rule\n\nR.\n\n## Rationale\n\nW.\n")
 		mustWriteFile(t, filepath.Join(kb, "conventions", "dead-pointer.md"), "---\ntitle: Dead\ntype: convention\nslug: conv.a.dead\nlevel: MUST\nstatus: enforced\ncreated: 2026-01-01\nupdated: 2026-01-01\nowners: [Team]\nticket: []\napplies_to: [all]\nenforced_by: [repo://app/missing.go]\nsupersedes: []\nartifact: \"\"\nanti_patterns: []\ndescription: d\ntags: [conventions]\n---\n\n## Rule\n\nR.\n\n## Rationale\n\nW.\n")
@@ -47,7 +47,7 @@ func TestEnforcedByAndQuirkGuardPointer(t *testing.T) {
 		repo := filepath.Join(root, "app")
 		kb := filepath.Join(root, "kb")
 		mustWriteFile(t, filepath.Join(repo, "rule_test.go"), "package app\nfunc TestRule() {}\n")
-		mustWriteFile(t, filepath.Join(kb, "manifests", "pylon.yaml"), "version: 1\nprojects:\n  app:\n    path: ../app\n")
+		mustWriteFile(t, filepath.Join(kb, "manifests", "pylos.yaml"), "version: 1\nprojects:\n  app:\n    path: ../app\n")
 		mustWriteFile(t, filepath.Join(kb, "conventions", "AGENTS.md"), "# Conventions\n")
 		mustWriteFile(t, filepath.Join(kb, "conventions", "rule.md"), "---\ntitle: Rule\ntype: convention\nslug: conv.a.rule\nlevel: SHOULD\nstatus: accepted\ncreated: 2026-01-01\nupdated: 2026-01-01\nowners: [Team]\nticket: []\napplies_to: [all]\nsupersedes: []\nartifact: \"\"\nanti_patterns: []\ndescription: d\ntags: [conventions]\n---\n\n## Rule\n\nR.\n\n## Rationale\n\nW.\n")
 		mustWriteFile(t, filepath.Join(kb, "quirks", "AGENTS.md"), "# Quirks\n")
@@ -57,9 +57,9 @@ func TestEnforcedByAndQuirkGuardPointer(t *testing.T) {
 		mustWriteFile(t, filepath.Join(kb, "quirks", "dead-test.md"), "---\ntitle: Q2\ntype: quirk\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-01-01\nowners: [Team]\npackage: \"\"\ndescription: d\nsources: []\ncontracts: []\nguard: test\nguardrail: repo://app/missing_test.go\ntags: []\n---"+quirkBody)
 		mustWriteFile(t, filepath.Join(kb, "quirks", "dead-lint.md"), "---\ntitle: Q3\ntype: quirk\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-01-01\nowners: [Team]\npackage: \"\"\ndescription: d\nsources: []\ncontracts: []\nguard: lint-rule\nverified_by: repo://app/rule_test.go::MissingRule\ntags: []\n---"+quirkBody)
 		mustWriteFile(t, filepath.Join(kb, "quirks", "missing-conv.md"), "---\ntitle: Q4\ntype: quirk\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-01-01\nowners: [Team]\npackage: \"\"\ndescription: d\nsources: []\ncontracts: []\nguard: convention\nguardrail: \"\"\ntags: []\n---"+quirkBody)
-		mustWriteFile(t, filepath.Join(kb, "quirks", "dead-conv.md"), "---\ntitle: Q5\ntype: quirk\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-01-01\nowners: [Team]\npackage: \"\"\ndescription: d\nsources: []\ncontracts: []\nguard: convention\nlinks: [pylon://conventions/missing.md]\ntags: []\n---"+quirkBody)
+		mustWriteFile(t, filepath.Join(kb, "quirks", "dead-conv.md"), "---\ntitle: Q5\ntype: quirk\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-01-01\nowners: [Team]\npackage: \"\"\ndescription: d\nsources: []\ncontracts: []\nguard: convention\nlinks: [pylos://conventions/missing.md]\ntags: []\n---"+quirkBody)
 		mustWriteFile(t, filepath.Join(kb, "quirks", "valid-test.md"), "---\ntitle: Q6\ntype: quirk\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-01-01\nowners: [Team]\npackage: \"\"\ndescription: d\nsources: []\ncontracts: []\nguard: test\nverified_by: repo://app/rule_test.go::TestRule\ntags: []\n---"+quirkBody)
-		mustWriteFile(t, filepath.Join(kb, "quirks", "valid-conv.md"), "---\ntitle: Q7\ntype: quirk\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-01-01\nowners: [Team]\npackage: \"\"\ndescription: d\nsources: []\ncontracts: []\nguard: convention\nlinks: [pylon://conventions/rule.md]\ntags: []\n---"+quirkBody)
+		mustWriteFile(t, filepath.Join(kb, "quirks", "valid-conv.md"), "---\ntitle: Q7\ntype: quirk\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-01-01\nowners: [Team]\npackage: \"\"\ndescription: d\nsources: []\ncontracts: []\nguard: convention\nlinks: [pylos://conventions/rule.md]\ntags: []\n---"+quirkBody)
 		mustWriteFile(t, filepath.Join(kb, "quirks", "accepted-risk.md"), "---\ntitle: Q8\ntype: quirk\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-01-01\nowners: [Team]\npackage: \"\"\ndescription: d\nsources: []\ncontracts: []\nguard: accepted-risk\nguardrail: \"\"\ntags: []\n---"+quirkBody)
 
 		findings := Lint(kb, LintOptions{HasCode: true, HeadTS: 1767225600 + 40*86400})
@@ -100,9 +100,9 @@ func TestEnforcedByCheckerFlagArtifact(t *testing.T) {
 	repo := filepath.Join(root, "app")
 	kb := filepath.Join(root, "kb")
 	mustWriteFile(t, filepath.Join(repo, "rule.go"), "package app\nfunc Check() {}\n")
-	mustWriteFile(t, filepath.Join(kb, "manifests", "pylon.yaml"), "version: 1\nprojects:\n  app:\n    path: ../app\n")
+	mustWriteFile(t, filepath.Join(kb, "manifests", "pylos.yaml"), "version: 1\nprojects:\n  app:\n    path: ../app\n")
 	mustWriteFile(t, filepath.Join(kb, "conventions", "AGENTS.md"), "# Conventions\n")
-	mustWriteFile(t, filepath.Join(kb, "conventions", "flag-artifact.md"), "---\ntitle: FlagArtifact\ntype: convention\nslug: conv.a.flag\nlevel: MUST\nstatus: enforced\ncreated: 2026-01-01\nupdated: 2026-01-01\nowners: [Team]\nticket: []\napplies_to: [all]\nsupersedes: []\nartifact: \"Carried by the pylon check --stop-block flag; shape enforced by docs from day one.\"\nanti_patterns: []\ndescription: d\ntags: [conventions]\n---\n\n## Rule\n\nR.\n\n## Rationale\n\nW.\n")
+	mustWriteFile(t, filepath.Join(kb, "conventions", "flag-artifact.md"), "---\ntitle: FlagArtifact\ntype: convention\nslug: conv.a.flag\nlevel: MUST\nstatus: enforced\ncreated: 2026-01-01\nupdated: 2026-01-01\nowners: [Team]\nticket: []\napplies_to: [all]\nsupersedes: []\nartifact: \"Carried by the pylos check --stop-block flag; shape enforced by docs from day one.\"\nanti_patterns: []\ndescription: d\ntags: [conventions]\n---\n\n## Rule\n\nR.\n\n## Rationale\n\nW.\n")
 	mustWriteFile(t, filepath.Join(kb, "conventions", "rule-artifact.md"), "---\ntitle: RuleArtifact\ntype: convention\nslug: conv.a.ruleart\nlevel: MUST\nstatus: enforced\ncreated: 2026-01-01\nupdated: 2026-01-01\nowners: [Team]\nticket: []\napplies_to: [all]\nsupersedes: []\nartifact: \"PYLON021\"\nanti_patterns: []\ndescription: d\ntags: [conventions]\n---\n\n## Rule\n\nR.\n\n## Rationale\n\nW.\n")
 	mustWriteFile(t, filepath.Join(kb, "conventions", "no-evidence.md"), "---\ntitle: NoEvidence\ntype: convention\nslug: conv.a.noev\nlevel: MUST\nstatus: enforced\ncreated: 2026-01-01\nupdated: 2026-01-01\nowners: [Team]\nticket: []\napplies_to: [all]\nsupersedes: []\nartifact: \"Enforced by review only.\"\nanti_patterns: []\ndescription: d\ntags: [conventions]\n---\n\n## Rule\n\nR.\n\n## Rationale\n\nW.\n")
 
@@ -141,7 +141,7 @@ func TestNamesCheckerFlagTokenMatching(t *testing.T) {
 		artifact string
 		want     bool
 	}{
-		{"Carried by the pylon check --stop-block flag", true},
+		{"Carried by the pylos check --stop-block flag", true},
 		{"--stop-block", true},
 		{"  --stop-block  ", true},
 		{"--stop-block flag", false},

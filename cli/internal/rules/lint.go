@@ -50,7 +50,7 @@ func isNestedLedgerDir(kbRoot, dirPath string) bool {
 	if err != nil || filepath.ToSlash(rel) == "." {
 		return false
 	}
-	info, err := os.Stat(filepath.Join(dirPath, "manifests", "pylon.yaml"))
+	info, err := os.Stat(filepath.Join(dirPath, "manifests", "pylos.yaml"))
 	return err == nil && info.Mode().IsRegular()
 }
 
@@ -64,7 +64,7 @@ func isRootSkippedDir(kbRoot, dirPath string) bool {
 		return filepath.Base(dirPath) == ".git"
 	}
 	switch rel {
-	case ".git", ".github", "cli", "bin", "templates", "manifests", "protocols", "extensions", "pylon-docs":
+	case ".git", ".github", "cli", "bin", "templates", "manifests", "protocols", "extensions", "pylos-docs":
 		return true
 	default:
 		return false
@@ -84,8 +84,8 @@ func Lint(kbRoot string, opts LintOptions) []report.Finding {
 			RuleID:   "PYLON001",
 			Severity: report.SeverityError,
 			Grade:    report.GradeForced,
-			File:     "manifests/pylon.yaml",
-			Message:  "invalid manifests/pylon.yaml: " + err.Error(),
+			File:     "manifests/pylos.yaml",
+			Message:  "invalid manifests/pylos.yaml: " + err.Error(),
 		}}
 	}
 
@@ -98,7 +98,7 @@ func Lint(kbRoot string, opts LintOptions) []report.Finding {
 				RuleID:   "PYLON001",
 				Severity: report.SeverityError,
 				Grade:    report.GradeForced,
-				File:     "manifests/pylon.yaml",
+				File:     "manifests/pylos.yaml",
 				Message:  "failed to read staged git files: " + stagedErr.Error(),
 			}}
 		}
@@ -402,10 +402,10 @@ func scanAliasClaims(docs []corpusDoc) []report.Finding {
 // edges, and transitive closure stays out: one dead premise would flood
 // the chain and hide the doc to fix first.
 func scanInvalidationSweep(docs []corpusDoc) []report.Finding {
-	// pylon is the only scheme the engine resolves; declared schemes
-	// are grammar-check-only by the pylon.yaml contract, so a legacy
+	// pylos is the only scheme the engine resolves; declared schemes
+	// are grammar-check-only by the pylos.yaml contract, so a legacy
 	// URI must never become a sweep edge.
-	ledgerScheme := map[string]bool{"pylon": true}
+	ledgerScheme := map[string]bool{"pylos": true}
 	deadRel := map[string]string{}
 	byRel := map[string]corpusDoc{}
 	stemRels := map[string][]string{}
@@ -449,7 +449,7 @@ func scanInvalidationSweep(docs []corpusDoc) []report.Finding {
 	}
 	// resolveRef maps one frontmatter reference (a links entry, a
 	// supersedes filename, a scheme URI) onto the
-	// corpus path it names. Only ledger schemes (declared plus pylon)
+	// corpus path it names. Only ledger schemes (declared plus pylos)
 	// resolve; fragments and queries strip; candidates: doc-dir
 	// relative, the doc's archive sibling, the parent directory (a
 	// pre-archive-move spelling), ledger-root relative, then the bare
@@ -784,7 +784,7 @@ func checkMarkdownLinks(schemes []string, kbRoot, rel, body string) []report.Fin
 				continue
 			}
 			if scheme, rest, ok := strings.Cut(target, "://"); ok {
-				if !slices.Contains(schemes, scheme) && scheme != "pylon" {
+				if !slices.Contains(schemes, scheme) && scheme != "pylos" {
 					continue
 				}
 				// The ledger's own scheme is engine-owned: the path
@@ -797,11 +797,11 @@ func checkMarkdownLinks(schemes []string, kbRoot, rel, body string) []report.Fin
 					out = append(out, errFinding("PYLON012", rel, idx+1, "malformed "+scheme+" link: "+target))
 					continue
 				}
-				if scheme != "pylon" {
+				if scheme != "pylos" {
 					continue
 				}
 				if _, err := os.Stat(filepath.Join(kbRoot, filepath.FromSlash(rest))); err != nil {
-					out = append(out, errFinding("PYLON012", rel, idx+1, "broken pylon:// link: "+target))
+					out = append(out, errFinding("PYLON012", rel, idx+1, "broken pylos:// link: "+target))
 				}
 				continue
 			}
@@ -842,7 +842,7 @@ func checkMachinePaths(rel, body string) []report.Finding {
 		}
 		stripped := inlineCodeRe.ReplaceAllString(line, " ")
 		if m := machinePathRe.FindStringSubmatch(stripped); len(m) > 1 {
-			out = append(out, errFinding("PYLON033", rel, idx+1, "raw machine path "+m[1]+" (use repo:// or pylon://)"))
+			out = append(out, errFinding("PYLON033", rel, idx+1, "raw machine path "+m[1]+" (use repo:// or pylos://)"))
 		}
 	}
 	return out

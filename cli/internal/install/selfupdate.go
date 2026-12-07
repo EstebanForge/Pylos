@@ -17,16 +17,16 @@ import (
 
 var windowsDriveRe = regexp.MustCompile(`^[A-Za-z]:`)
 
-// SelfUpdate applies a staged release to an installed pylon. The
+// SelfUpdate applies a staged release to an installed pylos. The
 // staged directory holds the new KB skeleton (with its
 // manifests/product.json) plus the new binary at bin/pylos.
 //
 // Three-way drift per product file: unmodified files are replaced,
 // user-modified files are never overwritten (the staged copy lands
-// beside them as <file>.pylons-new unless force is set), and product
+// beside them as <file>.pylos-new unless force is set), and product
 // files dropped from the new release are deleted only when
 // unmodified. User-layer files are never touched. Every replaced or
-// removed file is backed up under _pylons-backup (the underscore
+// removed file is backed up under _pylos-backup (the underscore
 // prefix keeps backups outside every walker), and the binary is
 // replaced last through an atomic rename.
 type UpdateResult struct {
@@ -210,10 +210,10 @@ func SelfUpdate(kbRoot, stagedDir string, force, dryRun bool) (UpdateResult, err
 	nextBackup := func() string {
 		// Same-version re-releases must not overwrite earlier backups.
 		label := oldVersionLabel(kbRoot)
-		root := filepath.Join(kbRoot, "_pylons-backup", label)
+		root := filepath.Join(kbRoot, "_pylos-backup", label)
 		for n := 2; ; n++ {
 			if _, err := os.Stat(root); err == nil {
-				root = filepath.Join(kbRoot, "_pylons-backup", fmt.Sprintf("%s-%d", label, n))
+				root = filepath.Join(kbRoot, "_pylos-backup", fmt.Sprintf("%s-%d", label, n))
 				continue
 			}
 			break
@@ -282,7 +282,7 @@ func SelfUpdate(kbRoot, stagedDir string, force, dryRun bool) (UpdateResult, err
 			return res, err
 		}
 		latestName := filepath.Base(backupRoot)
-		if err := atomicWrite(filepath.Join(kbRoot, "_pylons-backup", "latest"), []byte(latestName+"\n"), 0o644); err != nil {
+		if err := atomicWrite(filepath.Join(kbRoot, "_pylos-backup", "latest"), []byte(latestName+"\n"), 0o644); err != nil {
 			return res, err
 		}
 	}
@@ -308,7 +308,7 @@ func SelfUpdate(kbRoot, stagedDir string, force, dryRun bool) (UpdateResult, err
 		}
 	}
 	for _, rel := range res.Drifted {
-		dst := filepath.Join(kbRoot, filepath.FromSlash(rel)+".pylons-new")
+		dst := filepath.Join(kbRoot, filepath.FromSlash(rel)+".pylos-new")
 		src, err := os.ReadFile(filepath.Join(stagedDir, filepath.FromSlash(rel)))
 		if err != nil {
 			return res, err
@@ -345,25 +345,25 @@ func SelfUpdate(kbRoot, stagedDir string, force, dryRun bool) (UpdateResult, err
 		if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
 			return res, err
 		}
-		if err := atomicWrite(dst+".pylons-new", bin, 0o755); err != nil {
+		if err := atomicWrite(dst+".pylos-new", bin, 0o755); err != nil {
 			return res, err
 		}
-		if err := os.Rename(dst+".pylons-new", dst); err != nil {
+		if err := os.Rename(dst+".pylos-new", dst); err != nil {
 			return res, err
 		}
 	}
 	return res, nil
 }
 
-// SelfUpdateRollback restores product files and the pylon binary from
-// the latest _pylons-backup manifest, deleting files added by the
+// SelfUpdateRollback restores product files and the pylos binary from
+// the latest _pylos-backup manifest, deleting files added by the
 // update. Fails closed when the backup or its hashes are missing or
 // corrupt.
 func SelfUpdateRollback(kbRoot string, dryRun bool) (RollbackResult, error) {
 	var res RollbackResult
 	res.DryRun = dryRun
 
-	latestBytes, err := os.ReadFile(filepath.Join(kbRoot, "_pylons-backup", "latest"))
+	latestBytes, err := os.ReadFile(filepath.Join(kbRoot, "_pylos-backup", "latest"))
 	if err != nil {
 		return res, fmt.Errorf("no self-update backup available: %w", err)
 	}
@@ -371,8 +371,8 @@ func SelfUpdateRollback(kbRoot string, dryRun bool) (RollbackResult, error) {
 	if unsafeManifestPath(latestName) || strings.Contains(latestName, "/") {
 		return res, fmt.Errorf("corrupt backup pointer %q", latestName)
 	}
-	backupRoot := filepath.Join(kbRoot, "_pylons-backup", latestName)
-	res.BackupDir = filepath.ToSlash(filepath.Join("_pylons-backup", latestName))
+	backupRoot := filepath.Join(kbRoot, "_pylos-backup", latestName)
+	res.BackupDir = filepath.ToSlash(filepath.Join("_pylos-backup", latestName))
 
 	manifestBytes, err := os.ReadFile(filepath.Join(backupRoot, "backup.json"))
 	if err != nil {
@@ -458,14 +458,14 @@ func SelfUpdateRollback(kbRoot string, dryRun bool) (RollbackResult, error) {
 		if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
 			return res, err
 		}
-		if err := atomicWrite(dst+".pylons-new", bin, 0o755); err != nil {
+		if err := atomicWrite(dst+".pylos-new", bin, 0o755); err != nil {
 			return res, err
 		}
-		if err := os.Rename(dst+".pylons-new", dst); err != nil {
+		if err := os.Rename(dst+".pylos-new", dst); err != nil {
 			return res, err
 		}
 	}
-	_ = os.Remove(filepath.Join(kbRoot, "_pylons-backup", "latest"))
+	_ = os.Remove(filepath.Join(kbRoot, "_pylos-backup", "latest"))
 	return res, nil
 }
 
@@ -501,7 +501,7 @@ func backupFileWithMeta(kbRoot, backupRoot, rel string) (string, os.FileMode, er
 }
 
 func atomicWrite(dst string, data []byte, mode os.FileMode) error {
-	tmp, err := os.CreateTemp(filepath.Dir(dst), ".pylon-update-*")
+	tmp, err := os.CreateTemp(filepath.Dir(dst), ".pylos-update-*")
 	if err != nil {
 		return err
 	}

@@ -24,7 +24,7 @@ owners: [Team]
 artifact: "PR #12"
 links:
   - "../packages/pkg-a.md"
-  - "pylon://conventions/conv-b.md"
+  - "pylos://conventions/conv-b.md"
 description: d
 tags: []
 ---
@@ -57,8 +57,8 @@ See [Pkg A](../packages/pkg-a.md#api) and [Conv B](../conventions/conv-b.md).
 	if !strings.Contains(got, `"../../packages/pkg-a.md"`) {
 		t.Errorf("frontmatter link not rebased:\n%s", got)
 	}
-	if !strings.Contains(got, `"pylon://conventions/conv-b.md"`) {
-		t.Errorf("pylon:// link should stay unchanged:\n%s", got)
+	if !strings.Contains(got, `"pylos://conventions/conv-b.md"`) {
+		t.Errorf("pylos:// link should stay unchanged:\n%s", got)
 	}
 	if !strings.Contains(got, `[Pkg A](../../packages/pkg-a.md#api)`) {
 		t.Errorf("body link with fragment not rebased:\n%s", got)

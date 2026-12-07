@@ -40,16 +40,29 @@ flat2() { # RULE1 FILE1 RULE2 FILE2 -> two-finding JSON array
 # old-exit3: refuses every ledger (the structural-rename old release)
 mkfake "$tmp/old-exit3" 3 '[]'
 
-# old-skip-pylon: refuses only the pylon/ ledger (the partial-skip case)
+# old-pylon-era: parses --pylon only (the 1.1.0-1.2.x releases); the
+# probe must land on the middle shape.
 {
 	echo '#!/usr/bin/env bash'
 	echo 'dir=""; prev=""'
 	echo 'for a in "$@"; do if [ "$prev" = "--pylon" ]; then dir="$a"; fi; prev="$a"; done'
-	echo 'if [ "$dir" = "pylon" ]; then exit 3; fi'
+	echo 'if [ -z "$dir" ]; then echo "unknown flag" >&2; exit 2; fi'
 	echo "printf '%s\\n' '$(flat "$doc_rule" decisions/old.md)'"
 	echo 'exit 0'
-} > "$tmp/old-skip-pylon"
-chmod +x "$tmp/old-skip-pylon"
+} > "$tmp/old-pylon-era"
+chmod +x "$tmp/old-pylon-era"
+
+# old-skip-pylos: refuses only the pylos/ ledger (the partial-skip case)
+{
+	echo '#!/usr/bin/env bash'
+	echo 'dir=""; prev=""; ok=0'
+	echo 'for a in "$@"; do if [ "$prev" = "--pylos" ]; then dir="$a"; ok=1; fi; prev="$a"; done'
+	echo 'if [ "$ok" != 1 ]; then echo "unknown flag" >&2; exit 2; fi'
+	echo 'if [ "$dir" = "pylos" ]; then exit 3; fi'
+	echo "printf '%s\\n' '$(flat "$doc_rule" decisions/old.md)'"
+	echo 'exit 0'
+} > "$tmp/old-skip-pylos"
+chmod +x "$tmp/old-skip-pylos"
 
 mkfake "$tmp/old-a" 0 "$(flat PYLON001 docs/a.md)"
 mkfake "$tmp/new-b" 0 "$(flat PYLON002 docs/b.md)"
@@ -81,6 +94,9 @@ expect() {
 expect "identical answers pass" 0 "release parity ok: no answer changed" \
 	"$tmp/old-doc" "$tmp/new-same-doc"
 
+expect "pylon-era old release parses" 0 "release parity ok: no answer changed" \
+	"$tmp/old-pylon-era" "$tmp/new-same-doc"
+
 expect "undocumented change fails" 1 "does not name changed rule(s)" \
 	"$tmp/old-a" "$tmp/new-b"
 
@@ -88,35 +104,35 @@ expect "undocumented change fails" 1 "does not name changed rule(s)" \
 expect "documented change passes" 0 "changes documented in the ${ver} CHANGELOG entry" \
 	"$tmp/old-doc" "$tmp/new-doc"
 
-# pylon/ answers change while examples/ledger stays clean: the shared
-# diff must keep the pylon findings (a per-corpus overwrite here would
+# pylos/ answers change while examples/ledger stays clean: the shared
+# diff must keep the pylos findings (a per-corpus overwrite here would
 # falsely pass the gate)
 {
 	echo '#!/usr/bin/env bash'
 	echo 'dir=""; prev=""'
-	echo 'for a in "$@"; do if [ "$prev" = "--pylon" ]; then dir="$a"; fi; prev="$a"; done'
-	echo 'if [ "$dir" = "pylon" ]; then'
+	echo 'for a in "$@"; do if [ "$prev" = "--pylos" ]; then dir="$a"; fi; prev="$a"; done'
+	echo 'if [ "$dir" = "pylos" ]; then'
 	echo "  printf '%s\\n' '$(flat2 "$doc_rule" docs/a.md PYLON001 docs/b.md)'"
 	echo 'else'
 	echo "  printf '%s\\n' '$(flat "$doc_rule" docs/a.md)'"
 	echo 'fi'
 	echo 'exit 0'
-} > "$tmp/new-split-pylon"
-chmod +x "$tmp/new-split-pylon"
+} > "$tmp/new-split-pylos"
+chmod +x "$tmp/new-split-pylos"
 
 expect "corpus disagreement is caught" 1 "does not name changed rule(s)" \
-	"$tmp/old-doc" "$tmp/new-split-pylon"
+	"$tmp/old-doc" "$tmp/new-split-pylos"
 
-# The old binary refuses pylon/ but reads the example ledger: the
+# The old binary refuses pylos/ but reads the example ledger: the
 # product-ledger skip must fail closed unless waived.
-expect "partial skip fails closed" 1 "pylon/ could not be compared" \
-	"$tmp/old-skip-pylon" "$tmp/new-same-doc"
+expect "partial skip fails closed" 1 "pylos/ could not be compared" \
+	"$tmp/old-skip-pylos" "$tmp/new-same-doc"
 expect "partial skip accepts the version-tied waiver" 0 "product-ledger skip waived" \
-	"$tmp/old-skip-pylon" "$tmp/new-same-doc" "PYLOS_PARITY_SKIP=${ver}"
+	"$tmp/old-skip-pylos" "$tmp/new-same-doc" "PYLOS_PARITY_SKIP=${ver}"
 
 # A waiver pinned to another version must waive nothing.
-expect "wrong-version waiver is ignored" 1 "pylon/ could not be compared" \
-	"$tmp/old-skip-pylon" "$tmp/new-same-doc" "PYLOS_PARITY_SKIP=9.9.9"
+expect "wrong-version waiver is ignored" 1 "pylos/ could not be compared" \
+	"$tmp/old-skip-pylos" "$tmp/new-same-doc" "PYLOS_PARITY_SKIP=9.9.9"
 
 # Nothing comparable at all: fail closed, waiver is the only exit.
 expect "total skip fails closed" 1 "no corpus comparable" \

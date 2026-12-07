@@ -8,7 +8,7 @@ import (
 // rustfmt wraps long tuple patterns and puts the value on its own line;
 // both shapes are canonical rust and must extract instead of failing.
 func TestRustWrappedTupleAndRHSArmsExtract(t *testing.T) {
-	src := "// pylon:machine order\n" + `match ev {
+	src := "// pylos:machine order\n" + `match ev {
     (
         OrderState::Pending,
         OrderEvent::Pay,
@@ -57,7 +57,7 @@ pub enum OrderState {
 // PHP transitions carry trailing comments; a comment holding => must
 // never make the entry unparseable.
 func TestPhpTrailingCommentExtracts(t *testing.T) {
-	src := "<?php\nclass OrderMachine {\n\t// pylon:machine order\n\tpublic const MAP = [\n\t\t'pending' => [\n\t\t\t'pay' => 'paid',\n\t\t],\n\t\t'paid' => [\n\t\t\t'ship' => 'done', // pending => done\n\t\t],\n\t];\n}\n"
+	src := "<?php\nclass OrderMachine {\n\t// pylos:machine order\n\tpublic const MAP = [\n\t\t'pending' => [\n\t\t\t'pay' => 'paid',\n\t\t],\n\t\t'paid' => [\n\t\t\t'ship' => 'done', // pending => done\n\t\t],\n\t];\n}\n"
 	trs, err := extractPhpTransitions(src, "order")
 	if err != nil {
 		t.Fatalf("extract: %v", err)
@@ -70,7 +70,7 @@ func TestPhpTrailingCommentExtracts(t *testing.T) {
 // Go states may be raw-string literals; both extraction sides must read
 // the same token or the comparison always mismatches.
 func TestGoRawStringStatesMatch(t *testing.T) {
-	src := "package s\n\ntype State string\n\ntype Event string\n\nconst (\n\tStateNew State = `new`\n\tStateRun State = `run`\n)\n\nconst (\n\tEventGo Event = `go`\n)\n\n// pylon:machine t\nvar transitions = map[State]map[Event]State{\n\tStateNew: {EventGo: StateRun},\n}\n"
+	src := "package s\n\ntype State string\n\ntype Event string\n\nconst (\n\tStateNew State = `new`\n\tStateRun State = `run`\n)\n\nconst (\n\tEventGo Event = `go`\n)\n\n// pylos:machine t\nvar transitions = map[State]map[Event]State{\n\tStateNew: {EventGo: StateRun},\n}\n"
 	trs, err := extractGoTransitions(src, "t")
 	if err != nil {
 		t.Fatalf("extract: %v", err)
@@ -163,7 +163,7 @@ func TestRustApostropheNearEnumIsInert(t *testing.T) {
 // bindings, not states: (s, e) => Err(...) is a catch-all and must
 // fall through instead of extracting a phantom triple.
 func TestRustTupleBindingsFallThrough(t *testing.T) {
-	src := "// pylon:machine sync\nimpl SyncState {\n    fn next(&self, e: Event) -> SyncState {\n        match (self, e) {\n            (State::Idle, Event::Pull) => State::Pulling,\n            (s, e) => Err(format!(\"x\")),\n            (other, ev) => Ok(other),\n            (s, _) => Err(no),\n            _ => State::Idle,\n        }\n    }\n}\n"
+	src := "// pylos:machine sync\nimpl SyncState {\n    fn next(&self, e: Event) -> SyncState {\n        match (self, e) {\n            (State::Idle, Event::Pull) => State::Pulling,\n            (s, e) => Err(format!(\"x\")),\n            (other, ev) => Ok(other),\n            (s, _) => Err(no),\n            _ => State::Idle,\n        }\n    }\n}\n"
 	trs, err := extractRustTransitions(src, "sync")
 	if err != nil {
 		t.Fatalf("binding arms must fall through: %v", err)

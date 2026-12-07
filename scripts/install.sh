@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# One-time Pylos installer: places a working pylon in ./pylon (or
-# the directory you name), with the pylon binary and its own git
+# One-time Pylos installer: places a working pylos in ./pylos (or
+# the directory you name), with the pylos binary and its own git
 # repository.
 #
 #   curl -fsSL https://raw.githubusercontent.com/EstebanForge/Pylos/main/scripts/install.sh | bash
@@ -11,10 +11,10 @@
 #   curl -fsSL ... | bash -s -- --bin-only .          # binary only, into an existing directory
 #
 # Run from a file (bash install.sh) the installer asks for the ledger
-# folder name, default pylon. A piped install takes the default or
+# folder name, default pylos. A piped install takes the default or
 # the positional argument without a prompt. A fresh install creates
 # the ledger with its own remote-less git repository; an install over
-# an existing pylon updates it in place and never touches user files.
+# an existing pylos updates it in place and never touches user files.
 #
 # --bin-only places bin/pylos (with its license files) into an
 # existing directory and nothing else: no scaffolding, no git, no
@@ -41,11 +41,11 @@ main() {
 		# Ask for the ledger folder name. A piped install (curl | bash)
 		# has the script on stdin, so -t 0 is false there and the
 		# default applies without a prompt.
-		printf 'pylos-install: ledger folder name [pylon]: '
+		printf 'pylos-install: ledger folder name [pylos]: '
 		IFS= read -r answer || answer=""
-		DEST="${answer:-pylon}"
+		DEST="${answer:-pylos}"
 	else
-		DEST="${1:-pylon}"
+		DEST="${1:-pylos}"
 	fi
 	log() { printf 'pylos-install: %s\n' "$*"; }
 	die() { printf 'pylos-install: %s\n' "$*" >&2; exit 1; }
@@ -174,8 +174,8 @@ main() {
 		printf -v q '%q' "$DEST"
 		log "binary installed at $DEST/bin/pylos"
 		log "next steps:"
-		log "  1. write manifests/pylon.yaml in $q (see the README)"
-		log "  2. $DEST/bin/pylos install --pylon $DEST"
+		log "  1. write manifests/pylos.yaml in $q (see the README)"
+		log "  2. $DEST/bin/pylos install --pylos $DEST"
 		log "  3. consider adding bin/ to .gitignore"
 		log "done"
 		return 0
@@ -189,14 +189,14 @@ main() {
 	# --- target: fresh install or in-place update -----------------------
 	printf -v q '%q' "$DEST"
 	printf -v q2 '%q' "$DEST"
-	if [ -d "$DEST" ] && [ -f "$DEST/manifests/pylon.yaml" ]; then
-		# An installed pylon: hand the staged release to the NEW binary.
+	if [ -d "$DEST" ] && [ -f "$DEST/manifests/pylos.yaml" ]; then
+		# An installed pylos: hand the staged release to the NEW binary.
 		# self-update never touches user files; it three-ways every
-		# product file, backs up what it replaces under _pylons-backup,
-		# and leaves your edits as .pylons-new copies for review.
-		log "existing pylon at $DEST; updating in place"
+		# product file, backs up what it replaces under _pylos-backup,
+		# and leaves your edits as .pylos-new copies for review.
+		log "existing pylos at $DEST; updating in place"
 		update_exit=0
-		"$work/stage/bin/pylos" self-update --from "$work/stage" --pylon "$DEST" || update_exit=$?
+		"$work/stage/bin/pylos" self-update --from "$work/stage" --pylos "$DEST" || update_exit=$?
 		case "$update_exit" in
 			0)
 				log "update applied; review with: cd $q2 && git status"
@@ -205,20 +205,20 @@ main() {
 				# Drift is the three-way mechanism working: your edits
 				# were kept and the new copies sit beside them. Rerunning
 				# converges once the release is recorded.
-				log "update applied with kept edits; review the .pylons-new copies, merge or remove each, then rerun this installer to finish"
+				log "update applied with kept edits; review the .pylos-new copies, merge or remove each, then rerun this installer to finish"
 				;;
 			*)
-				die "self-update failed; inspect $DEST for .pylons-new copies, resolve each one, then rerun this installer"
+				die "self-update failed; inspect $DEST for .pylos-new copies, resolve each one, then rerun this installer"
 				;;
 		esac
 		log "done"
 		return 0
 	fi
 	# An existing repository inside the target is never touched: a
-	# folder holding a repo but no pylon.yaml is someone's work, not
+	# folder holding a repo but no pylos.yaml is someone's work, not
 	# a fresh install.
-	[ -e "$DEST/.git" ] && die "$DEST already holds a git repository and does not look like a pylon (no manifests/pylon.yaml); refusing to touch it"
-	[ -e "$DEST" ] && die "$DEST already exists and does not look like a pylon (no manifests/pylon.yaml); remove it or pass another directory"
+	[ -e "$DEST/.git" ] && die "$DEST already holds a git repository and does not look like a pylos (no manifests/pylos.yaml); refusing to touch it"
+	[ -e "$DEST" ] && die "$DEST already exists and does not look like a pylos (no manifests/pylos.yaml); remove it or pass another directory"
 	# Rename the whole stage dir: no pre-created target to conflict with,
 	# and a failure above this line leaves nothing on disk.
 	mv "$work/stage" "$DEST"
@@ -230,28 +230,28 @@ main() {
 	if command -v git >/dev/null 2>&1; then
 		if (cd "$DEST" && git init -q -b main 2>/dev/null || { git init -q && git symbolic-ref HEAD refs/heads/main; }); then
 			log "initialized a fresh git repository in $DEST (no remote)"
-			if (cd "$DEST" && ./bin/pylos install --pylon .); then
+			if (cd "$DEST" && ./bin/pylos install --pylos .); then
 				log "gate hooks wired"
 			else
-				log "hooks not wired; run: cd $q && ./bin/pylos install --pylon ."
+				log "hooks not wired; run: cd $q && ./bin/pylos install --pylos ."
 			fi
 			# Scaffolders commit: an untracked skeleton tracks nothing.
-			if commit_err="$(cd "$DEST" && git add -A && git commit -qm "chore: scaffold pylon" 2>&1)"; then
+			if commit_err="$(cd "$DEST" && git add -A && git commit -qm "chore: scaffold pylos" 2>&1)"; then
 				log "initial commit created"
 			else
 				log "initial commit failed: $commit_err"
-				log "if git identity is missing: cd $q && git config user.name <name> && git config user.email <email> && git add -A && git commit -m 'chore: scaffold pylon'"
+				log "if git identity is missing: cd $q && git config user.name <name> && git config user.email <email> && git add -A && git commit -m 'chore: scaffold pylos'"
 			fi
 		else
-			log "git init failed; run it later: cd $q && git init && ./bin/pylos install --pylon ."
+			log "git init failed; run it later: cd $q && git init && ./bin/pylos install --pylos ."
 		fi
 	else
-		log "git not found; run: cd $q && git init && ./bin/pylos install --pylon ."
+		log "git not found; run: cd $q && git init && ./bin/pylos install --pylos ."
 	fi
 
 	log "installed $VERSION in $DEST/"
 	log "next steps:"
-	log "  1. cd $q and register your code repositories in manifests/pylon.yaml"
+	log "  1. cd $q and register your code repositories in manifests/pylos.yaml"
 	log "  2. ./bin/pylos --help"
 }
 # Sourced callers (tests, mirrors) may pre-define the fetch surface;

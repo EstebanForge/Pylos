@@ -12,7 +12,7 @@ import (
 
 // Canonical homes for every word the vocabulary mirror carries. The
 // mirror (manifests/vocabulary.json) is generated from these tables by
-// `pylon manifest vocabulary`; the binary stays the enforced truth and
+// `pylos manifest vocabulary`; the binary stays the enforced truth and
 // the pre-push gate fails when the mirror drifts from here.
 
 // protectedOwnerSeverities declares the protected: owner vocabulary
@@ -126,9 +126,9 @@ var statusTransitions = map[string]map[string][]string{
 }
 
 const (
-	vocabularyID          = "https://pylons.local/schemas/vocabulary.json"
+	vocabularyID          = "https://pylos.local/schemas/vocabulary.json"
 	vocabularyVersion     = 1
-	vocabularyTitle       = "Pylons closed frontmatter vocabulary"
+	vocabularyTitle       = "Pylos closed frontmatter vocabulary"
 	vocabularyDescription = "The closed value sets Pylons frontmatter fields accept. Status values are enforced by the lint engine (PYLON008); the other sets are conventions, with PYLON041 validating the post-mortem tokens."
 )
 

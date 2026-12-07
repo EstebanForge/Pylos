@@ -38,7 +38,7 @@ func newReleaseSurfaceFixture(t *testing.T, planDoc string) releaseSurfaceFixtur
 	shell("git", "-C", repo, "tag", "0.1.0")
 	shell("git", "-C", repo, "remote", "add", "origin", repo)
 	shell("git", "-C", repo, "update-ref", "refs/remotes/origin/main", "HEAD")
-	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nprojects:\n  app:\n    path: "+repo+"\n    ref: main\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylos.yaml"), "version: 1\nprojects:\n  app:\n    path: "+repo+"\n    ref: main\n")
 	mustWrite(t, filepath.Join(kb, "plans/feature-api.md"), planDoc)
 	return releaseSurfaceFixture{repo: repo, kb: kb, deploy: deploy, lockDir: deploy}
 }
@@ -202,7 +202,7 @@ func TestReleaseSurfaceSubdirProject(t *testing.T) {
 	shell("git", "-C", repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "feat: base")
 	shell("git", "-C", repo, "tag", "0.1.0")
 	kb := t.TempDir()
-	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nprojects:\n  app:\n    path: "+proj+"\n    ref: main\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylos.yaml"), "version: 1\nprojects:\n  app:\n    path: "+proj+"\n    ref: main\n")
 	mustWrite(t, filepath.Join(kb, "plans/feature-api.md"), "---\ntitle: \"API\"\ntype: plan\nstatus: accepted\ncomponents: [app]\nticket: [T-1]\ncontract:\n  stable:\n    - kind: symbol\n      id: repo://app/svc.go::Process\n---\n\n# API\n")
 	deploy := filepath.Join(t.TempDir(), "deploy")
 	if err := os.MkdirAll(deploy, 0o755); err != nil {

@@ -57,15 +57,15 @@ var zoneBlurbs = map[string]string{
 }
 
 // Run inspects kbRoot and returns findings. It never writes. A missing
-// or invalid pylon.yaml is reported, not fatal: the other structural
+// or invalid pylos.yaml is reported, not fatal: the other structural
 // checks still have something to say.
 func Run(kbRoot string) ([]Finding, error) {
 	var fs []Finding
 	cfg, cfgErr := config.Load(kbRoot)
 	if cfgErr != nil {
 		fs = append(fs, Finding{
-			ID: "DOCTOR005", Severity: "error", File: "manifests/pylon.yaml",
-			Message: fmt.Sprintf("pylon.yaml unreadable or invalid: %v", cfgErr),
+			ID: "DOCTOR005", Severity: "error", File: "manifests/pylos.yaml",
+			Message: fmt.Sprintf("pylos.yaml unreadable or invalid: %v", cfgErr),
 			Fix:     "repair the yaml by hand; doctor cannot guess your configuration",
 		})
 	}
@@ -129,7 +129,7 @@ func Fix(kbRoot string) ([]string, error) {
 		if _, err := install.EnsureHooks(kbRoot, len(byID["DOCTOR008"]) > 0); err != nil {
 			fail("hook wiring", err)
 		} else {
-			fixed = append(fixed, "hooks wired or repaired via pylon install")
+			fixed = append(fixed, "hooks wired or repaired via pylos install")
 		}
 	}
 	for _, f := range byID["DOCTOR009"] {
@@ -143,11 +143,11 @@ func Fix(kbRoot string) ([]string, error) {
 		}
 		fixed = append(fixed, fmt.Sprintf("%s: made %s executable", f.ID, f.File))
 	}
-	// With an unreadable pylon.yaml the generate opt-out cannot be
+	// With an unreadable pylos.yaml the generate opt-out cannot be
 	// read, so regenerating could stomp manifests handed to foreign
 	// tooling.
 	if len(byID["DOCTOR010"]) > 0 && cfgErr != nil {
-		failures = append(failures, "repair manifests skipped: pylon.yaml is unreadable, so the generate opt-out cannot be checked; fix the yaml first")
+		failures = append(failures, "repair manifests skipped: pylos.yaml is unreadable, so the generate opt-out cannot be checked; fix the yaml first")
 	} else {
 		for _, f := range byID["DOCTOR010"] {
 			if err := regenerateManifest(kbRoot, f.File); err != nil {
@@ -242,7 +242,7 @@ func checkKeepers(kbRoot string, cfg config.Config, cfgErr error) []Finding {
 	return fs
 }
 
-// pathExcluded reports whether a pylon.yaml exclude glob covers rel;
+// pathExcluded reports whether a pylos.yaml exclude glob covers rel;
 // excluded paths are silent by design on every surface, including
 // doctor's structural expectations.
 func pathExcluded(cfg config.Config, rel string) bool {
@@ -313,7 +313,7 @@ func checkProjects(kbRoot string, cfg config.Config, cfgErr error) []Finding {
 		}
 		if _, err := os.Stat(path); err != nil {
 			fs = append(fs, Finding{
-				ID: "DOCTOR006", Severity: "warning", File: "manifests/pylon.yaml",
+				ID: "DOCTOR006", Severity: "warning", File: "manifests/pylos.yaml",
 				Message: fmt.Sprintf("project %s registers %q, which does not exist on disk; repo:// links into it cannot resolve", name, pc.Path),
 				Fix:     "check out the project or fix the registered path; doctor cannot decide for you",
 			})
@@ -331,14 +331,14 @@ func checkHooks(kbRoot string) []Finding {
 		return []Finding{{
 			ID: "DOCTOR008", Severity: "info", File: st.RepoRoot,
 			Message: "ledger sits inside the repo rooted at " + st.RepoRoot + "; gate hooks belong to that repo",
-			Fix:     "run pylon install at the repository root, or leave the gates to the parent checkout",
+			Fix:     "run pylos install at the repository root, or leave the gates to the parent checkout",
 		}}
 	}
 	if st.HooksPath != "" && st.HooksPath != ".githooks" {
 		return []Finding{{
 			ID: "DOCTOR008", Severity: "warning",
 			Message: fmt.Sprintf("core.hooksPath points at %q, owned by another tool; the gates may not run", st.HooksPath),
-			Fix:     "decide which owner wins, then run pylon install --force to take it back",
+			Fix:     "decide which owner wins, then run pylos install --force to take it back",
 		}}
 	}
 	var fs []Finding
@@ -346,7 +346,7 @@ func checkHooks(kbRoot string) []Finding {
 		fs = append(fs, Finding{
 			ID: "DOCTOR007", Severity: "error", Fixable: true,
 			Message: fmt.Sprintf("gate hooks missing from .githooks: %s", strings.Join(st.Missing, ", ")),
-			Fix:     "doctor --fix runs pylon install to write them",
+			Fix:     "doctor --fix runs pylos install to write them",
 		})
 	}
 	if len(st.Drifted) > 0 {
@@ -443,7 +443,7 @@ func checkGeneratedManifests(kbRoot string, cfg config.Config, cfgErr error) []F
 			fs = append(fs, Finding{
 				ID: "DOCTOR010", Severity: "warning", File: rel, Fixable: true,
 				Message: fmt.Sprintf("generated manifest %s is stale against current ledger state", rel),
-				Fix:     "doctor --fix regenerates it, or run pylon manifest " + kind,
+				Fix:     "doctor --fix regenerates it, or run pylos manifest " + kind,
 			})
 		}
 	}
@@ -456,14 +456,14 @@ func checkProductRecord(kbRoot string) []Finding {
 		return []Finding{{
 			ID: "DOCTOR011", Severity: "warning", File: "manifests/product.json",
 			Message: "no product record; until one exists, self-update treats every product file as drifted",
-			Fix:     "run pylon self-update once (or reinstall); bootstrapping the record from disk would mislabel your edits as release state",
+			Fix:     "run pylos self-update once (or reinstall); bootstrapping the record from disk would mislabel your edits as release state",
 		}}
 	}
 	if _, err := install.ReadProductManifest(path); err != nil {
 		return []Finding{{
 			ID: "DOCTOR011", Severity: "warning", File: "manifests/product.json",
 			Message: fmt.Sprintf("product record unreadable: %v", err),
-			Fix:     "delete it and run pylon self-update once, or reinstall; the next update rewrites the record from the applied release",
+			Fix:     "delete it and run pylos self-update once, or reinstall; the next update rewrites the record from the applied release",
 		}}
 	}
 	return nil
@@ -491,8 +491,8 @@ func checkBaseline(kbRoot string) []Finding {
 	if m.Version > 1 {
 		return []Finding{{
 			ID: "DOCTOR012", Severity: "error", File: "manifests/baseline.json",
-			Message: fmt.Sprintf("baseline.json is version %d, written by a newer engine; this pylon cannot interpret it", m.Version),
-			Fix:     "update pylon to at least that version; doctor must not downgrade the record",
+			Message: fmt.Sprintf("baseline.json is version %d, written by a newer engine; this pylos cannot interpret it", m.Version),
+			Fix:     "update pylos to at least that version; doctor must not downgrade the record",
 		}}
 	}
 	if m.Version != 1 {
@@ -521,7 +521,7 @@ created: %s
 updated: %s
 ---
 
-%s. This entry doc was written by pylon doctor --fix; describe the zone here.
+%s. This entry doc was written by pylos doctor --fix; describe the zone here.
 `, strings.ToUpper(zone[:1])+zone[1:], time.Now().Format("2006-01-02"), time.Now().Format("2006-01-02"), blurb)
 	path := filepath.Join(kbRoot, filepath.FromSlash(rel))
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
@@ -589,7 +589,7 @@ func checkCorpusSize(kbRoot string, cfg config.Config, cfgErr error) []Finding {
 				relDir = filepath.ToSlash(relDir)
 				if !strings.Contains(relDir, "/") {
 					switch relDir {
-					case ".git", "cli", "bin", "templates", "manifests", "protocols", "extensions", "pylon-docs":
+					case ".git", "cli", "bin", "templates", "manifests", "protocols", "extensions", "pylos-docs":
 						return filepath.SkipDir
 					}
 				}

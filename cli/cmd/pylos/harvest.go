@@ -17,7 +17,7 @@ import (
 // the reviewable patch and a maintainer applies it by hand.
 func cmdHarvest(kbRoot, diffPath, metaPath string) int {
 	if diffPath == "" {
-		fmt.Fprintln(os.Stderr, "pylon: harvest pr requires --diff <file|->")
+		fmt.Fprintln(os.Stderr, "pylos: harvest pr requires --diff <file|->")
 		return 2
 	}
 	diff, err := readAnnotationInput(diffPath)
@@ -25,20 +25,20 @@ func cmdHarvest(kbRoot, diffPath, metaPath string) int {
 		if strings.Contains(err.Error(), "exceeds") {
 			err = fmt.Errorf("%w; split the merge or harvest the diff in parts", err)
 		}
-		fmt.Fprintf(os.Stderr, "pylon: harvest: %v\n", err)
+		fmt.Fprintf(os.Stderr, "pylos: harvest: %v\n", err)
 		return 2
 	}
 	var meta []byte
 	if metaPath != "" {
 		meta, err = readAnnotationInput(metaPath)
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "pylon: harvest: %v\n", err)
+			fmt.Fprintf(os.Stderr, "pylos: harvest: %v\n", err)
 			return 2
 		}
 	}
 	rep, err := rules.HarvestPR(kbRoot, diff, meta)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "pylon: harvest: %v\n", err)
+		fmt.Fprintf(os.Stderr, "pylos: harvest: %v\n", err)
 		return 2
 	}
 	fmt.Print(renderHarvest(rep))

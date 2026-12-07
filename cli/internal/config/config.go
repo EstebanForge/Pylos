@@ -15,7 +15,7 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-// Extension names become pylon-ext-<name> binaries; slashes or dots would
+// Extension names become pylos-ext-<name> binaries; slashes or dots would
 // escape extDir or dodge PATH lookup.
 var extensionNameRe = regexp.MustCompile(`^[a-z0-9][a-z0-9_-]*$`)
 
@@ -24,13 +24,13 @@ var extensionNameRe = regexp.MustCompile(`^[a-z0-9][a-z0-9_-]*$`)
 // link checker handles directly.
 var schemeNameRe = regexp.MustCompile(`^[a-z][a-z0-9+.\-]*$`)
 
-var reservedSchemes = []string{"repo", "pylon", "http", "https", "mailto", "file"}
+var reservedSchemes = []string{"repo", "pylos", "http", "https", "mailto", "file"}
 
 // decisionPrefixRe is the accepted-decision filename prefix grammar:
 // one to four uppercase letters.
 var decisionPrefixRe = regexp.MustCompile(`^[A-Z]{1,4}$`)
 
-// Config holds the parsed pylon.yaml registry.
+// Config holds the parsed pylos.yaml registry.
 type Config struct {
 	Version             int               `yaml:"version"`
 	Extensions          []string          `yaml:"extensions"`
@@ -42,7 +42,7 @@ type Config struct {
 	StrictProofs        bool              `yaml:"strict_proofs"`
 	RequireRollbackNote bool              `yaml:"require_rollback_note"`
 	// Receipts opts the ledger into the serve-time audit trail at
-	// _pylon/receipt.jsonl. Ledger-scoped: the trail exists no matter
+	// _pylos/receipt.jsonl. Ledger-scoped: the trail exists no matter
 	// which machine served.
 	Receipts bool `yaml:"receipts"`
 	// DecisionPrefix names accepted-decision files: <prefix>NNNN-slug.md.
@@ -101,13 +101,13 @@ type ProjectConfig struct {
 	Parity     *ParityConfig `yaml:"parity"`
 }
 
-// Load reads manifests/pylon.yaml from root. A missing file returns a default config.
+// Load reads manifests/pylos.yaml from root. A missing file returns a default config.
 func Load(root string) (Config, error) {
 	cfg := Config{
 		Version:  1,
 		Projects: map[string]ProjectConfig{},
 	}
-	p := filepath.Join(root, "manifests", "pylon.yaml")
+	p := filepath.Join(root, "manifests", "pylos.yaml")
 	data, err := os.ReadFile(p)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
@@ -118,7 +118,7 @@ func Load(root string) (Config, error) {
 	return ParseBytes(data)
 }
 
-// ParseBytes decodes and validates a pylon.yaml document.
+// ParseBytes decodes and validates a pylos.yaml document.
 func ParseBytes(data []byte) (Config, error) {
 	cfg := Config{
 		Version:  1,
@@ -142,7 +142,7 @@ func ParseBytes(data []byte) (Config, error) {
 	}
 	for key := range generic {
 		if !known[key] {
-			return cfg, errors.New("unknown key " + key + " in manifests/pylon.yaml")
+			return cfg, errors.New("unknown key " + key + " in manifests/pylos.yaml")
 		}
 	}
 	if raw, ok := generic["parity"]; ok {
@@ -297,7 +297,7 @@ func (c Config) ProjectRef(alias string) string {
 	return c.Projects[alias].Ref
 }
 
-// knownConfigKeys is the closed knob surface of manifests/pylon.yaml.
+// knownConfigKeys is the closed knob surface of manifests/pylos.yaml.
 // closed_schema_test.go pins it to the Config struct tags.
 func knownConfigKeys() []string {
 	return []string{"version", "projects", "exclude", "no_verify", "strict_proofs", "require_rollback_note", "generate", "schemes", "extensions", "protocols", "parity", "receipts", "decision_prefix"}

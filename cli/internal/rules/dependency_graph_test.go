@@ -34,7 +34,7 @@ func newGraphFixture(t *testing.T, deps map[string]string) (kb string) {
 		entries += "  " + alias + ":\n    path: " + root + "\n    ref: main\n"
 	}
 	manifest := "version: 1\nextensions: [go]\nprojects:\n" + entries
-	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), manifest)
+	mustWrite(t, filepath.Join(kb, "manifests/pylos.yaml"), manifest)
 	for _, name := range []string{"a", "b", "c"} {
 		var depsYAML string
 		if d, ok := deps[name]; ok {
@@ -110,7 +110,7 @@ func TestDependencyGraphSiblingComponentsInternal(t *testing.T) {
 	}
 	mustWrite(t, filepath.Join(other, "go.mod"), "module example.com/other\n")
 	mustWrite(t, filepath.Join(other, "main.go"), "package other\n\nimport _ \"example.com/shared\"\n")
-	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"),
+	mustWrite(t, filepath.Join(kb, "manifests/pylos.yaml"),
 		"version: 1\nextensions: [go]\nprojects:\n  p1:\n    path: "+shared+"\n    ref: main\n  p2:\n    path: "+other+"\n    ref: main\n")
 	mustWrite(t, filepath.Join(kb, "packages/platform.md"),
 		"---\ntitle: \"Platform\"\ntype: package\nstatus: active\ntier: core\npackage: platform\ncomponents: [p1, p2]\ndepends_on: []\n---\n\n# Platform\n")
@@ -158,7 +158,7 @@ func TestDependencyGraphMultiOwnerAlias(t *testing.T) {
 	}
 	mustWrite(t, filepath.Join(app, "go.mod"), "module example.com/app\n")
 	mustWrite(t, filepath.Join(app, "main.go"), "package app\n\nimport _ \"example.com/xa\"\n")
-	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"),
+	mustWrite(t, filepath.Join(kb, "manifests/pylos.yaml"),
 		"version: 1\nextensions: [go]\nprojects:\n  app:\n    path: "+app+"\n    ref: main\n  xa:\n    path: "+xa+"\n    ref: main\n")
 	mkPkg := func(name string, comps, deps string) {
 		mustWrite(t, filepath.Join(kb, "packages/"+name+".md"),
@@ -195,7 +195,7 @@ func TestDependencyGraphWarningsDeduped(t *testing.T) {
 	mustWrite(t, filepath.Join(app, "go.mod"), "module example.com/app\n")
 	mustWrite(t, filepath.Join(app, "a.go"), "package app\n\nimport _ \"example.com/orphan\"\n")
 	mustWrite(t, filepath.Join(app, "b.go"), "package app\n\nimport _ \"example.com/orphan\"\n")
-	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"),
+	mustWrite(t, filepath.Join(kb, "manifests/pylos.yaml"),
 		"version: 1\nextensions: [go]\nprojects:\n  app:\n    path: "+app+"\n    ref: main\n  orphan:\n    path: "+orphan+"\n    ref: main\n")
 	mustWrite(t, filepath.Join(kb, "packages/app.md"),
 		"---\ntitle: \"App\"\ntype: package\nstatus: active\ntier: core\npackage: app\ncomponents: [app]\ndepends_on: []\n---\n\n# App\n")
@@ -224,7 +224,7 @@ func TestDependencyGraphUnscannableDepsWarnNotUnused(t *testing.T) {
 	}
 	mustWrite(t, filepath.Join(ghost, "go.mod"), "module example.com/ghost\n")
 	mustWrite(t, filepath.Join(ghost, "main.go"), "package ghost\n")
-	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"),
+	mustWrite(t, filepath.Join(kb, "manifests/pylos.yaml"),
 		"version: 1\nextensions: [go]\nprojects:\n  top:\n    path: "+leaf+"\n    ref: main\n")
 	mustWrite(t, filepath.Join(kb, "packages/top.md"),
 		"---\ntitle: \"Top\"\ntype: package\nstatus: active\ntier: core\npackage: top\ncomponents: [top]\ndepends_on: [hollow, phantom]\n---\n\n# Top\n")

@@ -8,7 +8,7 @@ import (
 
 // The product layer travels with the binary: init copies templates,
 // machine manifests, protocols, and the reference pages into the fresh
-// ledger so pylon new and the lint rules work from the first command.
+// ledger so pylos new and the lint rules work from the first command.
 func TestInitSeedsWorkingLedgerFromProductLayer(t *testing.T) {
 	src := t.TempDir()
 	mustWrite := func(rel, body string) {
@@ -21,13 +21,13 @@ func TestInitSeedsWorkingLedgerFromProductLayer(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	mustWrite("manifests/pylon.yaml", "version: 1\n")
+	mustWrite("manifests/pylos.yaml", "version: 1\n")
 	mustWrite("templates/quirk.md", "---\ntitle: quirk\n---\n")
 	mustWrite("manifests/vocabulary.json", "{}\n")
 	mustWrite("manifests/parity.json", "{}\n")
 	mustWrite("manifests/rules.json", "{}\n")
 	mustWrite("protocols/agent.md", "# loop\n")
-	mustWrite("pylon-docs/adopting.md", "# adopting\n")
+	mustWrite("pylos-docs/adopting.md", "# adopting\n")
 	mustWrite("extensions/_examples/README.md", "# examples\n")
 
 	restore := productLayerForInit
@@ -40,16 +40,16 @@ func TestInitSeedsWorkingLedgerFromProductLayer(t *testing.T) {
 	}
 	for _, rel := range []string{
 		"templates/quirk.md", "manifests/vocabulary.json", "manifests/parity.json",
-		"manifests/rules.json", "protocols/agent.md", "pylon-docs/adopting.md",
+		"manifests/rules.json", "protocols/agent.md", "pylos-docs/adopting.md",
 		"extensions/_examples/README.md",
 	} {
 		if _, err := os.Stat(filepath.Join(dest, filepath.FromSlash(rel))); err != nil {
 			t.Errorf("%s missing after init: %v", rel, err)
 		}
 	}
-	// The dogfood ledger's own pylon.yaml must never ride along.
-	if _, err := os.Stat(filepath.Join(dest, "manifests", "pylon.yaml")); err != nil {
-		t.Errorf("fresh pylon.yaml missing: %v", err)
+	// The dogfood ledger's own pylos.yaml must never ride along.
+	if _, err := os.Stat(filepath.Join(dest, "manifests", "pylos.yaml")); err != nil {
+		t.Errorf("fresh pylos.yaml missing: %v", err)
 	}
 }
 
@@ -62,8 +62,8 @@ func TestInitStillScaffoldsWithoutProductLayer(t *testing.T) {
 	if code := cmdInit(dest); code != 0 {
 		t.Fatalf("cmdInit exit = %d", code)
 	}
-	if _, err := os.Stat(filepath.Join(dest, "manifests", "pylon.yaml")); err != nil {
-		t.Errorf("pylon.yaml missing: %v", err)
+	if _, err := os.Stat(filepath.Join(dest, "manifests", "pylos.yaml")); err != nil {
+		t.Errorf("pylos.yaml missing: %v", err)
 	}
 }
 
@@ -72,7 +72,7 @@ func TestInitStillScaffoldsWithoutProductLayer(t *testing.T) {
 func TestInitRefusesDanglingSymlinkManifest(t *testing.T) {
 	dest := t.TempDir()
 	targets := t.TempDir()
-	link := filepath.Join(dest, "manifests", "pylon.yaml")
+	link := filepath.Join(dest, "manifests", "pylos.yaml")
 	if err := os.MkdirAll(filepath.Dir(link), 0o755); err != nil {
 		t.Fatal(err)
 	}

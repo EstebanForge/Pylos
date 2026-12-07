@@ -16,7 +16,7 @@ func TestPlanVerifiedByFilePointer(t *testing.T) {
 	mustWriteFile(t, filepath.Join(repo, "svc.php"), "<?php class Svc {}\n")
 	mustWriteFile(t, filepath.Join(qa, "tests", "routes.pest.php"), "<?php test('routes', function () {});\n")
 	mustWriteFile(t, filepath.Join(qa, "tests", "SvcTest.php"), "<?php class SvcTest {}\n")
-	mustWriteFile(t, filepath.Join(kb, "manifests", "pylon.yaml"),
+	mustWriteFile(t, filepath.Join(kb, "manifests", "pylos.yaml"),
 		"version: 1\nprojects:\n  app:\n    path: ../app\n  warden:\n    path: ../qa\n")
 	mustWriteFile(t, filepath.Join(kb, "plans", "AGENTS.md"), "# Plans\n")
 

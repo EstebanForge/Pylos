@@ -31,7 +31,7 @@ func gateFamilyBase(t *testing.T, kb string) {
 	if err := os.MkdirAll(filepath.Join(kb, "manifests"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylon.yaml"), []byte("version: 1\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylos.yaml"), []byte("version: 1\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	git := func(args ...string) {
@@ -143,7 +143,7 @@ func TestGateFamilyParity(t *testing.T) {
 				if err != nil {
 					t.Fatalf("git commit: %v: %s", err, out)
 				}
-				f, err := os.OpenFile(filepath.Join(kb, "manifests", "pylon.yaml"), os.O_APPEND|os.O_WRONLY, 0o644)
+				f, err := os.OpenFile(filepath.Join(kb, "manifests", "pylos.yaml"), os.O_APPEND|os.O_WRONLY, 0o644)
 				if err != nil {
 					t.Fatal(err)
 				}

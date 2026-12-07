@@ -50,7 +50,7 @@ func checkOrphanDocs(kbRoot string, docs []corpusDoc) []report.Finding {
 	for _, d := range docs {
 		scanLinksFrom(filepath.Dir(filepath.Join(kbRoot, filepath.FromSlash(d.rel))), d.content)
 		for _, l := range d.meta.Links {
-			if u, ok := resolve.ParseURI(l); ok && u.Scheme == "pylon" {
+			if u, ok := resolve.ParseURI(l); ok && u.Scheme == "pylos" {
 				linked[u.Path] = true
 			} else {
 				linked[strings.TrimPrefix(l, "./")] = true

@@ -24,7 +24,7 @@ func TestLintHonorsLedgerTemplateKeys(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write(filepath.Join("manifests", "pylon.yaml"), "version: 1\n")
+	write(filepath.Join("manifests", "pylos.yaml"), "version: 1\n")
 	write(filepath.Join("templates", "reference-custom.md"), "---\ntitle: Reference custom\ntype: reference\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-01-01\nowners: [Pylons]\nexperiment_key: true\n---\n\n# Reference custom\n\nBody.\n")
 	write(filepath.Join("packages", "kept.md"), "---\ntitle: Kept\ntype: reference\nstatus: active\npackage: kept\nexperiment_key: v\ncreated: 2026-01-01\nupdated: 2026-01-01\nowners: [Pylons]\ntags: []\n---\n\n# Kept\n\nBody.\n")
 

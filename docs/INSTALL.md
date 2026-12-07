@@ -8,16 +8,16 @@ updated: 2026-12-05
 
 # Installing and Setting Up Pylos
 
-Pylos has two parts: the pylon itself (a directory of Markdown, `manifests/pylon.yaml`, and gate hooks) and the `pylon` Go CLI binary.
+Pylos has two parts: the pylos itself (a directory of Markdown, `manifests/pylos.yaml`, and gate hooks) and the `pylos` Go CLI binary.
 
 ## 1. Prerequisites
 
-- One of: the one-line installer (needs `curl` or `wget`, plus `git`), Go 1.27+ to build `pylon` from `cli/`, or a release tarball from the [GitHub releases](https://github.com/EstebanForge/Pylos/releases).
+- One of: the one-line installer (needs `curl` or `wget`, plus `git`), Go 1.27+ to build `pylos` from `cli/`, or a release tarball from the [GitHub releases](https://github.com/EstebanForge/Pylos/releases).
 - Git (optional, used for `--changed` staged-file checks and `@branch` validation).
 
-## 2. Install the `pylon` CLI and a Pylon
+## 2. Install the `pylos` CLI and a Pylon
 
-The installer places a ready-to-use pylon in `./pylons`: the `pylon` binary in `bin/`, the skeleton, a fresh git repository, and wired gate hooks. It never writes outside that directory.
+The installer places a ready-to-use pylos in `./pylos`: the `pylos` binary in `bin/`, the skeleton, a fresh git repository, and wired gate hooks. It never writes outside that directory.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/EstebanForge/Pylos/main/scripts/install.sh | bash
@@ -43,16 +43,16 @@ ssh-keygen -Y verify -f allowed_signers -I pylons-release -n pylons-release -s c
 
 Rotating the signing key: generate a new ed25519 key (comment `pylons-release`), replace the `RELEASE_PUB` constant in `scripts/install.sh`, re-sign `checksums.txt` for every release that still needs installs, and upload the new `.sig` files.
 
-To install manually instead, download `pylons-X.Y.Z-<os>-<arch>.tar.gz` and `pylos-kb-X.Y.Z.tar.gz` from a release, unpack both into one directory, run `git init`, then `./bin/pylos install --pylon .`.
+To install manually instead, download `pylos-X.Y.Z-<os>-<arch>.tar.gz` and `pylos-kb-X.Y.Z.tar.gz` from a release, unpack both into one directory, run `git init`, then `./bin/pylos install --pylos .`.
 
-## 3. Build the `pylon` CLI from Source
+## 3. Build the `pylos` CLI from Source
 
-Build the binary into `pylon/bin/pylos` or install it onto your `PATH`:
+Build the binary into `pylos/bin/pylos` or install it onto your `PATH`:
 
 ```bash
 cd cli
 go test ./...
-go build -o ../pylon/bin/pylos ./cmd/pylos
+go build -o ../pylos/bin/pylos ./cmd/pylos
 ```
 
 To install globally on your `PATH`:
@@ -64,17 +64,17 @@ go install ./cmd/pylos
 
 ## 4. Initialize a Pylos Workspace
 
-If starting a fresh pylon, run:
+If starting a fresh pylos, run:
 
 ```bash
 pylos init /path/to/my-ledger
 ```
 
-If cloning this repository directly, `manifests/pylon.yaml`, `templates/`, `manifests/vocabulary.json`, and `protocols/` are already in place. Section 2's installer produces the same shape without the clone.
+If cloning this repository directly, `manifests/pylos.yaml`, `templates/`, `manifests/vocabulary.json`, and `protocols/` are already in place. Section 2's installer produces the same shape without the clone.
 
-## 5. Register Tracked Projects in `manifests/pylon.yaml`
+## 5. Register Tracked Projects in `manifests/pylos.yaml`
 
-Add each project or repository you want Pylos to track in `manifests/pylon.yaml`:
+Add each project or repository you want Pylos to track in `manifests/pylos.yaml`:
 
 ```yaml
 version: 1
@@ -102,7 +102,7 @@ The repo ships gate hooks in `.githooks/`. Enable them once per clone:
 
 The command is idempotent: it writes only missing hook scripts and reports what it kept. `pylos init` wires the same hooks automatically when it runs inside a git repository.
 
-The shipped hooks are thin shims: all gate logic lives in the compiled engine, so the shim files rarely change and `self-update` never needs to touch them. When `bin/pylos` is absent the shim falls back to whatever `pylon` is on your `PATH`, and that fallback has no version check: a stale PATH copy can run old gate logic, so keep `bin/pylos` present in the ledger you gate.
+The shipped hooks are thin shims: all gate logic lives in the compiled engine, so the shim files rarely change and `self-update` never needs to touch them. When `bin/pylos` is absent the shim falls back to whatever `pylos` is on your `PATH`, and that fallback has no version check: a stale PATH copy can run old gate logic, so keep `bin/pylos` present in the ledger you gate.
 
 If another tool owns your hooks, `pylos install` refuses instead of silently leaving you ungated. Two ways out:
 
@@ -119,4 +119,4 @@ In CI, run full corpus validation with:
 ./bin/pylos lint --format sarif
 ```
 
-To bring an existing pylon to a new release later, see [UPDATING.md](UPDATING.md).
+To bring an existing pylos to a new release later, see [UPDATING.md](UPDATING.md).

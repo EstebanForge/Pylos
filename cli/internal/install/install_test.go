@@ -168,11 +168,11 @@ func TestEnsureGitignoreIdempotent(t *testing.T) {
 		t.Fatalf("fresh ledger creates the gitignore: %q %v", note, err)
 	}
 	data, err := os.ReadFile(filepath.Join(dir, ".gitignore"))
-	if err != nil || strings.TrimSpace(string(data)) != "_pylon/" {
+	if err != nil || strings.TrimSpace(string(data)) != "_pylos/" {
 		t.Fatalf("created gitignore carries the receipt line: %q %v", data, err)
 	}
 	// An existing gitignore gains one line, and a rerun adds nothing.
-	extra := "# scratch\npylons-backup/\n"
+	extra := "# scratch\npylos-backup/\n"
 	if err := os.WriteFile(filepath.Join(dir, ".gitignore"), []byte(extra), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -183,7 +183,7 @@ func TestEnsureGitignoreIdempotent(t *testing.T) {
 		t.Fatalf("second run is a no-op: %q %v", note, err)
 	}
 	data, _ = os.ReadFile(filepath.Join(dir, ".gitignore"))
-	if strings.Count(string(data), "_pylon/") != 1 || !strings.Contains(string(data), "pylons-backup/") {
+	if strings.Count(string(data), "_pylos/") != 1 || !strings.Contains(string(data), "pylos-backup/") {
 		t.Fatalf("append preserves existing lines and stays single:\n%s", data)
 	}
 }

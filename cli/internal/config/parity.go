@@ -44,7 +44,7 @@ type ParityProfile struct {
 }
 
 // ParityConfig is the closed-schema parity spec. Unlike the lenient
-// rest of pylon.yaml, unknown keys here are hard errors: a typo can
+// rest of pylos.yaml, unknown keys here are hard errors: a typo can
 // never silently disable a check.
 type ParityConfig struct {
 	Version  int                      `yaml:"version"`

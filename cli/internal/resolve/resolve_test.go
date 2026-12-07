@@ -20,7 +20,7 @@ func TestParseURI(t *testing.T) {
 	}{
 		{"repo://core-api/cmd/main.go", "repo", "core-api", "", "cmd/main.go", true},
 		{"repo://core-api@feat-auth/cmd/main.go", "repo", "core-api", "feat-auth", "cmd/main.go", true},
-		{"pylon://plans/my-plan.md", "pylon", "", "", "plans/my-plan.md", true},
+		{"pylos://plans/my-plan.md", "pylos", "", "", "plans/my-plan.md", true},
 		{"repo://core-api/", "", "", "", "", false},
 		{"repo://core-api/../secret.go", "", "", "", "", false},
 		{"repo://core-api/cmd//main.go", "", "", "", "", false},
@@ -126,7 +126,7 @@ func TestDropInExtensionsOptIn(t *testing.T) {
 func TestExternalExecutableExtension(t *testing.T) {
 	proj := t.TempDir()
 	extDir := t.TempDir()
-	script := filepath.Join(extDir, "pylon-ext-custom")
+	script := filepath.Join(extDir, "pylos-ext-custom")
 	body := `#!/usr/bin/env sh
 read -r line
 case "$line" in
@@ -175,7 +175,7 @@ func TestMatchGlobAndTraversal(t *testing.T) {
 
 func TestListExtensionsBuiltinAndExternal(t *testing.T) {
 	extDir := t.TempDir()
-	script := filepath.Join(extDir, "pylon-ext-proto")
+	script := filepath.Join(extDir, "pylos-ext-proto")
 	if err := os.WriteFile(script, []byte("#!/usr/bin/env sh\necho '{}'\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}

@@ -16,10 +16,10 @@ func TestBypassCorpus(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	builtBin := filepath.Join(pwd, "..", "..", "..", "pylon", "bin", "pylos")
+	builtBin := filepath.Join(pwd, "..", "..", "..", "pylos", "bin", "pylos")
 	binBytes, err := os.ReadFile(builtBin)
 	if err != nil {
-		t.Fatalf("read built pylon binary: %v", err)
+		t.Fatalf("read built pylos binary: %v", err)
 	}
 
 	setupRepo := func(t *testing.T) (repo, remote string) {
@@ -51,7 +51,7 @@ func TestBypassCorpus(t *testing.T) {
 		if err := os.MkdirAll(filepath.Join(repo, "plans"), 0o755); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(filepath.Join(repo, "manifests", "pylon.yaml"), []byte("version: 1\n"), 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(repo, "manifests", "pylos.yaml"), []byte("version: 1\n"), 0o644); err != nil {
 			t.Fatal(err)
 		}
 		if err := os.WriteFile(filepath.Join(repo, "plans", "AGENTS.md"), []byte("---\ntitle: Plans\ntype: meta\nstatus: active\ncreated: 2026-12-01\nupdated: 2026-12-01\n---\n\n# Plans\n\nPlans live here.\n"), 0o644); err != nil {
@@ -60,7 +60,7 @@ func TestBypassCorpus(t *testing.T) {
 		if err := os.WriteFile(filepath.Join(repo, "README.md"), []byte("# Test Repo\n"), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(filepath.Join(repo, ".gitignore"), []byte("bin/\n_pylon/\n"), 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(repo, ".gitignore"), []byte("bin/\n_pylos/\n"), 0o644); err != nil {
 			t.Fatal(err)
 		}
 		if code, stdout, stderr := runInstalledPylon(t, repo, "manifest", "rules"); code != 0 {
@@ -116,10 +116,10 @@ func TestBypassCorpus(t *testing.T) {
 			name:       "commit --no-verify in allow mode passes with skipped trailer",
 			wantClosed: false,
 			run: func(t *testing.T, repo, _ string) (bool, string) {
-				if err := os.WriteFile(filepath.Join(repo, "manifests", "pylon.yaml"), []byte("version: 1\nno_verify: allow\n"), 0o644); err != nil {
+				if err := os.WriteFile(filepath.Join(repo, "manifests", "pylos.yaml"), []byte("version: 1\nno_verify: allow\n"), 0o644); err != nil {
 					t.Fatal(err)
 				}
-				runGitMust(t, repo, "add", "manifests/pylon.yaml")
+				runGitMust(t, repo, "add", "manifests/pylos.yaml")
 				runGitMust(t, repo, "commit", "-m", "allow no_verify")
 				if err := os.WriteFile(filepath.Join(repo, "README.md"), []byte("# Test Repo\n\nAllowed skip.\n"), 0o644); err != nil {
 					t.Fatal(err)
@@ -140,10 +140,10 @@ func TestBypassCorpus(t *testing.T) {
 			name:       "commit loosening no_verify from deny to allow with --no-verify is blocked",
 			wantClosed: true,
 			run: func(t *testing.T, repo, _ string) (bool, string) {
-				if err := os.WriteFile(filepath.Join(repo, "manifests", "pylon.yaml"), []byte("version: 1\nno_verify: allow\n"), 0o644); err != nil {
+				if err := os.WriteFile(filepath.Join(repo, "manifests", "pylos.yaml"), []byte("version: 1\nno_verify: allow\n"), 0o644); err != nil {
 					t.Fatal(err)
 				}
-				runGitMust(t, repo, "add", "manifests/pylon.yaml")
+				runGitMust(t, repo, "add", "manifests/pylos.yaml")
 				out, err := runGit(repo, "commit", "--no-verify", "-m", "loosen and skip")
 				return err != nil && strings.Contains(out, "--no-verify"), out
 			},
@@ -373,7 +373,7 @@ func runInstalledPylon(t *testing.T, repo string, args ...string) (int, string, 
 	if exitErr, ok := err.(*exec.ExitError); ok {
 		return exitErr.ExitCode(), stdout.String(), stderr.String()
 	}
-	t.Fatalf("exec pylon %v: %v", args, err)
+	t.Fatalf("exec pylos %v: %v", args, err)
 	return 0, "", ""
 }
 

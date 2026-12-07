@@ -53,7 +53,7 @@ func TestParitySqlEnumSchemaQualified(t *testing.T) {
 
 func TestParityDotHClaimFollowsBindingOrder(t *testing.T) {
 	kbBoth, root1 := newParityFixture(t, "cpp", "", "[Draft, Sent]", "repo://svc/state.h::Status")
-	mustWrite(t, filepath.Join(kbBoth, "manifests/pylon.yaml"),
+	mustWrite(t, filepath.Join(kbBoth, "manifests/pylos.yaml"),
 		"version: 1\nextensions: [cpp, c]\nprojects:\n  svc:\n    path: "+root1+"\n    ref: main\n")
 	lang, _, bound := parityProfileFor(cfgMust(t, kbBoth), "svc", filepath.Join(root1, "state.h"))
 	if !bound || lang != "cpp" {

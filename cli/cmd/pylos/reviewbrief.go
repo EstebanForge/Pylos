@@ -14,7 +14,7 @@ import (
 	"github.com/estebanforge/pylos/cli/internal/resolve"
 )
 
-const reviewBriefFile = ".pylon-review-brief.md"
+const reviewBriefFile = ".pylos-review-brief.md"
 
 var reviewLenses = []string{"contract", "security", "logic", "complexity", "decision"}
 
@@ -113,7 +113,7 @@ func rbError(format report.Format, msg string, code int) int {
 	if format == report.FormatJSON {
 		_ = json.NewEncoder(os.Stdout).Encode(map[string]any{"valid": false, "error": msg})
 	} else {
-		fmt.Fprintf(os.Stderr, "pylon: %s\n", msg)
+		fmt.Fprintf(os.Stderr, "pylos: %s\n", msg)
 	}
 	return code
 }

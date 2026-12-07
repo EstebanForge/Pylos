@@ -1,10 +1,10 @@
-# Reflection Time: Periodic Pylons Verification and Hygiene
+# Reflection Time: Periodic Pylos Verification and Hygiene
 
-Run this protocol periodically (weekly or monthly) to keep Pylons (`{{.Root}}`) accurate, ordered, and aligned with the live codebases registered in `pylon.yaml`.
+Run this protocol periodically (weekly or monthly) to keep Pylos (`{{.Root}}`) accurate, ordered, and aligned with the live codebases registered in `pylos.yaml`.
 
 ## Workspace Context
 
-- **Pylons root**: `{{.Root}}`
+- **Pylos root**: `{{.Root}}`
 - **CLI binary**: `{{.Bin}}`
 - **Enabled extensions**: {{if .Extensions}}{{join .Extensions ", "}}{{else}}(none){{end}}
 - **Tracked projects**: {{len .Projects}}
@@ -14,12 +14,12 @@ Run this protocol periodically (weekly or monthly) to keep Pylons (`{{.Root}}`) 
 
 ## Core Principles
 
-- **Code is truth**: Verify every claim, symbol, route, CLI command, event, schema, and file path against source code on each project's configured base branch (`ref:` in `pylon.yaml` or package frontmatter, defaulting to `main`), never against other docs or unverified `status: shipped` claims.
+- **Code is truth**: Verify every claim, symbol, route, CLI command, event, schema, and file path against source code on each project's configured base branch (`ref:` in `pylos.yaml` or package frontmatter, defaulting to `main`), never against other docs or unverified `status: shipped` claims.
 - **Self-contained paths**: Run all checks via `{{.Bin}}`.
-- **Closed vocabularies**: Follow `pylon://manifests/vocabulary.json` for `status:`, `remediation:`, `guard:`, and folder placement.
+- **Closed vocabularies**: Follow `pylos://manifests/vocabulary.json` for `status:`, `remediation:`, `guard:`, and folder placement.
 - **Immutable decisions**: Never edit accepted decision bodies or renumber `{{.DecisionPrefix}}NNNN-*` files. To supersede: write the new decision with `supersedes:` naming the old one, then delete the old file in the same change. Git keeps the history; the tree keeps only the live truth.
 - **ASD-STE100**: Every scanned `.md` file you create or edit must pass ASD-STE100 (active voice, present tense, <= 20 words per procedural sentence, <= 25 words per descriptive sentence, no suppression markers).
-- **URI schemes**: Use `repo://<alias>[@<branch>]/<path>` and `pylon://<path>` per `AGENTS.md`, never local machine paths.
+- **URI schemes**: Use `repo://<alias>[@<branch>]/<path>` and `pylos://<path>` per `AGENTS.md`, never local machine paths.
 - **Stage before `--changed`**: `{{.Bin}} lint --changed` ignores untracked files. Stage new docs with `git add` before running `--changed`.
 - **Scale**: Delegate large zones (`skills/`, large `packages/` sets) to read-only subagents if needed, and merge all findings into one central ledger.
 
@@ -32,7 +32,7 @@ Run this protocol periodically (weekly or monthly) to keep Pylons (`{{.Root}}`) 
 | `conventions/`, `conventions/proposals/` | Phase 2 | Tooling, CI, codebase patterns | `superseded` move to `conventions/archive/` |
 | `investigations/` | Phase 2 | Fix commits and live code | `resolved` / `abandoned` move to `investigations/archive/` |
 | `tickets/` | Phase 2 | Local work items and plans | `done` / `wontfix` move to `tickets/archive/` |
-| `packages/` | Phase 3 | `pylon.yaml` registered `repo://` checkouts | `retired` move to `packages/archive/` |
+| `packages/` | Phase 3 | `pylos.yaml` registered `repo://` checkouts | `retired` move to `packages/archive/` |
 | `references/` | Phase 3 | Code, hooks, 3rd-party docs | `superseded` / `retired` move to `references/archive/` |
 | `quirks/`, `domain/` | Phase 4 | Code, tests, `review postmortem` | Retired / superseded docs move to `<zone>/archive/` |
 | `skills/`, `prompts/`, `templates/` | Phase 4 | Frontmatter, paths, `manifests/vocabulary.json` | Promote mature prompts to `skills/` |
@@ -52,8 +52,8 @@ Track counts and paths across phases:
 ## Phase 0: Preconditions
 
 1. **Clean tree**: Inside `{{.Root}}`, run `git status -s` (when git-initialized). If dirty, stop and report to the human; do not stash or discard work.
-2. **Sync Pylons**: Pull latest changes on the base branch inside `{{.Root}}`.
-3. **Refresh tracked project refs**: Fetch `origin` in local project checkouts listed in `pylon.yaml` without modifying local working trees. Record unreachable repos under `unverified`.
+2. **Sync Pylos**: Pull latest changes on the base branch inside `{{.Root}}`.
+3. **Refresh tracked project refs**: Fetch `origin` in local project checkouts listed in `pylos.yaml` without modifying local working trees. Record unreachable repos under `unverified`.
 
 **Done when**: Trees are clean and available project refs are current.
 
@@ -134,7 +134,7 @@ Track counts and paths across phases:
    - `{{.Bin}} review postmortem --check-sources`
    - `{{.Bin}} staleness`
    - `{{.Bin}} map --all --json` (compare against Phase 1 baseline)
-3. **Pylons & CLI Improvement Feedback**:
+3. **Pylos & CLI Improvement Feedback**:
    - Review friction, recurring agent mistakes, zone misuse, lint blind spots, and `AGENTS.md` or template gaps discovered during Phases 1–4.
    - Propose concrete `pylon` lint rules, extension improvements, or `AGENTS.md` clarifications for human review.
 4. **Commit & push**: Wait for human approval if you flagged architectural conflicts or queued non-trivial deletions. Otherwise commit inside `{{.Root}}` grouped logically by topic/zone.
@@ -144,5 +144,5 @@ Track counts and paths across phases:
 Announce the end of the reflection pass. Output a concise summary with:
 - Before/after lint and doc counts per zone
 - **Archived**, **Updated**, **Consolidated/Pruned**, **Unverified**, and **Flagged for Human** lists
-- **Pylons / CLI Improvements**: proposed lint rules, extension enhancements, or template fixes
+- **Pylos / CLI Improvements**: proposed lint rules, extension enhancements, or template fixes
 - Verification command exit codes

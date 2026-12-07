@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Local release: gate, cross-build optimized binaries, pack the pylon
+# Local release: gate, cross-build optimized binaries, pack the pylos
 # skeleton, checksum, sign, publish. Mirrors pi-couch/scripts/release.sh.
 # Usage: scripts/release.sh [tag]  (tag must match cli/internal/version)
 set -euo pipefail
@@ -32,13 +32,13 @@ origin_sha="$(git rev-parse origin/main)"
 [ -z "$(gofmt -l cli)" ] || { echo "gofmt needed:"; gofmt -l cli; exit 1; }
 # Build first: the cmd-level tests exec the release binary, so vet and
 # test gate the same binary the release ships.
-go build -C cli -o ../pylon/bin/pylos ./cmd/pylos
+go build -C cli -o ../pylos/bin/pylos ./cmd/pylos
 (cd cli && go vet ./... && go test ./... -count=1)
-./pylon/bin/pylos lint --pylon pylon >/dev/null
+./pylos/bin/pylos lint --pylos pylos >/dev/null
 # Wire-level gates: the shipped hooks must pass on the product ledger
 # itself, not just the lint pass they wrap.
-./pylon/bin/pylos gate pre-commit --pylon pylon >/dev/null
-./pylon/bin/pylos gate pre-push --pylon pylon >/dev/null
+./pylos/bin/pylos gate pre-commit --pylos pylos >/dev/null
+./pylos/bin/pylos gate pre-push --pylos pylos >/dev/null
 # Answer parity: no lint verdict may silently change since the
 # previous release; every changed rule must be named in the CHANGELOG.
 scripts/release-parity.sh "$tag"
@@ -68,8 +68,8 @@ for pair in $targets; do
 		exe="bin/pylos.exe"
 	fi
 	pins+=("$os-$arch=$PWD/dist/$name/$exe")
-	cp pylon/LICENSE pylon/NOTICE "dist/$name/"
-	cp pylon/bin/THIRD_PARTY_NOTICES "dist/$name/bin/"
+	cp pylos/LICENSE pylos/NOTICE "dist/$name/"
+	cp pylos/bin/THIRD_PARTY_NOTICES "dist/$name/bin/"
 	tar -czf "dist/pylos-$tag-$os-$arch.tar.gz" -C "dist/$name" bin LICENSE NOTICE
 done
 
@@ -90,7 +90,7 @@ if [ -n "$host" ]; then
 	echo "== smoke ok ($host)"
 fi
 
-# Skeleton from tracked content only: the pylon/ tree IS the ledger
+# Skeleton from tracked content only: the pylos/ tree IS the ledger
 # payload, archived verbatim so what install.sh places in a fresh
 # ledger is exactly what this folder holds. cli/, scripts/, the
 # manual, and the example ledger stay out: none of them is ledger
@@ -99,19 +99,19 @@ fi
 # The product manifest is generated, not tracked: it lists exactly
 # what self-update may replace, so the updater can three-way every
 # product file against user edits. It is generated ledger-relative
-# (--pylon pylon) so installed ledgers can hash-compare directly.
+# (--pylos pylos) so installed ledgers can hash-compare directly.
 product_manifest="$(mktemp)"
 pin_args=()
 for p in "${pins[@]}"; do pin_args+=("--binary" "$p"); done
-./pylon/bin/pylos manifest product --release-version "$tag" --pylon pylon "${pin_args[@]}" > "$product_manifest" \
+./pylos/bin/pylos manifest product --release-version "$tag" --pylos pylos "${pin_args[@]}" > "$product_manifest" \
 	|| { echo "product manifest build failed; sweep before releasing" >&2; rm -f "$product_manifest"; exit 1; }
 for pair in $targets; do rm -rf "dist/pylos-${pair%/*}-${pair#*/}"; done
 
 stage="$(mktemp -d)"
-# strip-components drops the pylon/ prefix: the tarball root is the
+# strip-components drops the pylos/ prefix: the tarball root is the
 # ledger itself, so install.sh's mv stage DEST lands the ledger at the
 # target directory.
-git archive --format=tar HEAD pylon \
+git archive --format=tar HEAD pylos \
 	| tar -x --strip-components=1 -C "$stage"
 cp "$product_manifest" "$stage/manifests/product.json"
 COPYFILE_DISABLE=1 tar -cz -C "$stage" -f "dist/pylos-kb-$tag.tar.gz" .

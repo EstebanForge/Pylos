@@ -46,7 +46,7 @@ Core built-in contract kinds work across any language; the JSON `contract_kinds`
 | `event` | `event.name` |
 | `schema` | `ModelOrTableName` |
 
-Drop-in extensions enabled in `pylon.yaml` may register additional kinds (for example `go-symbol`, `ts-export`, `rust-item`, `py-symbol`, `php-symbol`).
+Drop-in extensions enabled in `pylos.yaml` may register additional kinds (for example `go-symbol`, `ts-export`, `rust-item`, `py-symbol`, `php-symbol`).
 
 ## Protected path owners
 

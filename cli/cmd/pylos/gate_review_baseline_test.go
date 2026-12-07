@@ -14,7 +14,7 @@ import (
 // The review passes the gate runs on staged files (plan structure,
 // quirk sources) must honor the accepted-debt baseline exactly like
 // the lint pass does. Otherwise a ledger that accepted debt in
-// manifests/baseline.json sails through `pylon lint` and then dies at
+// manifests/baseline.json sails through `pylos lint` and then dies at
 // commit time on findings it already accepted.
 func TestGateAppliesBaselineToPlanReview(t *testing.T) {
 	kb := t.TempDir()
@@ -27,7 +27,7 @@ func TestGateAppliesBaselineToPlanReview(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	mustWrite(filepath.Join(kb, "manifests", "pylon.yaml"), "version: 1\n")
+	mustWrite(filepath.Join(kb, "manifests", "pylos.yaml"), "version: 1\n")
 	mustWrite(filepath.Join(kb, "proposals", "docs-short.md"), "---\ntitle: Short\ntype: plan\nstatus: proposed\ncreated: 2026-01-01\nupdated: 2026-01-01\nowners: [Pylons]\ntags: []\n---\n\n## Problem\n\nNothing works yet.\n")
 
 	gitRun := func(args ...string) {
@@ -75,7 +75,7 @@ func TestGateAppliesBaselineToQuirkReview(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	mustWrite(filepath.Join(kb, "manifests", "pylon.yaml"), "version: 1\n")
+	mustWrite(filepath.Join(kb, "manifests", "pylos.yaml"), "version: 1\n")
 	mustWrite(filepath.Join(kb, "quirks", "q.md"), "---\ntitle: q\ntype: quirk\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-01-01\nowners: [Pylons]\ntags: []\npackage: \"\"\nsources: [nope/missing.go]\ncontracts: []\nguard: test\nguardrail: keep the guard valid\n---\n\n## Symptom\n\ns\n\n## Cause\n\nc\n\n## Resolution\n\nr\n")
 
 	gitRun := func(args ...string) {

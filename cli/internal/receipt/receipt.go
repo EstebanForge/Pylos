@@ -58,7 +58,7 @@ func Append(kbRoot string, e Entry) {
 	if err != nil {
 		return
 	}
-	dir := filepath.Join(kbRoot, "_pylon")
+	dir := filepath.Join(kbRoot, "_pylos")
 	path := filepath.Join(dir, "receipt.jsonl")
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return
@@ -141,7 +141,7 @@ func rotate(f *os.File, path string) {
 // receipt prints nothing and exits clean: absent evidence is not an
 // error.
 func Print(kbRoot string, last int, command string) int {
-	data, err := os.ReadFile(filepath.Join(kbRoot, "_pylon", "receipt.jsonl"))
+	data, err := os.ReadFile(filepath.Join(kbRoot, "_pylos", "receipt.jsonl"))
 	if err != nil {
 		return 0
 	}

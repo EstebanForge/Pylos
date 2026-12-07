@@ -22,15 +22,15 @@ func TestManifestToggleDisablesGeneration(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(kb, "manifests"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylon.yaml"), []byte("version: 1\ngenerate: []\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylos.yaml"), []byte("version: 1\ngenerate: []\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	bin, err := filepath.Abs(filepath.Join("..", "..", "..", "pylon", "bin", "pylos"))
+	bin, err := filepath.Abs(filepath.Join("..", "..", "..", "pylos", "bin", "pylos"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, verb := range []string{"rules", "packages"} {
-		out, err := exec.Command(bin, "manifest", verb, "--pylon", kb).CombinedOutput()
+		out, err := exec.Command(bin, "manifest", verb, "--pylos", kb).CombinedOutput()
 		if err != nil {
 			t.Fatalf("manifest %s: %v\n%s", verb, err, out)
 		}
@@ -38,7 +38,7 @@ func TestManifestToggleDisablesGeneration(t *testing.T) {
 			t.Errorf("manifest %s wrote a file despite generate: []", verb)
 		}
 		// --check passes too: a disabled manifest is never stale.
-		out, err = exec.Command(bin, "manifest", verb, "--check", "--pylon", kb).CombinedOutput()
+		out, err = exec.Command(bin, "manifest", verb, "--check", "--pylos", kb).CombinedOutput()
 		if err != nil {
 			t.Fatalf("manifest %s --check: %v\n%s", verb, err, out)
 		}
@@ -50,14 +50,14 @@ func TestManifestDefaultStillWrites(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(kb, "manifests"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylon.yaml"), []byte("version: 1\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylos.yaml"), []byte("version: 1\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	bin, err := filepath.Abs(filepath.Join("..", "..", "..", "pylon", "bin", "pylos"))
+	bin, err := filepath.Abs(filepath.Join("..", "..", "..", "pylos", "bin", "pylos"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	out, err := exec.Command(bin, "manifest", "rules", "--pylon", kb).CombinedOutput()
+	out, err := exec.Command(bin, "manifest", "rules", "--pylos", kb).CombinedOutput()
 	if err != nil {
 		t.Fatalf("manifest rules: %v\n%s", err, out)
 	}
@@ -74,17 +74,17 @@ func TestUpdateBaselineFlagPath(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(kb, "manifests"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylon.yaml"), []byte("version: 1\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylos.yaml"), []byte("version: 1\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(kb, "plans", "bad.md"), []byte("no frontmatter\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	bin, err := filepath.Abs(filepath.Join("..", "..", "..", "pylon", "bin", "pylos"))
+	bin, err := filepath.Abs(filepath.Join("..", "..", "..", "pylos", "bin", "pylos"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	out, err := exec.Command(bin, "lint", "--update-baseline", "--pylon", kb).CombinedOutput()
+	out, err := exec.Command(bin, "lint", "--update-baseline", "--pylos", kb).CombinedOutput()
 	if err != nil {
 		t.Fatalf("lint --update-baseline: %v\n%s", err, out)
 	}
@@ -92,7 +92,7 @@ func TestUpdateBaselineFlagPath(t *testing.T) {
 		t.Fatal("--update-baseline must write manifests/baseline.json")
 	}
 	// The seeded debt no longer blocks.
-	out, err = exec.Command(bin, "lint", "--pylon", kb).CombinedOutput()
+	out, err = exec.Command(bin, "lint", "--pylos", kb).CombinedOutput()
 	if err != nil {
 		t.Fatalf("lint with a fresh baseline still failed: %v\n%s", err, out)
 	}
@@ -100,7 +100,7 @@ func TestUpdateBaselineFlagPath(t *testing.T) {
 
 func TestSelfUpdateFlagPath(t *testing.T) {
 	kb, staged := t.TempDir(), t.TempDir()
-	// Installed pylon at 1.0.0 with its manifest.
+	// Installed pylos at 1.0.0 with its manifest.
 	seedProductTree(t, kb)
 	seedManifest(t, kb, "1.0.0")
 	// Staged 1.1.0 with one changed product file.
@@ -118,12 +118,12 @@ func TestSelfUpdateFlagPath(t *testing.T) {
 	}
 	seedManifest(t, staged, "1.1.0")
 
-	bin, err := filepath.Abs(filepath.Join("..", "..", "..", "pylon", "bin", "pylos"))
+	bin, err := filepath.Abs(filepath.Join("..", "..", "..", "pylos", "bin", "pylos"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	// Dry run first: nothing written.
-	out, err := exec.Command(bin, "self-update", "--from", staged, "--dry-run", "--pylon", kb).CombinedOutput()
+	out, err := exec.Command(bin, "self-update", "--from", staged, "--dry-run", "--pylos", kb).CombinedOutput()
 	if err != nil {
 		t.Fatalf("self-update --dry-run: %v\n%s", err, out)
 	}
@@ -131,18 +131,18 @@ func TestSelfUpdateFlagPath(t *testing.T) {
 		t.Fatal("dry run must not write")
 	}
 	// Real run.
-	if out, err := exec.Command(bin, "self-update", "--from", staged, "--pylon", kb).CombinedOutput(); err != nil {
+	if out, err := exec.Command(bin, "self-update", "--from", staged, "--pylos", kb).CombinedOutput(); err != nil {
 		t.Fatalf("self-update: %v\n%s", err, out)
 	}
 	if body, _ := os.ReadFile(filepath.Join(kb, "AGENTS.md")); string(body) != "# guidelines v2\n" {
 		t.Fatal("self-update must replace the unmodified product file")
 	}
 	// Missing --from is a usage error.
-	if out, err := exec.Command(bin, "self-update", "--pylon", kb).CombinedOutput(); err == nil {
+	if out, err := exec.Command(bin, "self-update", "--pylos", kb).CombinedOutput(); err == nil {
 		t.Fatalf("self-update without --from must fail, got: %s", out)
 	}
 	// manifest product renders the release manifest.
-	out, err = exec.Command(bin, "manifest", "product", "--release-version", "9.9.9", "--pylon", kb).CombinedOutput()
+	out, err = exec.Command(bin, "manifest", "product", "--release-version", "9.9.9", "--pylos", kb).CombinedOutput()
 	if err != nil {
 		t.Fatalf("manifest product: %v\n%s", err, out)
 	}
@@ -156,12 +156,12 @@ func seedProductTree(t *testing.T, root string) {
 	if err := os.MkdirAll(filepath.Join(root, "manifests"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	for _, p := range []string{"manifests/pylon.yaml", "AGENTS.md", "LICENSE", "NOTICE", "bin/AGENTS.md", "extensions/AGENTS.md", "protocols/AGENTS.md", "bin/THIRD_PARTY_NOTICES",
+	for _, p := range []string{"manifests/pylos.yaml", "AGENTS.md", "LICENSE", "NOTICE", "bin/AGENTS.md", "extensions/AGENTS.md", "protocols/AGENTS.md", "bin/THIRD_PARTY_NOTICES",
 		"manifests/rules.json", "manifests/vocabulary.json", "manifests/parity.json",
 		"manifests/extensions.example.json", "manifests/packages.example.json",
-		"manifests/pylon.example.yaml", "protocols/agent.md", "protocols/reflect.md",
-		"templates/plan.md", "extensions/_examples/pylon-ext-js",
-		"pylon-docs/adopting.md",
+		"manifests/pylos.example.yaml", "protocols/agent.md", "protocols/reflect.md",
+		"templates/plan.md", "extensions/_examples/pylos-ext-js",
+		"pylos-docs/adopting.md",
 		"packages/AGENTS.md", "proposals/AGENTS.md", "plans/AGENTS.md",
 		"decisions/AGENTS.md", "conventions/AGENTS.md", "quirks/AGENTS.md",
 		"domain/AGENTS.md", "investigations/AGENTS.md",
@@ -188,11 +188,11 @@ func seedManifest(t *testing.T, root, version string) {
 	t.Helper()
 	// Reuse the engine through the CLI so the manifest matches
 	// exactly what a release would ship.
-	bin, err := filepath.Abs(filepath.Join("..", "..", "..", "pylon", "bin", "pylos"))
+	bin, err := filepath.Abs(filepath.Join("..", "..", "..", "pylos", "bin", "pylos"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	args := []string{"manifest", "product", "--release-version", version, "--pylon", root}
+	args := []string{"manifest", "product", "--release-version", version, "--pylos", root}
 	// A staged tree carrying its binary pins it, the way a release does.
 	if _, err := os.Stat(filepath.Join(root, "bin", "pylos")); err == nil {
 		args = append(args, "--binary", runtime.GOOS+"-"+runtime.GOARCH+"="+filepath.Join(root, "bin", "pylos"))
@@ -214,7 +214,7 @@ func TestGateSurfaceFlagPath(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(dir, "manifests"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "manifests", "pylon.yaml"), []byte("version: 1\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "manifests", "pylos.yaml"), []byte("version: 1\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	gitRun := func(args ...string) string {
@@ -235,13 +235,13 @@ func TestGateSurfaceFlagPath(t *testing.T) {
 	}
 	gitRun("add", "-Af", ".")
 	gitRun("commit", "-qm", "touch ratchet")
-	if code := run([]string{"review", "gate-surface", "--base", "HEAD~1", "--pylon", dir}); code != 1 {
+	if code := run([]string{"review", "gate-surface", "--base", "HEAD~1", "--pylos", dir}); code != 1 {
 		t.Fatalf("gate-surface over a touched ratchet must exit 1, got %d", code)
 	}
-	if code := run([]string{"review", "gate-surface", "--base", "HEAD", "--pylon", dir}); code != 0 {
+	if code := run([]string{"review", "gate-surface", "--base", "HEAD", "--pylos", dir}); code != 0 {
 		t.Fatalf("gate-surface over a clean diff must exit 0, got %d", code)
 	}
-	if code := run([]string{"review", "gate-surface", "--base", "no-such-ref", "--pylon", dir}); code != 0 {
+	if code := run([]string{"review", "gate-surface", "--base", "no-such-ref", "--pylos", dir}); code != 0 {
 		t.Fatalf("an unreadable base must stay advisory at exit 0, got %d", code)
 	}
 }
@@ -258,7 +258,7 @@ func TestReviewHistoryCLI(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	mustWrite("manifests/pylon.yaml", "version: 1\n")
+	mustWrite("manifests/pylos.yaml", "version: 1\n")
 	mustWrite("decisions/ADR-0001-choice.md", "---\ntitle: \"Choice\"\nstatus: accepted\ncreated: 2026-01-01\nupdated: 2026-01-01\n---\n\nWe chose X.\n")
 
 	gitRun := func(args ...string) {
@@ -278,18 +278,18 @@ func TestReviewHistoryCLI(t *testing.T) {
 	mustWrite("decisions/ADR-0001-choice.md", "---\ntitle: \"Choice\"\nstatus: accepted\ncreated: 2026-01-01\nupdated: 2026-01-01\n---\n\nWe chose Y.\n")
 	gitRun("add", "decisions/ADR-0001-choice.md")
 
-	if code := run([]string{"gate", "pre-commit", "--pylon", dir}); code != 1 {
+	if code := run([]string{"gate", "pre-commit", "--pylos", dir}); code != 1 {
 		t.Fatalf("gate pre-commit on in-place accepted decision edit must exit 1, got %d", code)
 	}
 	gitRun("commit", "--no-verify", "-qm", "edit decision")
 
-	if code := run([]string{"review", "history", "--base", "HEAD~1", "--pylon", dir}); code != 1 {
+	if code := run([]string{"review", "history", "--base", "HEAD~1", "--pylos", dir}); code != 1 {
 		t.Fatalf("review history over edited accepted decision must exit 1, got %d", code)
 	}
-	if code := run([]string{"review", "history", "--base", "HEAD", "--pylon", dir}); code != 0 {
+	if code := run([]string{"review", "history", "--base", "HEAD", "--pylos", dir}); code != 0 {
 		t.Fatalf("review history over clean diff must exit 0, got %d", code)
 	}
-	if code := run([]string{"review", "history", "--base", "no-such-ref", "--pylon", dir}); code != 0 {
+	if code := run([]string{"review", "history", "--base", "no-such-ref", "--pylos", dir}); code != 0 {
 		t.Fatalf("an unreadable base must stay advisory at exit 0, got %d", code)
 	}
 }
@@ -299,7 +299,7 @@ func TestLintBaselineBannerNeverPollutesJSON(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(dir, "manifests"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "manifests", "pylon.yaml"), []byte("version: 1\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "manifests", "pylos.yaml"), []byte("version: 1\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.MkdirAll(filepath.Join(dir, "quirks"), 0o755); err != nil {
@@ -322,11 +322,11 @@ func TestLintBaselineBannerNeverPollutesJSON(t *testing.T) {
 	gitRun("add", "-Af", ".")
 	gitRun("commit", "-qm", "kb")
 	// Absorb the advisory so the baseline actually suppresses something.
-	cmd := exec.Command("../../../pylon/bin/pylos", "lint", "--update-baseline", "--pylon", dir)
+	cmd := exec.Command("../../../pylos/bin/pylos", "lint", "--update-baseline", "--pylos", dir)
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("update-baseline: %v\n%s", err, out)
 	}
-	out, err := exec.Command("../../../pylon/bin/pylos", "lint", "--format=json", "--pylon", dir).Output()
+	out, err := exec.Command("../../../pylos/bin/pylos", "lint", "--format=json", "--pylos", dir).Output()
 	if err != nil {
 		t.Fatalf("lint with a suppressing baseline must exit 0: %v\n%s", err, out)
 	}
@@ -341,10 +341,10 @@ func TestLintRejectsStrayPositionals(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(dir, "manifests"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "manifests", "pylon.yaml"), []byte("version: 1\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "manifests", "pylos.yaml"), []byte("version: 1\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if code := run([]string{"lint", "extra", "--pylon", dir}); code != 2 {
+	if code := run([]string{"lint", "extra", "--pylos", dir}); code != 2 {
 		t.Fatalf("a stray positional must be a usage error, got %d", code)
 	}
 }
@@ -355,7 +355,7 @@ func TestLintRejectsStrayPositionals(t *testing.T) {
 func TestManifestProductPinsPlatformBinaries(t *testing.T) {
 	pwd, _ := os.Getwd()
 	repo := filepath.Dir(filepath.Dir(filepath.Dir(pwd)))
-	bin := filepath.Join(repo, "pylon", "bin", "pylos")
+	bin := filepath.Join(repo, "pylos", "bin", "pylos")
 	code, out, stderr := runPylon(t, repo, "manifest", "product",
 		"--release-version", "9.9.9", "--binary", "darwin-arm64="+bin, "--binary", "linux-amd64="+bin)
 	if code != 0 {
@@ -372,7 +372,7 @@ func TestManifestProductPinsPlatformBinaries(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("an identical duplicate pin must be accepted, got %d", code)
 	}
-	other := filepath.Join(repo, "pylon", "LICENSE")
+	other := filepath.Join(repo, "pylos", "LICENSE")
 	code, _, stderr = runPylon(t, repo, "manifest", "product",
 		"--release-version", "9.9.9", "--binary", "linux-amd64="+bin, "--binary", "linux-amd64="+other)
 	if code != 1 || !strings.Contains(stderr, "different hash") {
@@ -401,7 +401,7 @@ func TestAnnotationsPathPrefixRejectsEscape(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(dir, "manifests"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "manifests", "pylon.yaml"), []byte("version: 1\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "manifests", "pylos.yaml"), []byte("version: 1\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	code, _, stderr := runPylon(t, dir, "review", "annotations", "--from", in, "--path-prefix", "../evil")

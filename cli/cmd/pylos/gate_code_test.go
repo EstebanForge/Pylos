@@ -30,14 +30,14 @@ func codeGateKB(t *testing.T) (ledger, code string) {
 		}
 	}
 	yaml := fmt.Sprintf("version: 1\nprojects:\n  app:\n    path: %s\n", codeDir)
-	if err := os.WriteFile(filepath.Join(ledger, "manifests", "pylon.yaml"), []byte(yaml), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(ledger, "manifests", "pylos.yaml"), []byte(yaml), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	plan := "---\ntitle: \"Ship a\"\ntype: plan\nstatus: accepted\ncreated: 2026-12-02\nupdated: 2026-12-02\nowners:\n  - Pylons\ncontract:\n  stable: []\n  unstable: []\n  editing:\n    - repo://app/src/a.go\n---\n\n# Ship a\n"
 	if err := os.WriteFile(filepath.Join(ledger, "plans", "ship.md"), []byte(plan), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	src, err := os.ReadFile(filepath.Join(pwd, "..", "..", "..", "pylon", "bin", "pylos"))
+	src, err := os.ReadFile(filepath.Join(pwd, "..", "..", "..", "pylos", "bin", "pylos"))
 	if err != nil {
 		t.Fatalf("read built binary (build before go test): %v", err)
 	}
@@ -69,7 +69,7 @@ func stageCodeFile(t *testing.T, code, rel, content string) {
 
 func setCodePointer(t *testing.T, code, ledger string) {
 	t.Helper()
-	if out, err := exec.Command("git", "-C", code, "config", "--local", "pylon.root", ledger).CombinedOutput(); err != nil {
+	if out, err := exec.Command("git", "-C", code, "config", "--local", "pylos.root", ledger).CombinedOutput(); err != nil {
 		t.Fatalf("set pointer: %v: %s", err, out)
 	}
 }
@@ -82,7 +82,7 @@ func TestGateCodePreCommitNoPointerWarnsAndPasses(t *testing.T) {
 	if codeN != 0 {
 		t.Fatalf("no pointer must warn and pass, got exit %d (stdout: %s, stderr: %s)", codeN, stdout, stderr)
 	}
-	if !strings.Contains(stderr, "pylon.root") {
+	if !strings.Contains(stderr, "pylos.root") {
 		t.Fatalf("expected a pointer warning on stderr, got: %s", stderr)
 	}
 }
@@ -129,7 +129,7 @@ func TestGateCodePreCommitUnattributedPathWarnsAndPasses(t *testing.T) {
 	// staged paths outside that subdirectory unattributed.
 	ledger, code := codeGateKB(t)
 	yaml := fmt.Sprintf("version: 1\nprojects:\n  app:\n    path: %s\n", filepath.Join(code, "src"))
-	if err := os.WriteFile(filepath.Join(ledger, "manifests", "pylon.yaml"), []byte(yaml), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(ledger, "manifests", "pylos.yaml"), []byte(yaml), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	setCodePointer(t, code, ledger)

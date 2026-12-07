@@ -58,61 +58,61 @@ Core service.
 		t.Fatal(err)
 	}
 
-	if code := run([]string{"contract", "plans/feat-auth.md", "--pylon", dir}); code != 0 {
+	if code := run([]string{"contract", "plans/feat-auth.md", "--pylos", dir}); code != 0 {
 		t.Fatalf("contract returned %d, want 0", code)
 	}
-	if code := run([]string{"staleness", "--pylon", dir}); code != 0 {
+	if code := run([]string{"staleness", "--pylos", dir}); code != 0 {
 		t.Fatalf("staleness returned %d, want 0", code)
 	}
-	if code := run([]string{"review", "plan", "plans/feat-auth.md", "--pylon", dir}); code != 0 {
+	if code := run([]string{"review", "plan", "plans/feat-auth.md", "--pylos", dir}); code != 0 {
 		t.Fatalf("review plan returned %d, want 0", code)
 	}
-	if code := run([]string{"manifest", "packages", "--pylon", dir}); code != 0 {
+	if code := run([]string{"manifest", "packages", "--pylos", dir}); code != 0 {
 		t.Fatalf("manifest packages returned %d, want 0", code)
 	}
-	if code := run([]string{"manifest", "packages", "--check", "--pylon", dir}); code != 0 {
+	if code := run([]string{"manifest", "packages", "--check", "--pylos", dir}); code != 0 {
 		t.Fatalf("manifest packages --check returned %d, want 0", code)
 	}
-	if code := run([]string{"map", "--query", "Auth", "--limit", "5", "--pylon", dir}); code != 0 {
+	if code := run([]string{"map", "--query", "Auth", "--limit", "5", "--pylos", dir}); code != 0 {
 		t.Fatalf("map --query returned %d, want 0", code)
 	}
-	if code := run([]string{"search", "--limit", "5", "Auth", "--pylon", dir}); code != 0 {
+	if code := run([]string{"search", "--limit", "5", "Auth", "--pylos", dir}); code != 0 {
 		t.Fatalf("search returned %d, want 0", code)
 	}
-	if code := run([]string{"check", "--stop-block", "auth/login.go", "--pylon", dir}); code != 1 {
+	if code := run([]string{"check", "--stop-block", "auth/login.go", "--pylos", dir}); code != 1 {
 		t.Fatalf("check --stop-block returned %d, want 1", code)
 	}
-	if code := run([]string{"context", "--preamble", "auth/login.go", "--pylon", dir}); code != 0 {
+	if code := run([]string{"context", "--preamble", "auth/login.go", "--pylos", dir}); code != 0 {
 		t.Fatalf("context --preamble returned %d, want 0", code)
 	}
 
 	// review-brief generate + validate
-	if code := run([]string{"review-brief", "plans/feat-auth.md", "--pylon", dir}); code != 0 {
+	if code := run([]string{"review-brief", "plans/feat-auth.md", "--pylos", dir}); code != 0 {
 		t.Fatalf("review-brief generate returned %d, want 0", code)
 	}
-	briefFile := filepath.Join(dir, ".pylon-review-brief.md")
+	briefFile := filepath.Join(dir, ".pylos-review-brief.md")
 	if _, err := os.Stat(briefFile); err != nil {
 		t.Fatalf("expected %s to exist: %v", briefFile, err)
 	}
-	if code := run([]string{"review-brief", "--validate", briefFile, "--pylon", dir}); code != 0 {
+	if code := run([]string{"review-brief", "--validate", briefFile, "--pylos", dir}); code != 0 {
 		t.Fatalf("review-brief --validate without plan arg returned %d, want 0", code)
 	}
-	if code := run([]string{"lint", "--format", "bogus", "--pylon", dir}); code != 2 {
+	if code := run([]string{"lint", "--format", "bogus", "--pylos", dir}); code != 2 {
 		t.Fatalf("expected exit 2 on unknown format, got %d", code)
 	}
-	if code := run([]string{"protocol", "list", "--pylon", dir}); code != 0 {
+	if code := run([]string{"protocol", "list", "--pylos", dir}); code != 0 {
 		t.Fatalf("protocol list returned %d, want 0", code)
 	}
-	if code := run([]string{"reflect", "--pylon", dir}); code != 0 {
+	if code := run([]string{"reflect", "--pylos", dir}); code != 0 {
 		t.Fatalf("reflect returned %d, want 0", code)
 	}
-	if code := run([]string{"extensions", "list", "--pylon", dir}); code != 0 {
+	if code := run([]string{"extensions", "list", "--pylos", dir}); code != 0 {
 		t.Fatalf("extensions list returned %d, want 0", code)
 	}
 	if err := os.WriteFile(filepath.Join(dir, "manifests", "extensions.json"), []byte(`{"$schema":"https://json-schema.org/draft/2020-12/schema"}`), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if code := run([]string{"extensions", "schema", "--pylon", dir}); code != 0 {
+	if code := run([]string{"extensions", "schema", "--pylos", dir}); code != 0 {
 		t.Fatalf("extensions schema returned %d, want 0", code)
 	}
 
@@ -121,7 +121,7 @@ Core service.
 	if err := os.WriteFile(filepath.Join(dir, "plans/archive/feature-old.md"), []byte(archPlan), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if code := run([]string{"check", "archived/file.go", "--pylon", dir}); code != 0 {
+	if code := run([]string{"check", "archived/file.go", "--pylos", dir}); code != 0 {
 		t.Fatalf("expected archived plan editing glob to be excluded from check, got %d", code)
 	}
 	docs := scanDocs(dir, false)

@@ -11,7 +11,7 @@ import (
 
 var regexpDriveLetter = regexp.MustCompile(`^[A-Za-z]:`)
 
-// URI represents a parsed repo:// or pylon:// reference.
+// URI represents a parsed repo:// or pylos:// reference.
 type URI struct {
 	Scheme string
 	Alias  string
@@ -19,7 +19,7 @@ type URI struct {
 	Path   string
 }
 
-// ParseURI parses repo://<alias>[@<branch>]/<path> and pylon://<path>,
+// ParseURI parses repo://<alias>[@<branch>]/<path> and pylos://<path>,
 // rejecting empty paths, double slashes, and .. traversal segments.
 // stripSymbolFragment removes a trailing ::-anchored symbol fragment
 // before path validation. Fragments name code symbols (PHP namespaces
@@ -50,12 +50,12 @@ func ParseURI(raw string) (URI, bool) {
 			return URI{}, false
 		}
 		return URI{Scheme: "repo", Alias: alias, Branch: branch, Path: path}, true
-	case strings.HasPrefix(raw, "pylon://"):
-		path := stripSymbolFragment(strings.TrimPrefix(raw, "pylon://"))
+	case strings.HasPrefix(raw, "pylos://"):
+		path := stripSymbolFragment(strings.TrimPrefix(raw, "pylos://"))
 		if !isSafeRelPath(path) {
 			return URI{}, false
 		}
-		return URI{Scheme: "pylon", Path: path}, true
+		return URI{Scheme: "pylos", Path: path}, true
 	default:
 		return URI{}, false
 	}

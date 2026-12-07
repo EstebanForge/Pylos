@@ -31,7 +31,7 @@ func HistoryRulesIndex(kbRoot string) []report.Finding {
 	}
 	out, err := resolve.GitRun(kbRoot, nil, "diff", "--cached", "--name-status", "-z", "-M", "--relative")
 	if err != nil {
-		return []report.Finding{errFinding("PYLON001", "manifests/pylon.yaml", 1,
+		return []report.Finding{errFinding("PYLON001", "manifests/pylos.yaml", 1,
 			"history rules failed to inspect staged index: "+err.Error())}
 	}
 	entries := parseNameStatusZ(out)
@@ -49,12 +49,12 @@ func HistoryRulesRange(kbRoot, base string) []report.Finding {
 		base = "origin/main"
 	}
 	if _, err := resolve.GitRun(kbRoot, nil, "rev-parse", "--verify", base); err != nil {
-		return []report.Finding{advisoryFinding("PYLON063", "manifests/pylon.yaml", 1,
+		return []report.Finding{advisoryFinding("PYLON063", "manifests/pylos.yaml", 1,
 			"the history check could not run: base "+base+" is unreadable; pin --base to a reachable ref")}
 	}
 	out, err := resolve.GitRun(kbRoot, nil, "diff", "--name-status", "-z", "-M", "--relative", base+"...HEAD")
 	if err != nil {
-		return []report.Finding{errFinding("PYLON001", "manifests/pylon.yaml", 1,
+		return []report.Finding{errFinding("PYLON001", "manifests/pylos.yaml", 1,
 			"history rules failed to inspect range "+base+"...HEAD: "+err.Error())}
 	}
 	entries := parseNameStatusZ(out)

@@ -179,7 +179,7 @@ func TestEngineReadKeysKnownOnEveryType(t *testing.T) {
 }
 
 func TestTemplateKeysCoverTheirTemplates(t *testing.T) {
-	entries, err := os.ReadDir("../../../pylon/templates")
+	entries, err := os.ReadDir("../../../pylos/templates")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -187,7 +187,7 @@ func TestTemplateKeysCoverTheirTemplates(t *testing.T) {
 		if e.IsDir() || e.Name() == "AGENTS.md" || !strings.HasSuffix(e.Name(), ".md") {
 			continue
 		}
-		raw, err := os.ReadFile(filepath.Join("../../../pylon/templates", e.Name()))
+		raw, err := os.ReadFile(filepath.Join("../../../pylos/templates", e.Name()))
 		if err != nil {
 			t.Fatal(err)
 		}

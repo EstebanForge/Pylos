@@ -17,10 +17,10 @@
 # Baseline override: PYLOS_PARITY_OLD_BIN / PYLOS_PARITY_NEW_BIN point
 # at explicit binaries (the redteam --spock BIN convention). When
 # PYLOS_PARITY_OLD_BIN is set, no release download and no flag probe
-# run; the new binary is expected to understand --pylon.
+# run; the new binary is expected to understand --pylos.
 #
 # Needs: gh (unless PYLOS_PARITY_OLD_BIN is set), python3, a built cli
-# (go build -C cli -o ../pylon/bin/pylos ./cmd/pylos).
+# (go build -C cli -o ../pylos/bin/pylos ./cmd/pylos).
 # The comparable path is tested by scripts/release-parity-test.sh.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -58,6 +58,28 @@ corpus() {
 	esac
 }
 
+# detect_old_flag BIN: probe which ledger flag this binary parses. Only
+# a usage error (exit 2) proves the flag is unknown; lint exits 0/1/3
+# for other reasons and all of them mean it parsed. Three shapes across
+# history: --pylons (pre-1.1.0), --pylon (1.1.0 through 1.2.x),
+# --pylos (the pylos/ rename onward).
+detect_old_flag() {
+	local probe flag="--pylons"
+	set +e
+	"$1" lint --format json --pylons pylos >/dev/null 2>&1
+	probe=$?
+	if [ "$probe" -eq 2 ]; then
+		flag="--pylon"
+		"$1" lint --format json --pylon pylos >/dev/null 2>&1
+		probe=$?
+	fi
+	if [ "$probe" -eq 2 ]; then
+		flag="--pylos"
+	fi
+	set -e
+	printf '%s' "$flag"
+}
+
 main() {
 	local version tag bare host new_bin prev
 	version="$(sed -n 's/^const Version = "\(.*\)"$/\1/p' cli/internal/version/version.go)"
@@ -79,9 +101,9 @@ main() {
 		*) echo "unsupported host for release parity: $(uname -s):$(uname -m)" >&2; exit 1 ;;
 	esac
 
-	new_bin="${PYLOS_PARITY_NEW_BIN:-pylon/bin/pylos}"
+	new_bin="${PYLOS_PARITY_NEW_BIN:-pylos/bin/pylos}"
 	if [ ! -x "$new_bin" ]; then
-		echo "no executable $new_bin; build it first (go build -C cli -o ../pylon/bin/pylos ./cmd/pylos)" >&2
+		echo "no executable $new_bin; build it first (go build -C cli -o ../pylos/bin/pylos ./cmd/pylos)" >&2
 		exit 1
 	fi
 
@@ -91,7 +113,7 @@ main() {
 
 	if [ -n "${PYLOS_PARITY_OLD_BIN:-}" ]; then
 		old_bin="$PYLOS_PARITY_OLD_BIN"
-		old_flag="--pylon"
+		old_flag="$(detect_old_flag "$old_bin")"
 	else
 		prev="$(git tag --sort=-v:refname | grep -vx "$bare" | head -n1)"
 		if [ -z "$prev" ]; then
@@ -100,8 +122,8 @@ main() {
 		fi
 		echo "== release parity: $prev -> $bare ($host)"
 		# The 1.1.0 rename moved release assets (pylos-*), the binary
-		# (bin/pylos), and the flag (--pylon); releases before it carry
-		# the pylons- asset prefix and the bin/pylon binary. Both shapes
+		# (bin/pylos), and the flag (--pylos); releases before it carry
+		# the pylons- asset prefix and the bin/pylos binary. Both shapes
 		# are accepted for the old side only.
 		local asset
 		asset="pylos-$prev-$host.tar.gz"
@@ -113,33 +135,23 @@ main() {
 		tar -xzf "$work/prev.tar.gz" -C "$work"
 		old_bin="$work/bin/pylos"
 		if [ ! -f "$old_bin" ]; then
-			old_bin="$work/bin/pylon"
+			old_bin="$work/bin/pylos"
 		fi
 		if [ ! -f "$old_bin" ]; then
 			echo "release $prev asset $asset carries no binary" >&2
 			exit 1
 		fi
 		chmod +x "$old_bin"
-		# Only a usage error (exit 2) proves the flag is unknown; lint
-		# exits 0/1/3 for other reasons and all of them mean it parsed.
-		old_flag="--pylons"
-		local probe
-		set +e
-		"$old_bin" lint --format json --pylons pylon >/dev/null 2>&1
-		probe=$?
-		set -e
-		if [ "$probe" -eq 2 ]; then
-			old_flag="--pylon"
-		fi
+		old_flag="$(detect_old_flag "$old_bin")"
 	fi
-	new_flag="--pylon"
+	new_flag="--pylos"
 
 	local added_all removed_all out_old out_new old_res new_res dir
 	added_all="$work/added.txt"; removed_all="$work/removed.txt"
 	: > "$added_all"; : > "$removed_all"
 	skipped=""
 	compared=0
-	for dir in pylon examples/ledger; do
+	for dir in pylos examples/ledger; do
 		out_old="$work/${dir//\//_}.old.txt"
 		out_new="$work/${dir//\//_}.new.txt"
 		old_res="$(corpus "$old_bin" "$old_flag" "$dir" "$work/old.raw.json" "$work/old.raw.err" "$out_old")"
@@ -173,13 +185,13 @@ main() {
 		echo "release parity: skipped$skipped (the old release cannot read that ledger)"
 	fi
 	case "$skipped" in
-		*" pylon"*)
+		*" pylos"*)
 			# the product ledger is the comparison that matters; an
 			# examples-only pass must say so under the waiver or fail
 			if $waived; then
 				echo "release parity: product-ledger skip waived by PYLOS_PARITY_SKIP=$bare" >&2
 			else
-				echo "release parity: pylon/ could not be compared; set PYLOS_PARITY_SKIP=$bare to waive explicitly" >&2
+				echo "release parity: pylos/ could not be compared; set PYLOS_PARITY_SKIP=$bare to waive explicitly" >&2
 				exit 1
 			fi
 			;;

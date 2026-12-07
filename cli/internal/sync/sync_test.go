@@ -57,7 +57,7 @@ func TestSyncStateJSON(t *testing.T) {
 		t.Fatalf("state round-trip failed: %+v ok=%v", st, ok)
 	}
 	// The state file is valid JSON with the documented fields.
-	raw, err := os.ReadFile(filepath.Join(dir, ".git", "pylon-sync.json"))
+	raw, err := os.ReadFile(filepath.Join(dir, ".git", "pylos-sync.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -236,7 +236,7 @@ func TestFailedViewStuckRunning(t *testing.T) {
 
 func TestRunCorruptStateIsSafe(t *testing.T) {
 	kb, _ := remoteKb(t)
-	if err := os.WriteFile(filepath.Join(kb, ".git", "pylon-sync.json"), []byte("{not json"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(kb, ".git", "pylos-sync.json"), []byte("{not json"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := Run(kb); err != nil {

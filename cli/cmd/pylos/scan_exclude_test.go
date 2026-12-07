@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-// exclude: promises "never linted and never indexed" (pylon-yaml.md).
+// exclude: promises "never linted and never indexed" (pylos-yaml.md).
 // The corpus map feeds map/search/status, so it must skip excluded
 // docs just like the lint walk does.
 func TestScanDocsHonorsExclude(t *testing.T) {
@@ -25,7 +25,7 @@ func TestScanDocsHonorsExclude(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write(filepath.Join("manifests", "pylon.yaml"), "version: 1\nexclude:\n  - atlas/**\n")
+	write(filepath.Join("manifests", "pylos.yaml"), "version: 1\nexclude:\n  - atlas/**\n")
 	write(filepath.Join("atlas", "ok.md"), "---\ntitle: Zone doc\ntype: meta\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-01-01\nowners: [Pylons]\ntags: []\n---\n\n# Zone doc\n\nBody.\n")
 	write(filepath.Join("packages", "kept.md"), "---\ntitle: Kept\ntype: package\nstatus: active\npackage: kept\ncreated: 2026-01-01\nupdated: 2026-01-01\nowners: [Pylons]\ntags: []\n---\n\n# Kept\n\nBody.\n")
 
@@ -44,7 +44,7 @@ func TestScanDocsHonorsExclude(t *testing.T) {
 	}
 
 	// Dropping the exclusion restores both surfaces.
-	write(filepath.Join("manifests", "pylon.yaml"), "version: 1\n")
+	write(filepath.Join("manifests", "pylos.yaml"), "version: 1\n")
 	_, out, _ = runPylon(t, kb, "map", "--all", "--json")
 	if !strings.Contains(out, "atlas/ok.md") {
 		t.Fatalf("without exclude the map must index the doc, output:\n%s", out)

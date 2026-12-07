@@ -7,7 +7,7 @@ updated: 2026-11-20
 owners:
   - Pylos
 sources: []
-description: "Formal schema, manifest, and wire examples for drop-in pylon-ext-<name> plugins."
+description: "Formal schema, manifest, and wire examples for drop-in pylos-ext-<name> plugins."
 tags: [reference, schema, extensions]
 ---
 
@@ -15,7 +15,7 @@ tags: [reference, schema, extensions]
 
 ## Overview
 
-The formal JSON Schema (version 1) lives at `manifests/extensions.json`. It defines two documents: the optional plugin manifest, and the stdin/stdout wire protocol between `pylon` and a `pylon-ext-<name>` executable. Inspect it with `pylos extensions schema`; list installed extensions with `pylos extensions list`.
+The formal JSON Schema (version 1) lives at `manifests/extensions.json`. It defines two documents: the optional plugin manifest, and the stdin/stdout wire protocol between `pylon` and a `pylos-ext-<name>` executable. Inspect it with `pylos extensions schema`; list installed extensions with `pylos extensions list`.
 
 ## Manifest example
 
@@ -27,11 +27,11 @@ A plugin may ship a manifest beside its executable. Fields other than the requir
   "name": "csharp",
   "description": "C# symbol resolution for the platform-api project.",
   "kinds": ["csharp-symbol"],
-  "entrypoint": "pylon-ext-csharp"
+  "entrypoint": "pylos-ext-csharp"
 }
 ```
 
-Required: `schema_version` (always `1`), `name`, and `kinds`. `entrypoint` names the executable when it differs from `pylon-ext-<name>`.
+Required: `schema_version` (always `1`), `name`, and `kinds`. `entrypoint` names the executable when it differs from `pylos-ext-<name>`.
 
 ## Wire protocol example
 
@@ -66,7 +66,7 @@ Failure response:
 ## Key constraints
 
 - A plugin serves only the contract kinds its name prefixes: the `csharp` plugin answers `csharp-*` kinds. Dash-less kinds never reach external plugins.
-- Enable the plugin name in `manifests/pylon.yaml` under the global `extensions:` or `projects.<alias>.extensions:`. Unenabled kinds fail resolution, so projects stay explicit about what they depend on.
+- Enable the plugin name in `manifests/pylos.yaml` under the global `extensions:` or `projects.<alias>.extensions:`. Unenabled kinds fail resolution, so projects stay explicit about what they depend on.
 - Run `lint` or `contract` with `--allow-external-extensions` (or `PYLON_ALLOW_EXTERNAL_EXTENSIONS=1`) against trusted repositories only. Without the opt-in, external plugins never execute.
 - `error` means the plugin could not run or judge the request; `detail` means a normal unresolved verdict.
 - The schema is versioned. A plugin that speaks an unknown `schema_version` is rejected, not misread.

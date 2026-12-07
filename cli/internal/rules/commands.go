@@ -227,7 +227,7 @@ func ReviewPostmortem(kbRoot, quirkArg string, checkSources bool) []report.Findi
 	cfg, cfgErr := config.Load(kbRoot)
 	var findings []report.Finding
 	if cfgErr != nil {
-		findings = append(findings, errFinding("PYLON001", "manifests/pylon.yaml", 1, "invalid manifests/pylon.yaml: "+cfgErr.Error()))
+		findings = append(findings, errFinding("PYLON001", "manifests/pylos.yaml", 1, "invalid manifests/pylos.yaml: "+cfgErr.Error()))
 	}
 	var paths []string
 	if quirkArg != "" {

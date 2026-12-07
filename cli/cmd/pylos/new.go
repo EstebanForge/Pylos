@@ -92,30 +92,30 @@ func cmdNew(kbRoot, docType, name, title string, numbered bool) int {
 		for _, d := range newDocTypes {
 			names = append(names, d.typ)
 		}
-		fmt.Fprintf(os.Stderr, "pylon: unknown document type %q; valid types: %s\n", docType, strings.Join(names, ", "))
+		fmt.Fprintf(os.Stderr, "pylos: unknown document type %q; valid types: %s\n", docType, strings.Join(names, ", "))
 		return 2
 	}
 	if !isSlugName(name) {
-		fmt.Fprintf(os.Stderr, "pylon: the name must be kebab-case (lowercase letters, digits, dashes)\n")
+		fmt.Fprintf(os.Stderr, "pylos: the name must be kebab-case (lowercase letters, digits, dashes)\n")
 		return 2
 	}
 	if numbered {
 		if spec.typ != "decision" {
-			fmt.Fprintf(os.Stderr, "pylon: --number applies to decisions only\n")
+			fmt.Fprintf(os.Stderr, "pylos: --number applies to decisions only\n")
 			return 2
 		}
 		prefix := loadConfigOrWarn(kbRoot).DecisionPrefixOrDefault()
 		if !newPrefixRe.MatchString(prefix) {
-			fmt.Fprintf(os.Stderr, "pylon: decision_prefix must be one to four uppercase letters, got %q\n", prefix)
+			fmt.Fprintf(os.Stderr, "pylos: decision_prefix must be one to four uppercase letters, got %q\n", prefix)
 			return 2
 		}
 		next, err := nextDecisionNumber(kbRoot, prefix)
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "pylon: cannot scan decisions: %v\n", err)
+			fmt.Fprintf(os.Stderr, "pylos: cannot scan decisions: %v\n", err)
 			return 1
 		}
 		if next > 9999 {
-			fmt.Fprintf(os.Stderr, "pylon: the %s numbering is exhausted at 9999\n", prefix)
+			fmt.Fprintf(os.Stderr, "pylos: the %s numbering is exhausted at 9999\n", prefix)
 			return 2
 		}
 		name = fmt.Sprintf("%s%04d-%s", prefix, next, name)
@@ -126,13 +126,13 @@ func cmdNew(kbRoot, docType, name, title string, numbered bool) int {
 			prefixed = prefixed || strings.HasPrefix(name, p)
 		}
 		if !prefixed {
-			fmt.Fprintf(os.Stderr, "pylon: the plan name must start with feature-, refactor-, chore-, docs-, or perf- (PYLON038)\n")
+			fmt.Fprintf(os.Stderr, "pylos: the plan name must start with feature-, refactor-, chore-, docs-, or perf- (PYLON038)\n")
 			return 2
 		}
 	}
 	data, err := readAnnotationInput(filepath.Join(kbRoot, "templates", spec.template+".md"))
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "pylon: the %s template is unreadable (templates/ ships with the product layer): %v\n", spec.typ, err)
+		fmt.Fprintf(os.Stderr, "pylos: the %s template is unreadable (templates/ ships with the product layer): %v\n", spec.typ, err)
 		return 1
 	}
 	base := name
@@ -145,34 +145,34 @@ func cmdNew(kbRoot, docType, name, title string, numbered bool) int {
 		title = humanizeName(name)
 	}
 	if !isPlainTitle(title) {
-		fmt.Fprintf(os.Stderr, "pylon: the title must be printable text without control characters\n")
+		fmt.Fprintf(os.Stderr, "pylos: the title must be printable text without control characters\n")
 		return 2
 	}
 	out, err := fillNewFrontMatter(string(data), spec, title, "", true)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "pylon: the %s template is malformed: %v\n", spec.typ, err)
+		fmt.Fprintf(os.Stderr, "pylos: the %s template is malformed: %v\n", spec.typ, err)
 		return 2
 	}
 	if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
-		fmt.Fprintf(os.Stderr, "pylon: cannot create %s: %v\n", filepath.Dir(rel), err)
+		fmt.Fprintf(os.Stderr, "pylos: cannot create %s: %v\n", filepath.Dir(rel), err)
 		return 1
 	}
 	f, err := os.OpenFile(target, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
 	if err != nil {
 		if os.IsExist(err) {
-			fmt.Fprintf(os.Stderr, "pylon: %s already exists; nothing was overwritten\n", rel)
+			fmt.Fprintf(os.Stderr, "pylos: %s already exists; nothing was overwritten\n", rel)
 			return 2
 		}
-		fmt.Fprintf(os.Stderr, "pylon: cannot write %s: %v\n", rel, err)
+		fmt.Fprintf(os.Stderr, "pylos: cannot write %s: %v\n", rel, err)
 		return 1
 	}
 	if _, err := f.WriteString(out); err != nil {
 		f.Close()
-		fmt.Fprintf(os.Stderr, "pylon: cannot write %s: %v\n", rel, err)
+		fmt.Fprintf(os.Stderr, "pylos: cannot write %s: %v\n", rel, err)
 		return 1
 	}
 	if err := f.Close(); err != nil {
-		fmt.Fprintf(os.Stderr, "pylon: cannot write %s: %v\n", rel, err)
+		fmt.Fprintf(os.Stderr, "pylos: cannot write %s: %v\n", rel, err)
 		return 1
 	}
 	fmt.Printf("wrote %s (%s, %s)\n", rel, spec.typ, spec.status)

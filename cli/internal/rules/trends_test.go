@@ -14,7 +14,7 @@ import (
 
 func TestReviewTrends(t *testing.T) {
 	kb := t.TempDir()
-	mustWriteFile(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\n")
+	mustWriteFile(t, filepath.Join(kb, "manifests/pylos.yaml"), "version: 1\n")
 	// Commit 1: a plan with 2 advisories (missing wrong_if? no, wrong_if is FORCED;
 	// use PYLON040 unproven stable contracts for advisory burn-down).
 	mustWriteFile(t, filepath.Join(kb, "plans/p1.md"), "---\ntitle: P1\ntype: plan\nstatus: accepted\nticket: [T-1]\ncomponents: [app]\ncontract:\n  stable:\n    - kind: symbol\n      id: repo://app/a.go::A\n      wrong_if: \"breaks\"\n    - kind: symbol\n      id: repo://app/a.go::B\n      wrong_if: \"breaks\"\ntags: [plans]\n---\n\n# P1\n")

@@ -109,21 +109,21 @@ func TestSelfUpdateRollbackSecurityAndModes(t *testing.T) {
 	kb, staged := t.TempDir(), t.TempDir()
 	buildInstalled(t, kb, "1.0.0")
 	// Add an executable product file and re-pin manifest.
-	write(t, filepath.Join(kb, "extensions", "pylon-ext-sample"), "#!/bin/sh\necho v1\n")
-	if err := os.Chmod(filepath.Join(kb, "extensions", "pylon-ext-sample"), 0o755); err != nil {
+	write(t, filepath.Join(kb, "extensions", "pylos-ext-sample"), "#!/bin/sh\necho v1\n")
+	if err := os.Chmod(filepath.Join(kb, "extensions", "pylos-ext-sample"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	writeProductManifestFor(t, kb, "1.0.0")
 
 	buildStaged(t, staged, "1.1.0", func(dir string) {
-		write(t, filepath.Join(dir, "extensions", "pylon-ext-sample"), "#!/bin/sh\necho v2\n")
+		write(t, filepath.Join(dir, "extensions", "pylos-ext-sample"), "#!/bin/sh\necho v2\n")
 	})
 	if _, err := SelfUpdate(kb, staged, false, false); err != nil {
 		t.Fatalf("SelfUpdate: %v", err)
 	}
 
 	// Bad latest pointer (path traversal) fails closed.
-	latestPath := filepath.Join(kb, "_pylons-backup", "latest")
+	latestPath := filepath.Join(kb, "_pylos-backup", "latest")
 	origLatest, err := os.ReadFile(latestPath)
 	if err != nil {
 		t.Fatal(err)
@@ -135,12 +135,12 @@ func TestSelfUpdateRollbackSecurityAndModes(t *testing.T) {
 	write(t, latestPath, string(origLatest))
 
 	// Tampered binary_path in backup.json fails closed.
-	bmPath := filepath.Join(kb, "_pylons-backup", "1.0.0", "backup.json")
+	bmPath := filepath.Join(kb, "_pylos-backup", "1.0.0", "backup.json")
 	origBM, err := os.ReadFile(bmPath)
 	if err != nil {
 		t.Fatal(err)
 	}
-	write(t, bmPath, `{"previous_version":"1.0.0","binary_path":"pylon.yaml","backed_up":{"manifests/product.json":"abc"}}`)
+	write(t, bmPath, `{"previous_version":"1.0.0","binary_path":"pylos.yaml","backed_up":{"manifests/product.json":"abc"}}`)
 	if _, err := SelfUpdateRollback(kb, false); err == nil {
 		t.Fatal("tampered binary_path must fail closed")
 	}
@@ -150,7 +150,7 @@ func TestSelfUpdateRollbackSecurityAndModes(t *testing.T) {
 	if _, err := SelfUpdateRollback(kb, false); err != nil {
 		t.Fatalf("SelfUpdateRollback: %v", err)
 	}
-	info, err := os.Stat(filepath.Join(kb, "extensions", "pylon-ext-sample"))
+	info, err := os.Stat(filepath.Join(kb, "extensions", "pylos-ext-sample"))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -69,7 +69,7 @@ type sarifInput struct {
 	} `json:"runs"`
 }
 
-// Annotations converts pylon lint output (SARIF or findings JSON) into
+// Annotations converts pylos lint output (SARIF or findings JSON) into
 // GitHub Check annotations plus a summary comment body. Blocking errors
 // only: advisories never annotate, so a clean-but-advisory run cannot
 // fail a check. Findings without a usable path count in the totals and
@@ -229,7 +229,7 @@ func capRunes(s string, cap int) string {
 // find and update the comment instead of appending a new one.
 func summaryBody(r AnnotationReport, counts map[string]int, reps map[string]string) string {
 	var b strings.Builder
-	b.WriteString("<!-- pylons:review -->\n### Pylons review\n")
+	b.WriteString("<!-- pylos:review -->\n### Pylos review\n")
 	if r.Total == 0 {
 		b.WriteString("0 blocking findings.\n")
 		return b.String()

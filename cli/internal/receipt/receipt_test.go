@@ -18,7 +18,7 @@ func TestAppendRotatesAtCap(t *testing.T) {
 	for i := 0; i < LineCap+5; i++ {
 		Append(dir, Entry{Command: "search", Query: fmt.Sprintf("q%d", i)})
 	}
-	data, err := os.ReadFile(filepath.Join(dir, "_pylon", "receipt.jsonl"))
+	data, err := os.ReadFile(filepath.Join(dir, "_pylos", "receipt.jsonl"))
 	if err != nil {
 		t.Fatalf("read receipt: %v", err)
 	}
@@ -36,7 +36,7 @@ func TestAppendScrubbedSecrets(t *testing.T) {
 	dir := t.TempDir()
 	token := "ghp_" + strings.Repeat("a", 36)
 	Append(dir, Entry{Command: "search", Query: "find " + token, Argv: []string{"search", "find", token}})
-	data, err := os.ReadFile(filepath.Join(dir, "_pylon", "receipt.jsonl"))
+	data, err := os.ReadFile(filepath.Join(dir, "_pylos", "receipt.jsonl"))
 	if err != nil {
 		t.Fatalf("read receipt: %v", err)
 	}
@@ -54,7 +54,7 @@ func TestScrubKeepsLineValidJSON(t *testing.T) {
 	Append(dir, Entry{Command: "search", Query: ant})                 // value starts with the key
 	Append(dir, Entry{Command: "search", Query: "<" + ant})           // escape-adjacent in raw text
 	Append(dir, Entry{Command: "search", Query: "xoxa-abcdef123456"}) // provider shape mid-value
-	data, err := os.ReadFile(filepath.Join(dir, "_pylon", "receipt.jsonl"))
+	data, err := os.ReadFile(filepath.Join(dir, "_pylos", "receipt.jsonl"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -77,7 +77,7 @@ func TestAppendRefusesSymlinkReceipt(t *testing.T) {
 	if err := os.WriteFile(target, []byte("keep me\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	pylon := filepath.Join(dir, "_pylon")
+	pylon := filepath.Join(dir, "_pylos")
 	if err := os.MkdirAll(pylon, 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -116,7 +116,7 @@ func TestAppendConcurrentSafe(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	data, err := os.ReadFile(filepath.Join(dir, "_pylon", "receipt.jsonl"))
+	data, err := os.ReadFile(filepath.Join(dir, "_pylos", "receipt.jsonl"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -134,7 +134,7 @@ func TestAppendConcurrentSafe(t *testing.T) {
 
 func TestAppendFailsOpen(t *testing.T) {
 	dir := t.TempDir()
-	pylon := filepath.Join(dir, "_pylon")
+	pylon := filepath.Join(dir, "_pylos")
 	if err := os.MkdirAll(pylon, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -159,7 +159,7 @@ func TestLineShapeStable(t *testing.T) {
 	e := Entry{Command: "brief", Sections: []string{"header", "zones"}, Lines: 2, BudgetCuts: []string{"in-flight"}, Argv: []string{"brief", "--budget", "2"}}
 	Append(dir, e)
 	Append(dir, e)
-	data, err := os.ReadFile(filepath.Join(dir, "_pylon", "receipt.jsonl"))
+	data, err := os.ReadFile(filepath.Join(dir, "_pylos", "receipt.jsonl"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -215,10 +215,10 @@ func TestPrintFilters(t *testing.T) {
 	}
 	// An empty receipt file prints no blank line.
 	empty := t.TempDir()
-	if err := os.MkdirAll(filepath.Join(empty, "_pylon"), 0o700); err != nil {
+	if err := os.MkdirAll(filepath.Join(empty, "_pylos"), 0o700); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(empty, "_pylon", "receipt.jsonl"), nil, 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(empty, "_pylos", "receipt.jsonl"), nil, 0o600); err != nil {
 		t.Fatal(err)
 	}
 	out = captureStdout(t, func() {

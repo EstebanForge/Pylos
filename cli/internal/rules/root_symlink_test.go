@@ -37,7 +37,7 @@ func TestCheckFollowsSymlinkedRoot(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(real, "manifests"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(real, "manifests", "pylon.yaml"), []byte("version: 1\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(real, "manifests", "pylos.yaml"), []byte("version: 1\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	link := filepath.Join(t.TempDir(), "kb-link")

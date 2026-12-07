@@ -20,7 +20,7 @@ import (
 // mirroring the findings exit contract.
 func cmdDoctor(kbRoot string, fix bool, format report.Format) int {
 	if format != report.FormatHuman && format != report.FormatJSON {
-		fmt.Fprintf(os.Stderr, "pylon: doctor accepts --format human|json\n")
+		fmt.Fprintf(os.Stderr, "pylos: doctor accepts --format human|json\n")
 		return 2
 	}
 	// JSON mode keeps stdout machine-readable: prose and repair
@@ -35,7 +35,7 @@ func cmdDoctor(kbRoot string, fix bool, format report.Format) int {
 		fixed, err := doctor.Fix(kbRoot)
 		repairs = len(fixed)
 		if err != nil {
-			fmt.Fprintf(prose, "pylon: doctor --fix: %v\n", err)
+			fmt.Fprintf(prose, "pylos: doctor --fix: %v\n", err)
 			repairFailed = true
 		}
 		for _, line := range fixed {
@@ -47,7 +47,7 @@ func cmdDoctor(kbRoot string, fix bool, format report.Format) int {
 	}
 	fs, err := doctor.Run(kbRoot)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "pylon: doctor: %v\n", err)
+		fmt.Fprintf(os.Stderr, "pylos: doctor: %v\n", err)
 		return 2
 	}
 	errors, warnings, infos := 0, 0, 0
@@ -78,12 +78,12 @@ func cmdDoctor(kbRoot string, fix bool, format report.Format) int {
 	}
 	for _, f := range fs {
 		if f.Severity == "error" {
-			fmt.Fprintln(os.Stderr, "pylon doctor: error-grade findings remain; see above")
+			fmt.Fprintln(os.Stderr, "pylos doctor: error-grade findings remain; see above")
 			return 1
 		}
 	}
 	if repairFailed {
-		fmt.Fprintln(os.Stderr, "pylon doctor: one or more repairs failed; see above")
+		fmt.Fprintln(os.Stderr, "pylos doctor: one or more repairs failed; see above")
 		return 1
 	}
 	if len(fs) == 0 {
@@ -127,7 +127,7 @@ func renderDoctorHuman(fs []doctor.Finding) {
 		}
 	}
 	if fixable > 0 {
-		fmt.Printf("\ndoctor: %d finding(s); run pylon doctor --fix to apply the fixable ones\n", len(fs))
+		fmt.Printf("\ndoctor: %d finding(s); run pylos doctor --fix to apply the fixable ones\n", len(fs))
 	} else {
 		fmt.Printf("\ndoctor: %d finding(s); nothing here is doctor-fixable, the fixes above are hands-on calls\n", len(fs))
 	}

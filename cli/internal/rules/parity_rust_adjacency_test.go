@@ -14,7 +14,7 @@ import (
 
 // rustAdjacencySource mirrors the real shape adopters write: an
 // event-less successors table. SyncState::Idle => &[SyncState::Pulling].
-const rustAdjacencySource = `// pylon:machine sync
+const rustAdjacencySource = `// pylos:machine sync
 pub enum SyncState { Idle, Pulling, Merging, Encrypting, Committing, Pushing, PushVerify }
 
 impl SyncState {
@@ -58,7 +58,7 @@ func rustKB(t *testing.T, source string, mutate func(*resolve.MachineDecl)) stri
 	}
 	b.WriteString("tags: [domain]\n---\n\n# Message\n")
 	mustWrite(t, filepath.Join(kb, "domain/message.md"), b.String())
-	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"),
+	mustWrite(t, filepath.Join(kb, "manifests/pylos.yaml"),
 		"version: 1\nextensions: [rust]\nprojects:\n  svc:\n    path: "+root+"\n    ref: main\n")
 	return kb
 }
@@ -99,7 +99,7 @@ func TestRustAdjacencyExtractsSuccessors(t *testing.T) {
 }
 
 func TestRustTupleArmsStillExtract(t *testing.T) {
-	src := "// pylon:machine sync\nmatch self {\n    (SyncState::Idle, Event::Go) => SyncState::Pulling,\n    _ => SyncState::Idle,\n}\n"
+	src := "// pylos:machine sync\nmatch self {\n    (SyncState::Idle, Event::Go) => SyncState::Pulling,\n    _ => SyncState::Idle,\n}\n"
 	trs, err := extractRustTransitions(src, "sync")
 	if err != nil {
 		t.Fatalf("extract: %v", err)
@@ -110,7 +110,7 @@ func TestRustTupleArmsStillExtract(t *testing.T) {
 }
 
 func TestRustOrPatternArmsGiveOneTripleEach(t *testing.T) {
-	src := "// pylon:machine sync\nmatch self {\n    (SyncState::Idle, Event::Go) | (SyncState::Merging, Event::Go) => SyncState::Pulling,\n    _ => SyncState::Idle,\n}\n"
+	src := "// pylos:machine sync\nmatch self {\n    (SyncState::Idle, Event::Go) | (SyncState::Merging, Event::Go) => SyncState::Pulling,\n    _ => SyncState::Idle,\n}\n"
 	trs, err := extractRustTransitions(src, "sync")
 	if err != nil {
 		t.Fatalf("extract: %v", err)
@@ -124,7 +124,7 @@ func TestRustOrPatternArmsGiveOneTripleEach(t *testing.T) {
 }
 
 func TestRustPathPrefixesStripToStateNames(t *testing.T) {
-	src := "// pylon:machine sync\nmatch self {\n    (crate::m::SyncState::Idle, Event::Go) => crate::m::SyncState::Pulling,\n    _ => SyncState::Idle,\n}\n"
+	src := "// pylos:machine sync\nmatch self {\n    (crate::m::SyncState::Idle, Event::Go) => crate::m::SyncState::Pulling,\n    _ => SyncState::Idle,\n}\n"
 	trs, err := extractRustTransitions(src, "sync")
 	if err != nil {
 		t.Fatalf("extract: %v", err)
@@ -135,7 +135,7 @@ func TestRustPathPrefixesStripToStateNames(t *testing.T) {
 }
 
 func TestRustWrappedValueExtractsInnerState(t *testing.T) {
-	src := "// pylon:machine sync\nmatch self {\n    (SyncState::Idle, Event::Go) => Ok(SyncState::Pulling),\n    _ => SyncState::Idle,\n}\n"
+	src := "// pylos:machine sync\nmatch self {\n    (SyncState::Idle, Event::Go) => Ok(SyncState::Pulling),\n    _ => SyncState::Idle,\n}\n"
 	trs, err := extractRustTransitions(src, "sync")
 	if err != nil {
 		t.Fatalf("extract: %v", err)
@@ -146,7 +146,7 @@ func TestRustWrappedValueExtractsInnerState(t *testing.T) {
 }
 
 func TestRustMultiLineArmBodyFailsClosed(t *testing.T) {
-	src := "// pylon:machine sync\nmatch self {\n    (SyncState::Idle, Event::Go) => {\n        SyncState::Pulling\n    }\n    _ => SyncState::Idle,\n}\n"
+	src := "// pylos:machine sync\nmatch self {\n    (SyncState::Idle, Event::Go) => {\n        SyncState::Pulling\n    }\n    _ => SyncState::Idle,\n}\n"
 	_, err := extractRustTransitions(src, "sync")
 	if err == nil || !strings.Contains(err.Error(), "canonical") {
 		t.Fatalf("err = %v, want canonical-shape error for the multi-line arm body", err)
@@ -154,7 +154,7 @@ func TestRustMultiLineArmBodyFailsClosed(t *testing.T) {
 }
 
 func TestRustUnparseableArmFailsClosed(t *testing.T) {
-	src := "// pylon:machine sync\nmatch self {\n    (SyncState::Idle, Event::Go) => ,\n    _ => SyncState::Idle,\n}\n"
+	src := "// pylos:machine sync\nmatch self {\n    (SyncState::Idle, Event::Go) => ,\n    _ => SyncState::Idle,\n}\n"
 	_, err := extractRustTransitions(src, "sync")
 	if err == nil || !strings.Contains(err.Error(), "arm") {
 		t.Fatalf("err = %v, want a fail-closed arm error", err)
@@ -266,7 +266,7 @@ func TestMachineEventlessAdvisoryCarriesNoEventNoise(t *testing.T) {
 func TestRustEnumBlockBeforeMatchDoesNotEndTheScan(t *testing.T) {
 	// The real adopter shape: the directive sits above the impl, the
 	// enum block (with its own braces) comes first, the match follows.
-	src := "// pylon:machine sync\npub enum SyncState {\n    Idle,\n    Pulling,\n}\n\nimpl SyncState {\n    pub fn next(&self) -> &[SyncState] {\n        match self {\n            SyncState::Idle => &[SyncState::Pulling],\n            SyncState::Pulling => &[SyncState::Idle],\n        }\n    }\n}\n"
+	src := "// pylos:machine sync\npub enum SyncState {\n    Idle,\n    Pulling,\n}\n\nimpl SyncState {\n    pub fn next(&self) -> &[SyncState] {\n        match self {\n            SyncState::Idle => &[SyncState::Pulling],\n            SyncState::Pulling => &[SyncState::Idle],\n        }\n    }\n}\n"
 	trs, err := extractRustTransitions(src, "sync")
 	if err != nil {
 		t.Fatalf("extract: %v", err)
@@ -279,7 +279,7 @@ func TestRustEnumBlockBeforeMatchDoesNotEndTheScan(t *testing.T) {
 func TestRustMultilineAdjacencyArmExtracts(t *testing.T) {
 	// rustfmt wraps long successor lists across lines; the canonical
 	// form must read them or every formatted adopter breaks.
-	src := "// pylon:machine sync\nmatch self {\n    SyncState::Idle => &[\n        SyncState::Pulling,\n        SyncState::PushVerify,\n    ],\n    SyncState::Pulling => &[SyncState::Idle],\n}\n"
+	src := "// pylos:machine sync\nmatch self {\n    SyncState::Idle => &[\n        SyncState::Pulling,\n        SyncState::PushVerify,\n    ],\n    SyncState::Pulling => &[SyncState::Idle],\n}\n"
 	trs, err := extractRustTransitions(src, "sync")
 	if err != nil {
 		t.Fatalf("extract: %v", err)
@@ -293,7 +293,7 @@ func TestRustMultilineAdjacencyArmExtracts(t *testing.T) {
 }
 
 func TestRustTrailingCommentOnArmExtracts(t *testing.T) {
-	src := "// pylon:machine sync\nmatch self {\n    SyncState::Idle => &[SyncState::Pulling], // start of the loop\n}\n"
+	src := "// pylos:machine sync\nmatch self {\n    SyncState::Idle => &[SyncState::Pulling], // start of the loop\n}\n"
 	trs, err := extractRustTransitions(src, "sync")
 	if err != nil {
 		t.Fatalf("extract: %v", err)
@@ -306,7 +306,7 @@ func TestRustTrailingCommentOnArmExtracts(t *testing.T) {
 func TestRustGuardedArmFailsClosed(t *testing.T) {
 	// A guard is a conditional transition: reading it as an
 	// unconditional triple would lie about the machine.
-	src := "// pylon:machine sync\nmatch self {\n    SyncState::Idle if SyncState::Pushing.is_ready() => &[SyncState::Pulling],\n}\n"
+	src := "// pylos:machine sync\nmatch self {\n    SyncState::Idle if SyncState::Pushing.is_ready() => &[SyncState::Pulling],\n}\n"
 	_, err := extractRustTransitions(src, "sync")
 	if err == nil || !strings.Contains(err.Error(), "guard") {
 		t.Fatalf("err = %v, want a guard-outside-canonical-form error", err)

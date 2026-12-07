@@ -31,12 +31,12 @@ func expansionFixture(t *testing.T) string {
 			t.Fatal(err)
 		}
 	}
-	write("manifests/pylon.yaml", "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: svc\n  ledger-sync:\n    path: sync\n")
+	write("manifests/pylos.yaml", "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: svc\n  ledger-sync:\n    path: sync\n")
 	write("domain/shipments.md", "---\ntitle: Shipment\ntype: domain-entity\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-06-01\ntags: [delivery]\n---\nA shipment moves through pickup, transit, and delivery states, and mirrors into ledger-sync.\n")
 	write("domain/run.md", "---\ntitle: Run\ntype: domain-entity\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-06-01\ntags: [execution]\n---\nA run executes once.\n")
 	write("packages/core.md", "---\ntitle: Core\ntype: package\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-06-01\npackage: core\ncomponents: [svc]\n---\nThe core package owns the shipment pipeline.\n")
 	write("packages/ledger-sync.md", "---\ntitle: Ledger Sync\ntype: package\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-06-01\npackage: ledger-sync\ncomponents: [ledger-sync]\ndepends_on: [core]\n---\nThe ledger sync package mirrors core events.\n")
-	write("quirks/replay-note.md", "---\ntitle: replay-note\ntype: quirk\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-06-01\nlinks: [pylon://domain/shipments.md]\n---\nDuplicate replays drop via idempotency keys.\n")
+	write("quirks/replay-note.md", "---\ntitle: replay-note\ntype: quirk\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-06-01\nlinks: [pylos://domain/shipments.md]\n---\nDuplicate replays drop via idempotency keys.\n")
 	write("quirks/frag-note.md", "---\ntitle: frag-note\ntype: quirk\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-06-01\nlinks: [domain/shipments.md#states]\n---\nFragment anchors still cite the entity.\n")
 	write("quirks/term-cited.md", "---\ntitle: term-cited\ntype: quirk\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-06-01\n---\nEvery Shipment records an audit trail.\n")
 	write("quirks/run-user.md", "---\ntitle: run-user\ntype: quirk\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-06-01\n---\nCommands run at dawn.\n")
@@ -155,7 +155,7 @@ func runPylon(t *testing.T, dir string, args ...string) (int, string, string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	bin := filepath.Join(pwd, "..", "..", "..", "pylon", "bin", "pylos")
+	bin := filepath.Join(pwd, "..", "..", "..", "pylos", "bin", "pylos")
 	cmd := exec.Command(bin, args...)
 	cmd.Dir = dir
 	var stdout, stderr bytes.Buffer
@@ -252,7 +252,7 @@ func TestQueryExpansionOutsideKBProject(t *testing.T) {
 		}
 	}
 	manifest := "version: 1\nextensions: [go]\nprojects:\n  outside:\n    path: ../outside\n"
-	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylon.yaml"), []byte(manifest), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylos.yaml"), []byte(manifest), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(kb, "packages", "outside.md"), []byte("---\ntitle: Outside\ntype: package\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-06-01\npackage: outside\ncomponents: [outside]\n---\nThe outside package.\n"), 0o644); err != nil {

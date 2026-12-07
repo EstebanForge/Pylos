@@ -23,7 +23,7 @@ func guardrailFixture(t *testing.T) string {
 		t.Fatal(err)
 	}
 	cfg := "version: 1\nextensions: []\nprojects:\n  alpha:\n    path: proj\n"
-	if err := os.WriteFile(filepath.Join(root, "manifests", "pylon.yaml"), []byte(cfg), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "manifests", "pylos.yaml"), []byte(cfg), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.MkdirAll(filepath.Join(root, "quirks", "archive"), 0o755); err != nil {

@@ -20,7 +20,7 @@ import (
 	"github.com/estebanforge/pylos/cli/internal/version"
 )
 
-const commitStampFile = "pylon-commit-stamp"
+const commitStampFile = "pylos-commit-stamp"
 
 // runGate is the engine-owned gate entry the hook shims call. All
 // gate logic lives here so hook files stay thin enough to survive
@@ -34,7 +34,7 @@ func runGate(kbRoot, stage string, args ...string) int {
 	case "prepare-commit-msg":
 		return gatePrepareCommitMsg(kbRoot, args)
 	default:
-		fmt.Fprintln(os.Stderr, "pylon: gate requires 'pre-commit', 'pre-push', or 'prepare-commit-msg'")
+		fmt.Fprintln(os.Stderr, "pylos: gate requires 'pre-commit', 'pre-push', or 'prepare-commit-msg'")
 		return 2
 	}
 }
@@ -42,7 +42,7 @@ func runGate(kbRoot, stage string, args ...string) int {
 func gatePreCommit(kbRoot string) int {
 	if findings, blocked := checkCommitObjectInTransit(kbRoot); blocked {
 		renderHuman(findings)
-		fmt.Fprintln(os.Stderr, "pylon: unindexed changes in gate inputs; stage or stash them before committing")
+		fmt.Fprintln(os.Stderr, "pylos: unindexed changes in gate inputs; stage or stash them before committing")
 		return 1
 	}
 	// Commit-time convenience: auto-stage manifest drift. Push time blocks instead.
@@ -72,9 +72,9 @@ func gatePreCommit(kbRoot string) int {
 			// Non-zero exit means drift; stage it.
 			add := append([]string{"add", "--"}, paths...)
 			if _, err := gitOut(kbRoot, add...); err != nil {
-				fmt.Fprintf(os.Stderr, "pylon: stage manifests: %v\n", err)
+				fmt.Fprintf(os.Stderr, "pylos: stage manifests: %v\n", err)
 			} else {
-				fmt.Fprintln(os.Stderr, "pylon: auto-staged regenerated manifests")
+				fmt.Fprintln(os.Stderr, "pylos: auto-staged regenerated manifests")
 			}
 		}
 	}
@@ -88,18 +88,18 @@ func gatePreCommit(kbRoot string) int {
 		TargetFiles:       stagedFiles(kbRoot),
 	})
 	if hasBrokenConfigFinding(res.Findings) {
-		fmt.Fprintln(os.Stderr, "pylon: no manifests/pylon.yaml; skipping lint gate")
+		fmt.Fprintln(os.Stderr, "pylos: no manifests/pylos.yaml; skipping lint gate")
 	} else {
 		if err := report.Render(os.Stdout, report.FormatHuman, res.Findings); err != nil {
 			return 1
 		}
 		if res.ExitCode != 0 {
-			fmt.Fprintln(os.Stderr, "pylon: gate findings on staged docs; fix before committing")
+			fmt.Fprintln(os.Stderr, "pylos: gate findings on staged docs; fix before committing")
 			return 1
 		}
 	}
 	if err := writeCommitStamp(kbRoot); err != nil {
-		fmt.Fprintf(os.Stderr, "pylon: write commit gate stamp: %v\n", err)
+		fmt.Fprintf(os.Stderr, "pylos: write commit gate stamp: %v\n", err)
 		return 1
 	}
 	return 0
@@ -107,7 +107,7 @@ func gatePreCommit(kbRoot string) int {
 
 func gatePrepareCommitMsg(kbRoot string, args []string) int {
 	if len(args) < 1 || strings.TrimSpace(args[0]) == "" {
-		fmt.Fprintln(os.Stderr, "pylon: gate prepare-commit-msg requires <msg-file> [<source> [<sha>]]")
+		fmt.Fprintln(os.Stderr, "pylos: gate prepare-commit-msg requires <msg-file> [<source> [<sha>]]")
 		return 2
 	}
 	msgFile := args[0]
@@ -137,17 +137,17 @@ func gatePrepareCommitMsg(kbRoot string, args []string) int {
 	}
 	mode, err := effectiveNoVerifyMode(kbRoot)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "pylon: invalid manifests/pylon.yaml: %v\n", err)
+		fmt.Fprintf(os.Stderr, "pylos: invalid manifests/pylos.yaml: %v\n", err)
 		return 1
 	}
 	if mode == "allow" {
 		if _, err := gitOut(kbRoot, "interpret-trailers", "--in-place", "--if-exists", "replace", "--trailer", "Pylon-Gate: skipped", msgFile); err != nil {
-			fmt.Fprintf(os.Stderr, "pylon: write Pylon-Gate trailer: %v\n", err)
+			fmt.Fprintf(os.Stderr, "pylos: write Pylon-Gate trailer: %v\n", err)
 			return 1
 		}
 		return 0
 	}
-	fmt.Fprintln(os.Stderr, "pylon: commit gate was skipped or index changed; commit again without --no-verify")
+	fmt.Fprintln(os.Stderr, "pylos: commit gate was skipped or index changed; commit again without --no-verify")
 	return 1
 }
 
@@ -202,14 +202,14 @@ func consumeValidCommitStamp(kbRoot string) bool {
 // effectiveNoVerifyMode reads no_verify from HEAD and the index; the
 // stricter value wins so one commit cannot loosen the key and use it.
 func effectiveNoVerifyMode(kbRoot string) (string, error) {
-	indexMode, err := readNoVerifyFromGitObject(kbRoot, ":./manifests/pylon.yaml")
+	indexMode, err := readNoVerifyFromGitObject(kbRoot, ":./manifests/pylos.yaml")
 	if err != nil {
 		return "deny", err
 	}
 	if _, headErr := gitOut(kbRoot, "rev-parse", "--verify", "--quiet", "HEAD"); headErr != nil {
 		return indexMode, nil
 	}
-	headMode, err := readNoVerifyFromGitObject(kbRoot, "HEAD:./manifests/pylon.yaml")
+	headMode, err := readNoVerifyFromGitObject(kbRoot, "HEAD:./manifests/pylos.yaml")
 	if err != nil {
 		return "deny", err
 	}
@@ -222,7 +222,7 @@ func effectiveNoVerifyMode(kbRoot string) (string, error) {
 func readNoVerifyFromGitObject(kbRoot, spec string) (string, error) {
 	out, err := gitOut(kbRoot, "show", spec)
 	if err != nil {
-		// Absent manifests/pylon.yaml in the ref/index defaults to deny.
+		// Absent manifests/pylos.yaml in the ref/index defaults to deny.
 		return "deny", nil
 	}
 	cfg, parseErr := config.ParseBytes(out)
@@ -235,7 +235,7 @@ func readNoVerifyFromGitObject(kbRoot, spec string) (string, error) {
 func gatePrePush(kbRoot string) int {
 	if findings, blocked := checkPushObjectInTransit(kbRoot); blocked {
 		renderHuman(findings)
-		fmt.Fprintln(os.Stderr, "pylon: pushed ref or working tree does not match HEAD; fix before pushing")
+		fmt.Fprintln(os.Stderr, "pylos: pushed ref or working tree does not match HEAD; fix before pushing")
 		return 1
 	}
 	fail := false
@@ -256,7 +256,7 @@ func gatePrePush(kbRoot string) int {
 		}
 	}
 	if fail {
-		fmt.Fprintln(os.Stderr, "pylon: manifests stale with frontmatter; run: bin/pylos manifest rules && bin/pylos manifest packages && bin/pylos manifest vocabulary")
+		fmt.Fprintln(os.Stderr, "pylos: manifests stale with frontmatter; run: bin/pylos manifest rules && bin/pylos manifest packages && bin/pylos manifest vocabulary")
 		return 1
 	}
 
@@ -269,11 +269,11 @@ func gatePrePush(kbRoot string) int {
 		return 1
 	}
 	if hasBrokenConfigFinding(res.Findings) {
-		fmt.Fprintln(os.Stderr, "pylon: no manifests/pylon.yaml; the KB is broken; fix before pushing")
+		fmt.Fprintln(os.Stderr, "pylos: no manifests/pylos.yaml; the KB is broken; fix before pushing")
 		return 1
 	}
 	if res.ExitCode != 0 {
-		fmt.Fprintln(os.Stderr, "pylon: corpus gate findings; fix before pushing")
+		fmt.Fprintln(os.Stderr, "pylos: corpus gate findings; fix before pushing")
 		return 1
 	}
 	// The advisory ratchet rides pre-push once a budget exists: new
@@ -281,13 +281,13 @@ func gatePrePush(kbRoot string) int {
 	if _, err := os.Stat(filepath.Join(kbRoot, "manifests", "ratchet.json")); err == nil {
 		rFindings, err := rules.RunRatchet(kbRoot, rules.RatchetOptions{})
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "pylon: ratchet: %v\n", err)
+			fmt.Fprintf(os.Stderr, "pylos: ratchet: %v\n", err)
 			return 1
 		}
 		for _, f := range rFindings {
 			if f.Grade == report.GradeForced {
-				fmt.Fprintf(os.Stderr, "pylon: %s: %s\n", f.File, f.Message)
-				fmt.Fprintln(os.Stderr, "pylon: ratchet regression; fix the new advisories or re-baseline with review ratchet --update")
+				fmt.Fprintf(os.Stderr, "pylos: %s: %s\n", f.File, f.Message)
+				fmt.Fprintln(os.Stderr, "pylos: ratchet regression; fix the new advisories or re-baseline with review ratchet --update")
 				return 1
 			}
 		}
@@ -297,7 +297,7 @@ func gatePrePush(kbRoot string) int {
 
 func hasBrokenConfigFinding(findings []report.Finding) bool {
 	for _, f := range findings {
-		if f.File == "manifests/pylon.yaml" && f.Grade == report.GradeForced {
+		if f.File == "manifests/pylos.yaml" && f.Grade == report.GradeForced {
 			return true
 		}
 	}
@@ -350,7 +350,7 @@ func transitFinding(file, msg string) []report.Finding {
 }
 
 // checkCommitObjectInTransit refuses when staged Markdown bodies,
-// manifests/pylon.yaml, or (when generated) packages/ differ from or
+// manifests/pylos.yaml, or (when generated) packages/ differ from or
 // are absent from the git index.
 func checkCommitObjectInTransit(kbRoot string) ([]report.Finding, bool) {
 	if !isGitWorkTree(kbRoot) {
@@ -373,7 +373,7 @@ func checkCommitObjectInTransit(kbRoot string) ([]report.Finding, bool) {
 		dirty = append(dirty, splitNonEmptyLines(string(out))...)
 	}
 
-	cfgRel := "manifests/pylon.yaml"
+	cfgRel := "manifests/pylos.yaml"
 	out, err := gitOut(kbRoot, "diff", "--name-only", "--relative", "--", cfgRel)
 	if err != nil {
 		return transitFinding(cfgRel, fmt.Sprintf("cannot verify index parity for %s: %v", cfgRel, err)), true
@@ -500,34 +500,34 @@ func gitOut(kbRoot string, args ...string) ([]byte, error) {
 
 // gateCodePreCommit runs inside a mapped code repository: it turns the
 // staged paths into check targets and runs the ledger's collision,
-// protected-glob, and ripple checks over them. The pylon.root pointer
+// protected-glob, and ripple checks over them. The pylos.root pointer
 // carries the ledger; no pointer warns and passes, a pointer without a
 // binary fails closed.
 func gateCodePreCommit(project string) int {
 	cwd, err := os.Getwd()
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "pylon: code gate: %v\n", err)
+		fmt.Fprintf(os.Stderr, "pylos: code gate: %v\n", err)
 		return 2
 	}
-	rootBytes, rootErr := resolve.GitRun(cwd, nil, "config", "--local", "--get", "pylon.root")
+	rootBytes, rootErr := resolve.GitRun(cwd, nil, "config", "--local", "--get", "pylos.root")
 	pointer := strings.TrimSpace(string(rootBytes))
 	if rootErr != nil || pointer == "" {
-		fmt.Fprintln(os.Stderr, "pylon: code gate: no pylon.root pointer in this repository; nothing to check (wire it with pylon install --project <alias> from the ledger)")
+		fmt.Fprintln(os.Stderr, "pylos: code gate: no pylos.root pointer in this repository; nothing to check (wire it with pylos install --project <alias> from the ledger)")
 		return 0
 	}
 	ledger := filepath.Clean(pointer)
 	if !install.BinaryPresent(ledger) {
-		fmt.Fprintf(os.Stderr, "pylon: code gate cannot run: %s missing (repair the ledger install, or drop the wiring: git config --local --unset pylon.root)\n", filepath.Join(ledger, "bin", "pylos"))
+		fmt.Fprintf(os.Stderr, "pylos: code gate cannot run: %s missing (repair the ledger install, or drop the wiring: git config --local --unset pylos.root)\n", filepath.Join(ledger, "bin", "pylos"))
 		return 2
 	}
 	cfg, err := config.Load(ledger)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "pylon: code gate cannot run: invalid manifests/pylon.yaml in %s: %v\n", ledger, err)
+		fmt.Fprintf(os.Stderr, "pylos: code gate cannot run: invalid manifests/pylos.yaml in %s: %v\n", ledger, err)
 		return 2
 	}
 	out, err := resolve.GitRun(cwd, nil, "diff", "--cached", "--name-only", "--no-renames", "-z")
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "pylon: code gate: staged paths: %v\n", err)
+		fmt.Fprintf(os.Stderr, "pylos: code gate: staged paths: %v\n", err)
 		return 2
 	}
 	// Hook environment leaks: GIT_INDEX_FILE and friends point at the
@@ -535,13 +535,13 @@ func gateCodePreCommit(project string) int {
 	// git call below must not.
 	for _, key := range []string{"GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"} {
 		if err := os.Unsetenv(key); err != nil {
-			fmt.Fprintf(os.Stderr, "pylon: code gate: %v\n", err)
+			fmt.Fprintf(os.Stderr, "pylos: code gate: %v\n", err)
 			return 2
 		}
 	}
 	if project != "" {
 		if _, ok := cfg.Projects[project]; !ok {
-			fmt.Fprintf(os.Stderr, "pylon: code gate: project %q is not in the ledger's manifests/pylon.yaml; targets would silently match nothing\n", project)
+			fmt.Fprintf(os.Stderr, "pylos: code gate: project %q is not in the ledger's manifests/pylos.yaml; targets would silently match nothing\n", project)
 			return 2
 		}
 	}
@@ -565,11 +565,11 @@ func gateCodePreCommit(project string) int {
 		return 0
 	}
 	for _, p := range unattributed {
-		fmt.Fprintf(os.Stderr, "pylon: code gate: %s maps to no project in the ledger; plan and protected checks cannot attribute it\n", p)
+		fmt.Fprintf(os.Stderr, "pylos: code gate: %s maps to no project in the ledger; plan and protected checks cannot attribute it\n", p)
 	}
 	findings, err := rules.CheckFor(ledger, "", targets)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "pylon: code gate: %v\n", err)
+		fmt.Fprintf(os.Stderr, "pylos: code gate: %v\n", err)
 		return 2
 	}
 	renderHuman(findings)

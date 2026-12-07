@@ -45,7 +45,7 @@ func (s StringOrList) NonEmpty() bool {
 	return false
 }
 
-// DocMeta holds common frontmatter fields shared across Pylons document types.
+// DocMeta holds common frontmatter fields shared across Pylos document types.
 type DocMeta struct {
 	Title      string       `yaml:"title"`
 	Type       string       `yaml:"type"`

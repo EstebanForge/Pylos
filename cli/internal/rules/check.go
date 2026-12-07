@@ -38,7 +38,7 @@ func CheckFor(kbRoot, planArg string, targets []string) ([]report.Finding, error
 	cfg, cfgErr := config.Load(kbRoot)
 	var findings []report.Finding
 	if cfgErr != nil {
-		findings = append(findings, errFinding("PYLON001", "manifests/pylon.yaml", 1, "invalid manifests/pylon.yaml: "+cfgErr.Error()))
+		findings = append(findings, errFinding("PYLON001", "manifests/pylos.yaml", 1, "invalid manifests/pylos.yaml: "+cfgErr.Error()))
 	}
 	normTargets := make([]normalizedTarget, 0, len(targets))
 	for _, t := range targets {
@@ -213,7 +213,7 @@ func normalizeCheckTarget(kbRoot, raw string, cfg config.Config) normalizedTarge
 	}
 	// A relative target attributes through the caller's working directory
 	// when that directory sits inside a registered project: the natural
-	// reading of `pylon check src/x.go` inside a checkout is that checkout.
+	// reading of `pylos check src/x.go` inside a checkout is that checkout.
 	// Without this, bare contract.editing globs such as `src/**` scope to
 	// no component and fire across every project.
 	if wd, err := os.Getwd(); err == nil {

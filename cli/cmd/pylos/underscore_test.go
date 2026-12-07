@@ -47,22 +47,22 @@ func TestScanDocsSkipsUnderscoreDirs(t *testing.T) {
 	}
 }
 
-// scanDocs backs brief, map, and search: pylons/ is the ledger itself,
-// so a ledger-side pylons folder is user content and gets indexed like
+// scanDocs backs brief, map, and search: pylos/ is the ledger itself,
+// so a ledger-side pylos folder is user content and gets indexed like
 // any other folder. The product manual no longer lives inside a ledger.
 func TestScanDocsIndexesLedgerPylonsFolder(t *testing.T) {
 	kb := t.TempDir()
 	if err := os.MkdirAll(filepath.Join(kb, "plans/proposals"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.MkdirAll(filepath.Join(kb, "pylons/notes"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(kb, "pylos/notes"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(kb, "plans/proposals/real.md"),
 		[]byte("---\ntitle: \"Real\"\ntype: plan\nstatus: proposed\nupdated: 2026-11-21\ntags: []\n---\n\n# Real plan\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(kb, "pylons/notes/team.md"),
+	if err := os.WriteFile(filepath.Join(kb, "pylos/notes/team.md"),
 		[]byte("---\ntitle: \"Team notes\"\ntype: reference\nstatus: active\nupdated: 2026-11-21\ntags: []\n---\n\n# Team notes\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -74,12 +74,12 @@ func TestScanDocsIndexesLedgerPylonsFolder(t *testing.T) {
 	}
 	found := false
 	for _, p := range paths {
-		if p == "pylons/notes/team.md" {
+		if p == "pylos/notes/team.md" {
 			found = true
 		}
 	}
 	if !found {
-		t.Fatalf("ledger-side pylons folder doc missing from scanDocs: %v", paths)
+		t.Fatalf("ledger-side pylos folder doc missing from scanDocs: %v", paths)
 	}
 	found = false
 	for _, p := range paths {
@@ -104,10 +104,10 @@ func TestScanDocsSkipsNestedLedgers(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	seed("manifests/pylon.yaml", "version: 1\n")
+	seed("manifests/pylos.yaml", "version: 1\n")
 	seed("decisions/d-root.md", "---\ntitle: Root\ntype: decision\nstatus: accepted\n---\n\n# Root\n")
 	// A nested ledger inside this one: its docs belong to it alone.
-	seed("child/manifests/pylon.yaml", "version: 1\n")
+	seed("child/manifests/pylos.yaml", "version: 1\n")
 	seed("child/quirks/d-child.md", "---\ntitle: Child\ntype: quirk\nstatus: active\n---\n\n# Child\n")
 
 	got := scanDocs(kb, false)
@@ -122,7 +122,7 @@ func TestScanDocsSkipsNestedLedgers(t *testing.T) {
 }
 
 func TestScanDocsTreatsDirectoryManifestAsContent(t *testing.T) {
-	// A directory named manifests/pylon.yaml is not a ledger marker:
+	// A directory named manifests/pylos.yaml is not a ledger marker:
 	// lint and the doc index must agree and both descend.
 	kb := t.TempDir()
 	seed := func(rel string, body []byte, dir bool) {
@@ -141,8 +141,8 @@ func TestScanDocsTreatsDirectoryManifestAsContent(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	seed("manifests/pylon.yaml", []byte("version: 1\n"), false)
-	seed("quirks/sub/manifests/pylon.yaml", nil, true)
+	seed("manifests/pylos.yaml", []byte("version: 1\n"), false)
+	seed("quirks/sub/manifests/pylos.yaml", nil, true)
 	seed("quirks/sub/q.md", []byte("---\ntitle: q\ntype: quirk\nstatus: active\n---\n\n# q\n"), false)
 
 	got := scanDocs(kb, false)
@@ -153,6 +153,6 @@ func TestScanDocsTreatsDirectoryManifestAsContent(t *testing.T) {
 		}
 	}
 	if !found {
-		t.Fatal("a directory named manifests/pylon.yaml is not a ledger: scanDocs must descend")
+		t.Fatal("a directory named manifests/pylos.yaml is not a ledger: scanDocs must descend")
 	}
 }

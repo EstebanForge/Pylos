@@ -29,7 +29,7 @@ contract:
 # Ship
 `
 	for path, body := range map[string]string{
-		"manifests/pylon.yaml": "version: 1\nprojects: {}\n",
+		"manifests/pylos.yaml": "version: 1\nprojects: {}\n",
 		"proposals/ship.md":    plan,
 	} {
 		full := filepath.Join(dir, path)
@@ -40,7 +40,7 @@ contract:
 			t.Fatal(err)
 		}
 	}
-	target := []string{"auth/login.go", "--pylon", dir}
+	target := []string{"auth/login.go", "--pylos", dir}
 
 	if code := run(append([]string{"check"}, target...)); code != 1 {
 		t.Fatalf("check without a plan returned %d, want 1", code)

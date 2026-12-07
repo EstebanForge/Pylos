@@ -27,7 +27,7 @@ func TestLintCorpusRules(t *testing.T) {
 	proj := t.TempDir()
 
 	mustWrite(t, filepath.Join(proj, "cmd/app.go"), "package main\nfunc Run() {}\n")
-	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nextensions: [go]\nprojects:\n  app:\n    path: "+proj+"\n    ref: main\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylos.yaml"), "version: 1\nextensions: [go]\nprojects:\n  app:\n    path: "+proj+"\n    ref: main\n")
 
 	// Valid plan
 	mustWrite(t, filepath.Join(kb, "plans/feat-ok.md"), `---
@@ -164,7 +164,7 @@ Core app.
 // protects the alias's paths.
 func TestProtectedGlobFiresThroughComponents(t *testing.T) {
 	kb := t.TempDir()
-	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"),
+	mustWrite(t, filepath.Join(kb, "manifests/pylos.yaml"),
 		"version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: svc\n")
 	mustWrite(t, filepath.Join(kb, "svc/src/api.go"), "package svc\n")
 	mustWrite(t, filepath.Join(kb, "packages/core.md"), `---
@@ -198,7 +198,7 @@ protected:
 // filter exists only when the doc declares which aliases it speaks for.
 func TestProtectedGlobNoComponentsCoversAliases(t *testing.T) {
 	kb := t.TempDir()
-	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"),
+	mustWrite(t, filepath.Join(kb, "manifests/pylos.yaml"),
 		"version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: svc\n")
 	mustWrite(t, filepath.Join(kb, "svc/src/api.go"), "package svc\n")
 	mustWrite(t, filepath.Join(kb, "packages/core.md"), `---
@@ -230,7 +230,7 @@ protected:
 // svc must not guard other's paths.
 func TestProtectedGlobComponentsExcludeForeignAlias(t *testing.T) {
 	kb := t.TempDir()
-	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"),
+	mustWrite(t, filepath.Join(kb, "manifests/pylos.yaml"),
 		"version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: svc\n  other:\n    path: other\n")
 	mustWrite(t, filepath.Join(kb, "other/api.go"), "package other\n")
 	mustWrite(t, filepath.Join(kb, "packages/core.md"), `---
@@ -260,7 +260,7 @@ protected:
 // zone content gets.
 func TestLintScansLedgerPylonsFolderStrictly(t *testing.T) {
 	kb := t.TempDir()
-	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nextensions: []\nprojects: {}\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylos.yaml"), "version: 1\nextensions: []\nprojects: {}\n")
 	mustWrite(t, filepath.Join(kb, "pylons/bad.md"), `---
 title: "Bad"
 type: plan
@@ -283,10 +283,10 @@ status: bogus
 
 func TestLintSkipsNestedLedgers(t *testing.T) {
 	kb := t.TempDir()
-	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylos.yaml"), "version: 1\n")
 	mustWrite(t, filepath.Join(kb, "decisions/D-root.md"), "---\ntitle: Root\ntype: decision\nstatus: accepted\n---\n\n# Root\n")
 	// A nested ledger inside this one is not this ledger's content.
-	mustWrite(t, filepath.Join(kb, "nested/manifests/pylon.yaml"), "version: 1\n")
+	mustWrite(t, filepath.Join(kb, "nested/manifests/pylos.yaml"), "version: 1\n")
 	mustWrite(t, filepath.Join(kb, "nested/decisions/D-nested.md"), "---\ntitle: Nested\ntype: decision\nstatus: accepted\n---\n\n# Nested\n")
 
 	res := Lint(kb, LintOptions{HasCode: false})

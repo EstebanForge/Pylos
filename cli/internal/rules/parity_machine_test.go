@@ -10,7 +10,7 @@ import (
 
 // goMachineSource is the canonical Go machine shape: typed const
 // identifier keys and values in a package-level nested map, marked by
-// a pylon:machine directive.
+// a pylos:machine directive.
 const goMachineSource = `package svc
 
 type Status string
@@ -27,7 +27,7 @@ const (
 	EventShip Event = "ship"
 )
 
-// pylon:machine shipment
+// pylos:machine shipment
 var shipmentTransitions = map[Status]map[Event]Status{
 	StatusPending: {
 		EventPick: StatusPicked,
@@ -121,7 +121,7 @@ const (
 	EventReceive Event = "receive"
 )
 
-// pylon:machine returns
+// pylos:machine returns
 var returnsTransitions = map[Status]map[Event]Status{
 	StatusPending: {
 		EventReceive: StatusPicked,

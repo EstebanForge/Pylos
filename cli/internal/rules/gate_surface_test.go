@@ -31,7 +31,7 @@ func gateKB(t *testing.T) (string, string) {
 	run("init", "-q", "-b", "main")
 	run("config", "user.email", "t@example.com")
 	run("config", "user.name", "t")
-	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nextensions: [go]\nexclude:\n  - old/**\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylos.yaml"), "version: 1\nextensions: [go]\nexclude:\n  - old/**\n")
 	mustWrite(t, filepath.Join(kb, "manifests/rules.json"), "{}\n")
 	mustWrite(t, filepath.Join(kb, "domain/machine.md"), "# machine\n")
 	run("add", "-Af", ".")
@@ -75,7 +75,7 @@ func TestGateSurfaceFlagsManifests(t *testing.T) {
 func TestGateSurfaceFlagsHooksAndKnobs(t *testing.T) {
 	kb, base := gateKB(t)
 	mustWrite(t, filepath.Join(kb, ".githooks/pre-commit"), "#!/usr/bin/env bash\nexit 0\n")
-	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nextensions: [go]\nexclude:\n  - old/**\n  - everything/**\nschemes: [legacy]\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylos.yaml"), "version: 1\nextensions: [go]\nexclude:\n  - old/**\n  - everything/**\nschemes: [legacy]\n")
 	run := exec.Command("git", "-C", kb, "add", "-Af", ".")
 	if out, err := run.CombinedOutput(); err != nil {
 		t.Fatalf("add: %v: %s", err, out)
@@ -90,14 +90,14 @@ func TestGateSurfaceFlagsHooksAndKnobs(t *testing.T) {
 		t.Fatalf("expected hook, knob key, and added list item findings, got %v", found)
 	}
 	joined := strings.Join(found, "\n")
-	for _, want := range []string{"PYLON062 .githooks/pre-commit", "PYLON062 manifests/pylon.yaml"} {
+	for _, want := range []string{"PYLON062 .githooks/pre-commit", "PYLON062 manifests/pylos.yaml"} {
 		if !strings.Contains(joined, want) {
 			t.Fatalf("missing %s: %v", want, found)
 		}
 	}
 	items := 0
 	for _, f := range fs {
-		if f.RuleID == "PYLON062" && f.File == "manifests/pylon.yaml" {
+		if f.RuleID == "PYLON062" && f.File == "manifests/pylos.yaml" {
 			items++
 			if f.Line <= 0 {
 				t.Fatalf("knob finding must carry a real line number, got %+v", f)
@@ -187,7 +187,7 @@ func TestGateSurfaceUnresolvableBaseAdvises(t *testing.T) {
 
 func TestSecretAndGateNeverBaselined(t *testing.T) {
 	kb := t.TempDir()
-	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylos.yaml"), "version: 1\n")
 	fs := []report.Finding{
 		errFinding("PYLON060", "domain/x.md", 3, "possible credential: rotate it; deleting the line does not remove it from git history"),
 		errFinding("PYLON062", "manifests/ratchet.json", 1, "gate surface changed"),
@@ -209,7 +209,7 @@ func TestPackagesManifestEmptyIsArray(t *testing.T) {
 	// The generated manifest must stay a JSON array even with zero
 	// packages: null breaks every consumer that indexes it.
 	kb := t.TempDir()
-	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylos.yaml"), "version: 1\n")
 	out := BuildPackagesManifest(kb)
 	if out == nil {
 		t.Fatal("BuildPackagesManifest must return an empty slice, not nil")
@@ -227,7 +227,7 @@ func TestMergeDangerNotEvaluatedWithoutGit(t *testing.T) {
 	// A KB whose project diffs cannot be read degrades to the
 	// not-evaluated advisory; it never reads as a clean verdict.
 	kb := t.TempDir()
-	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: svc\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylos.yaml"), "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: svc\n")
 	plan := "---\ntitle: ship\ntype: plan\nstatus: accepted\ncreated: 2026-11-01\nupdated: 2026-11-01\nowners: [Pylons]\ncomponents: [svc]\nticket: [EX-1]\ncontract:\n  stable:\n    - kind: go-schema\n      id: repo://svc/schema.sql::tables\n---\n\n## Problem\n\nShip it.\n"
 	mustWrite(t, filepath.Join(kb, "plans/feature-ship.md"), plan)
 	if err := os.MkdirAll(filepath.Join(kb, "svc"), 0o755); err != nil {
@@ -271,7 +271,7 @@ func TestGateSurfaceFlagsSubdirectoryLedger(t *testing.T) {
 	run("add", "-Af", ".")
 	run("commit", "-qm", "base")
 	base := run("rev-parse", "HEAD")
-	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nexclude:\n  - old/**\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylos.yaml"), "version: 1\nexclude:\n  - old/**\n")
 	mustWrite(t, filepath.Join(kb, "manifests/baseline.json"), "{}\n")
 	mustWrite(t, filepath.Join(kb, "manifests/rules.json"), "{}\n")
 	mustWrite(t, filepath.Join(kb, "domain/machine.md"), "# machine\n")
@@ -280,7 +280,7 @@ func TestGateSurfaceFlagsSubdirectoryLedger(t *testing.T) {
 	fs := GateSurface(kb, base[:len(base)-1])
 	found := findingRules(fs)
 	// The seed touches three gate surfaces and widens exclude, which
-	// adds a knob finding beside the pylon.yaml surface finding.
+	// adds a knob finding beside the pylos.yaml surface finding.
 	if len(found) != 4 {
 		t.Fatalf("a subdirectory ledger must still flag its gate surfaces, got %v", found)
 	}
@@ -300,7 +300,7 @@ func TestGateSurfaceFlagsSubdirectoryLedger(t *testing.T) {
 
 func TestGateSurfaceFlagsGitHubWorkflow(t *testing.T) {
 	kb, base := gateKB(t)
-	mustWrite(t, filepath.Join(kb, ".github/workflows/pylon.yml"), "name: pylon\n")
+	mustWrite(t, filepath.Join(kb, ".github/workflows/pylos.yml"), "name: pylos\n")
 	if out, err := exec.Command("git", "-C", kb, "add", "-Af", ".").CombinedOutput(); err != nil {
 		t.Fatalf("add: %v: %s", err, out)
 	}
@@ -309,8 +309,8 @@ func TestGateSurfaceFlagsGitHubWorkflow(t *testing.T) {
 	}
 	fs := GateSurface(kb, base)
 	found := findingRules(fs)
-	if len(found) != 1 || found[0] != "PYLON062 .github/workflows/pylon.yml" {
-		t.Fatalf("expected PYLON062 on .github/workflows/pylon.yml, got %v", found)
+	if len(found) != 1 || found[0] != "PYLON062 .github/workflows/pylos.yml" {
+		t.Fatalf("expected PYLON062 on .github/workflows/pylos.yml, got %v", found)
 	}
 }
 
@@ -329,7 +329,7 @@ func TestMergeDangerMarkerReadsTheCodeRepo(t *testing.T) {
 	shell("git", "-C", repo, "remote", "add", "origin", repo)
 	shell("git", "-C", repo, "update-ref", "refs/remotes/origin/main", "HEAD")
 	shell("git", "-C", repo, "commit", "--allow-empty", "-qm", "refactor: unmarked change")
-	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: "+repo+"\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylos.yaml"), "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: "+repo+"\n")
 	mustWrite(t, filepath.Join(kb, "plans/feature-ship.md"), "---\ntitle: ship\ntype: plan\nstatus: accepted\ncreated: 2026-11-01\nupdated: 2026-11-01\nowners: [Pylons]\ncomponents: [svc]\nticket: [EX-1]\ncontract:\n  stable:\n    - kind: go-schema\n      id: repo://svc/schema.sql::tables\n---\n\n## Problem\n\nShip it.\n")
 	body := "---\ntitle: body\n---\n\nMerge danger: one-way | blast radius: docs\n"
 	mustWrite(t, filepath.Join(kb, "body.md"), body)
@@ -370,7 +370,7 @@ func TestMergeDangerUnreadableBaseNeverPassesSilently(t *testing.T) {
 	shell("git", "-C", repo, "commit", "-qm", "feat: base")
 	shell("git", "-C", repo, "remote", "add", "origin", repo)
 	shell("git", "-C", repo, "update-ref", "refs/remotes/origin/main", "HEAD")
-	mustWrite(t, filepath.Join(kb, "manifests/pylon.yaml"), "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: "+repo+"\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylos.yaml"), "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: "+repo+"\n")
 	mustWrite(t, filepath.Join(kb, "plans/feature-ship.md"), "---\ntitle: ship\ntype: plan\nstatus: accepted\ncreated: 2026-11-01\nupdated: 2026-11-01\nowners: [Pylons]\ncomponents: [svc]\nticket: [EX-1]\ncontract:\n  stable:\n    - kind: go-schema\n      id: repo://svc/schema.sql::tables\n---\n\n## Problem\n\nShip it.\n")
 	body := "---\ntitle: body\n---\n\nMerge danger: one-way | blast radius: docs\n"
 	mustWrite(t, filepath.Join(kb, "body.md"), body)

@@ -11,7 +11,7 @@ import (
 )
 
 // The commit gate must not review documents the ledger excluded
-// through pylon.yaml. The lint pass already honors the exclude list;
+// through pylos.yaml. The lint pass already honors the exclude list;
 // a review loop that ignores it turns a deliberately skipped zone
 // back into a commit blocker that update-baseline can never record,
 // because excluded docs generate no lint findings to baseline.
@@ -26,7 +26,7 @@ func TestGateSkipsExcludedReviewPaths(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	mustWrite(filepath.Join(kb, "manifests", "pylon.yaml"), "version: 1\nexclude:\n  - proposals/skipme/**\n  - quirks/skipme/**\n")
+	mustWrite(filepath.Join(kb, "manifests", "pylos.yaml"), "version: 1\nexclude:\n  - proposals/skipme/**\n  - quirks/skipme/**\n")
 	mustWrite(filepath.Join(kb, "proposals", "skipme", "docs-x.md"), "---\ntitle: X\ntype: plan\nstatus: proposed\ncreated: 2026-01-01\nupdated: 2026-01-01\nowners: [Pylons]\ntags: []\n---\n\n## Problem\n\np\n")
 	mustWrite(filepath.Join(kb, "quirks", "skipme", "q.md"), "---\ntitle: q\ntype: quirk\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-01-01\nowners: [Pylons]\ntags: []\npackage: \"\"\nsources: [nope/missing.go]\ncontracts: []\nguard: test\nguardrail: keep the guard valid\n---\n\n## Symptom\n\ns\n\n## Cause\n\nc\n\n## Resolution\n\nr\n")
 
@@ -47,7 +47,7 @@ func TestGateSkipsExcludedReviewPaths(t *testing.T) {
 
 	// Control: without the exclusion the same content blocks on both
 	// review loops.
-	mustWrite(filepath.Join(kb, "manifests", "pylon.yaml"), "version: 1\n")
+	mustWrite(filepath.Join(kb, "manifests", "pylos.yaml"), "version: 1\n")
 	gitRun("add", "-Af", ".")
 	if code, _, _ := runPylon(t, kb, "gate", "pre-commit"); code != 1 {
 		t.Fatalf("unexcluded review debt must block pre-commit, got %d", code)

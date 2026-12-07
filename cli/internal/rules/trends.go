@@ -29,7 +29,7 @@ type TrendCommit struct {
 	ByRule       map[string]int `json:"by_rule"`
 }
 
-// TrendsReport is the deterministic output of pylon review trends.
+// TrendsReport is the deterministic output of pylos review trends.
 type TrendsReport struct {
 	Window  string         `json:"window"`
 	Package string         `json:"package,omitempty"`
@@ -122,7 +122,7 @@ func ReviewTrends(kbRoot, pkgFilter, window string) (TrendsReport, error) {
 }
 
 func trendForCommit(kbRoot, sha string, ts int64, subject, pkgFilter string) (TrendCommit, error) {
-	tmpDir, err := os.MkdirTemp("", "pylon-trend-*")
+	tmpDir, err := os.MkdirTemp("", "pylos-trend-*")
 	if err != nil {
 		return TrendCommit{}, err
 	}

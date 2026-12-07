@@ -16,7 +16,7 @@ func TestConfigExcludeSkipsCorpus(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(kb, "manifests"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylon.yaml"), []byte("version: 1\nexclude: [legacy/**]\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylos.yaml"), []byte("version: 1\nexclude: [legacy/**]\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	writeBadDoc(t, filepath.Join(kb, "legacy", "old.md"))

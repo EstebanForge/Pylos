@@ -33,7 +33,7 @@ func foreignRepo(t *testing.T) string {
 	if err := os.MkdirAll(filepath.Join(root, "manifests"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(root, "manifests", "pylon.yaml"), []byte("version: 1\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "manifests", "pylos.yaml"), []byte("version: 1\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	return root
@@ -52,7 +52,7 @@ func writeForeignHooks(t *testing.T, root string) {
 	}
 }
 
-// A KB whose every gate hook is foreign runs none of the pylon
+// A KB whose every gate hook is foreign runs none of the pylos
 // gates. Install must refuse loudly instead of quietly succeeding;
 // --force is the explicit takeover.
 func TestInstallBlocksWhenAllGateHooksAreForeign(t *testing.T) {
@@ -74,7 +74,7 @@ func TestInstallBlocksWhenAllGateHooksAreForeign(t *testing.T) {
 }
 
 // One foreign hook among our own gates is a warning, not a block:
-// the pylon gates still run for the hooks we own.
+// the pylos gates still run for the hooks we own.
 func TestInstallMixedHooksStillSucceed(t *testing.T) {
 	root := foreignRepo(t)
 	if err := os.MkdirAll(filepath.Join(root, ".githooks"), 0o755); err != nil {
@@ -194,7 +194,7 @@ func TestInstallWarnsOnLegacyGitHooks(t *testing.T) {
 		t.Fatal(err)
 	}
 	writeStubBinary(t, top)
-	code, _, stderr := runPylon(t, top, "install", "--pylon", top, "--force")
+	code, _, stderr := runPylon(t, top, "install", "--pylos", top, "--force")
 	if code != 0 {
 		t.Fatalf("install must succeed with --force, got %d: %s", code, stderr)
 	}
@@ -208,7 +208,7 @@ func TestInstallWarnsOnLegacyGitHooks(t *testing.T) {
 func TestInstallRefusesMissingBinaryBeforeWiring(t *testing.T) {
 	top := foreignRepo(t)
 	writeForeignHooks(t, top)
-	code, _, stderr := runPylon(t, top, "install", "--pylon", top, "--force")
+	code, _, stderr := runPylon(t, top, "install", "--pylos", top, "--force")
 	if code != 1 {
 		t.Fatalf("a missing binary must refuse install, got %d", code)
 	}
@@ -245,7 +245,7 @@ func TestInstallForceReplacesSymlinkedHook(t *testing.T) {
 		t.Fatal(err)
 	}
 	writeStubBinary(t, top)
-	code, _, stderr := runPylon(t, top, "install", "--pylon", top, "--force")
+	code, _, stderr := runPylon(t, top, "install", "--pylos", top, "--force")
 	if code != 0 {
 		t.Fatalf("--force must take over, got %d: %s", code, stderr)
 	}

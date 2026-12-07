@@ -213,7 +213,7 @@ func checkContractAssumptionsGrammar(rel string, entry map[string]any) []report.
 	var out []report.Finding
 	for _, item := range items {
 		if !validAssumptionItem(item) {
-			out = append(out, errFinding("PYLON080", rel, 1, fmt.Sprintf("contract %s assumptions: entry %q must be a valid repo://, path::symbol, pylon:// ref or non-empty prose", id, item)))
+			out = append(out, errFinding("PYLON080", rel, 1, fmt.Sprintf("contract %s assumptions: entry %q must be a valid repo://, path::symbol, pylos:// ref or non-empty prose", id, item)))
 		}
 	}
 	return out
@@ -243,7 +243,7 @@ func validAssumptionItem(s string) bool {
 	if trimmed == "" {
 		return false
 	}
-	if strings.HasPrefix(trimmed, "repo://") || strings.HasPrefix(trimmed, "pylon://") {
+	if strings.HasPrefix(trimmed, "repo://") || strings.HasPrefix(trimmed, "pylos://") {
 		refPart, sym, hasSym := strings.Cut(trimmed, "::")
 		if hasSym && strings.TrimSpace(sym) == "" {
 			return false
@@ -340,7 +340,7 @@ func checkQuirkRules(d corpusDoc, headTS int64) []report.Finding {
 	return out
 }
 
-// checkerFlags lists shipped `pylon check` flags that enforce a
+// checkerFlags lists shipped `pylos check` flags that enforce a
 // convention on their own; PYLON077 accepts an artifact naming one.
 // Engine-internal on purpose: it is the enforcement grammar of the CLI,
 // not ledger frontmatter vocabulary, so it stays out of vocabulary.json.
@@ -495,20 +495,20 @@ func checkQuirkGuardPointer(kbRoot string, d corpusDoc, cfg config.Config, opts 
 		var targets []string
 		for _, raw := range qg.Links {
 			t := strings.TrimSpace(raw)
-			if strings.HasPrefix(t, "pylon://conventions/") {
+			if strings.HasPrefix(t, "pylos://conventions/") {
 				targets = append(targets, t)
 			}
 		}
-		if g := strings.TrimSpace(qg.Guardrail); strings.HasPrefix(g, "pylon://conventions/") {
+		if g := strings.TrimSpace(qg.Guardrail); strings.HasPrefix(g, "pylos://conventions/") {
 			targets = append(targets, g)
 		}
 		if len(targets) == 0 {
-			return []report.Finding{errFinding("PYLON078", d.rel, 1, "active quirk with guard: convention requires a pylon://conventions/ target in links: or guardrail: after 30 days")}
+			return []report.Finding{errFinding("PYLON078", d.rel, 1, "active quirk with guard: convention requires a pylos://conventions/ target in links: or guardrail: after 30 days")}
 		}
 		var out []report.Finding
 		for _, target := range targets {
 			u, ok := resolve.ParseURI(target)
-			if !ok || u.Scheme != "pylon" {
+			if !ok || u.Scheme != "pylos" {
 				out = append(out, errFinding("PYLON078", d.rel, 1, "invalid convention URI: "+target))
 				continue
 			}

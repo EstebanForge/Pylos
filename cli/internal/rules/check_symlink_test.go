@@ -25,7 +25,7 @@ func TestCheckTargetAttributionSurvivesSymlinks(t *testing.T) {
 	if err := os.Symlink(svc, link); err != nil {
 		t.Skip("symlinks unavailable")
 	}
-	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylon.yaml"), []byte(manifest), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylos.yaml"), []byte(manifest), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	cfg, err := config.Load(kb)
@@ -57,7 +57,7 @@ func TestCheckTargetProtectedGlobCatchesUnwrittenFile(t *testing.T) {
 	if err := os.Symlink(filepath.Join(kb, "svc"), link); err != nil {
 		t.Skip("symlinks unavailable")
 	}
-	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylon.yaml"), []byte(manifest), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylos.yaml"), []byte(manifest), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	cfg, err := config.Load(kb)
@@ -87,7 +87,7 @@ func TestCheckTargetDotDotThroughSymlinkAttribution(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(base, "kb", "manifests"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(base, "kb", "manifests", "pylon.yaml"),
+	if err := os.WriteFile(filepath.Join(base, "kb", "manifests", "pylos.yaml"),
 		[]byte("version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: "+filepath.Join(base, "real")+"\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}

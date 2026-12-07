@@ -64,11 +64,11 @@ func stalenessLedger(t *testing.T, root, projPath string, docs map[string]string
 	if err := os.MkdirAll(filepath.Join(ledger, "manifests"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(ledger, "manifests", "pylon.yaml"), []byte(cfg), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(ledger, "manifests", "pylos.yaml"), []byte(cfg), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	for rel, body := range docs {
-		if rel == "manifests/pylon.yaml" {
+		if rel == "manifests/pylos.yaml" {
 			continue
 		}
 		p := filepath.Join(ledger, rel)
@@ -146,7 +146,7 @@ func TestReviewReferenceStalenessShallowCloneNeverDead(t *testing.T) {
 		"references/shallow.md": probe,
 	})
 	cfg := "version: 1\nschemes: []\nprojects:\n  proj:\n    path: ../proj\n  shallow:\n    path: ../shallow\n"
-	if err := os.WriteFile(filepath.Join(ledger, "manifests", "pylon.yaml"), []byte(cfg), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(ledger, "manifests", "pylos.yaml"), []byte(cfg), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if findings := ReviewReferenceStaleness(ledger, true); len(findings) != 0 {
@@ -278,7 +278,7 @@ func TestReferenceStalenessRefPinnedTree(t *testing.T) {
 		"references/pinned.md": "---\ntitle: Pinned\ntype: reference\nstatus: active\n---\n\n# Pinned\n\n- repo://proj/src/live.php\n",
 	})
 	cfg := "version: 1\nschemes: []\nprojects:\n  proj:\n    path: ../proj\n    ref: main\n"
-	if err := os.WriteFile(filepath.Join(ledger, "manifests", "pylon.yaml"), []byte(cfg), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(ledger, "manifests", "pylos.yaml"), []byte(cfg), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	s := NewRefStaleness(ledger, mustLoadCfg(t, ledger))
@@ -338,7 +338,7 @@ func TestLintChangedSetIsLedgerRelative(t *testing.T) {
 		t.Fatal(err)
 	}
 	cfg := "version: 1\nschemes: []\nprojects:\n  proj:\n    path: ../../proj\n"
-	if err := os.WriteFile(filepath.Join(ledger, "manifests", "pylon.yaml"), []byte(cfg), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(ledger, "manifests", "pylos.yaml"), []byte(cfg), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	doc := "---\ntitle: Sub\ntype: reference\nstatus: active\n---\n\n- repo://proj/src/gone.php\n"

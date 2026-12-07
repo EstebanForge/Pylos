@@ -12,7 +12,7 @@ import (
 func harvestKB(t *testing.T) string {
 	t.Helper()
 	kb := t.TempDir()
-	mustWrite(t, filepath.Join(kb, "manifests", "pylon.yaml"), "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: svc\n")
+	mustWrite(t, filepath.Join(kb, "manifests", "pylos.yaml"), "version: 1\nextensions: [go]\nprojects:\n  svc:\n    path: svc\n")
 	mustWrite(t, filepath.Join(kb, "packages", "core.md"), "---\ntitle: Core\ntype: package\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-06-01\npackage: core\ncomponents: [svc]\nexposes:\n  - kind: go-symbol\n    id: repo://svc/src/api.go::Known\n---\nThe core package.\n")
 	mustWrite(t, filepath.Join(kb, "svc", "src", "api.go"), "package src\n\nfunc Known() {}\n")
 	return kb

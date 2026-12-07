@@ -16,9 +16,9 @@ import (
 	"strings"
 )
 
-// The product layer is everything Pylons ships and may replace on
-// update. Everything else in an installed pylon is user state and
-// the updater never touches it: zone documents, manifests/pylon.yaml
+// The product layer is everything Pylos ships and may replace on
+// update. Everything else in an installed pylos is user state and
+// the updater never touches it: zone documents, manifests/pylos.yaml
 // and the generated manifests users own (baseline, ratchet, packages),
 // AGENTS.project.md, user extensions, .git, .githooks content.
 //
@@ -36,7 +36,7 @@ var productExactFiles = []string{
 	"manifests/parity.json",
 	"manifests/extensions.example.json",
 	"manifests/packages.example.json",
-	"manifests/pylon.example.yaml",
+	"manifests/pylos.example.yaml",
 }
 
 // docZones is every top-level zone that ships an AGENTS.md entry
@@ -61,7 +61,7 @@ var productKeepers = []string{
 // a new file inside a tree enters the next release without an edit
 // here. The product manual and the example ledger stay out: both live
 // in the source repository only and never travel into a ledger.
-var productTrees = []string{"templates", "protocols", "extensions/_examples", "pylon-docs"}
+var productTrees = []string{"templates", "protocols", "extensions/_examples", "pylos-docs"}
 
 // requiredTreeFiles must exist inside a product tree even though the
 // tree walk alone would pass with them gone. They are the shipped

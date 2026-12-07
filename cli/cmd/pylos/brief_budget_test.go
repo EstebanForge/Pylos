@@ -28,7 +28,7 @@ func TestBriefBoundedSections(t *testing.T) {
 	doc := func(title, typ, status string) string {
 		return "---\ntitle: " + title + "\ntype: " + typ + "\nstatus: " + status + "\ncreated: 2026-01-01\nupdated: 2026-01-01\nowners: [Pylons]\ntags: []\n---\n\n# " + title + "\n\nBody.\n"
 	}
-	write(filepath.Join("manifests", "pylon.yaml"), "version: 1\n")
+	write(filepath.Join("manifests", "pylos.yaml"), "version: 1\n")
 	write(filepath.Join("references", "auth.md"), doc("Auth", "reference", "active"))
 	write(filepath.Join("references", "billing.md"), doc("Billing", "reference", "active"))
 	write(filepath.Join("packages", "orm.md"), doc("ORM", "package", "active"))

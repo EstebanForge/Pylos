@@ -14,7 +14,7 @@ func writeToggleManifest(t *testing.T, kb string, body string) {
 	if err := os.MkdirAll(filepath.Join(kb, "manifests"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylon.yaml"), []byte(body), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(kb, "manifests", "pylos.yaml"), []byte(body), 0o644); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -75,7 +75,7 @@ func TestSchemesValidation(t *testing.T) {
 		{"valid", "version: 1\nschemes: [legacy, intranet]\n", false},
 		{"empty ok", "version: 1\nschemes: []\n", false},
 		{"reserved repo", "version: 1\nschemes: [repo]\n", true},
-		{"reserved pylon", "version: 1\nschemes: [pylon]\n", true},
+		{"reserved pylos", "version: 1\nschemes: [pylos]\n", true},
 		{"reserved http", "version: 1\nschemes: [http]\n", true},
 		{"bad grammar", "version: 1\nschemes: [1bad]\n", true},
 		{"upper", "version: 1\nschemes: [Legacy]\n", true},
@@ -132,7 +132,7 @@ func TestDecisionPrefixValidation(t *testing.T) {
 		"version: 1\ndecision_prefix: A1\n":    false,
 	}
 	for manifest, want := range cases {
-		if err := os.WriteFile(filepath.Join(dir, "manifests", "pylon.yaml"), []byte(manifest), 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(dir, "manifests", "pylos.yaml"), []byte(manifest), 0o644); err != nil {
 			t.Fatal(err)
 		}
 		_, err := Load(dir)

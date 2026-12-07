@@ -9,11 +9,11 @@ tags: [features, workflow, agents, developer-guide]
 
 # Pylos: Feature Guide
 
-This file is the feature guide for the Pylos ledger and its `pylon` CLI. It doubles as the pitch, because both jobs need the same answers. For every feature you get 4 answers: what it is, what hurts today, how the pain goes away, and which command enforces the fix.
+This file is the feature guide for the Pylos ledger and its `pylos` CLI. It doubles as the pitch, because both jobs need the same answers. For every feature you get 4 answers: what it is, what hurts today, how the pain goes away, and which command enforces the fix.
 
 Two reading paths. If you manage people or products, read sections 1 and 2, then skim the feature cards in section 3. If you write code here, or an agent writes it for you, the whole file applies, and section 5 is the command reference you keep open.
 
-Sources of truth: [`../README.md`](../README.md) (overview), [`../pylon/AGENTS.md`](../pylon/AGENTS.md) (ledger rules and CLI manual), [`SPINE.md`](SPINE.md) (design philosophy), [`USAGE.md`](USAGE.md) (daily workflow), [`ROADMAP.md`](ROADMAP.md) (future work). Fix drift in the source files first, then mirror here.
+Sources of truth: [`../README.md`](../README.md) (overview), [`../pylos/AGENTS.md`](../pylos/AGENTS.md) (ledger rules and CLI manual), [`SPINE.md`](SPINE.md) (design philosophy), [`USAGE.md`](USAGE.md) (daily workflow), [`ROADMAP.md`](ROADMAP.md) (future work). Fix drift in the source files first, then mirror here.
 
 ## 1. The problem we built Pylos for
 
@@ -101,10 +101,10 @@ Every card answers in the same order: **What** names the feature, **The pain** n
 
 #### Cross-linked, machine-resolvable references
 
-- **What**: Two URI schemes across the whole ledger. `repo://<project>/<path>` points into a registered repository and resolves against its declared branch. `pylon://<path>` points at any ledger document.
+- **What**: Two URI schemes across the whole ledger. `repo://<project>/<path>` points into a registered repository and resolves against its declared branch. `pylos://<path>` points at any ledger document.
 - **The pain**: Documentation lives in a separate repository from code. A developer or agent editing a function does not know which conventions, rules, decisions, or quirks govern that code without manual search.
-- **How it works**: Ledger documents link to the code they govern through `repo://`, and code-side knowledge links back through `pylon://`. Resolvers never guess: `repo://` with a named `ref:` resolves that ref, and a ref that does not resolve fails closed.
-- **For agents**: When a document names a `repo://` path, an agent resolves it before editing. When code mentions a `pylon://` doc, the agent reads it first.
+- **How it works**: Ledger documents link to the code they govern through `repo://`, and code-side knowledge links back through `pylos://`. Resolvers never guess: `repo://` with a named `ref:` resolves that ref, and a ref that does not resolve fails closed.
+- **For agents**: When a document names a `repo://` path, an agent resolves it before editing. When code mentions a `pylos://` doc, the agent reads it first.
 - **Guard**: `pylos lint` rejects raw machine paths in prose (`PYLON033`) and validates that contract source references resolve.
 
 ### 3.2 Never learn the same lesson twice
@@ -163,14 +163,14 @@ An agent with the wrong context ships the wrong thing fast. These features feed 
 
 #### Session brief (`pylos brief`)
 
-- **What**: A compact summary at session start: the pylon root, the registered projects, the enabled extensions, the corpus size, in-flight work, and the zone census.
+- **What**: A compact summary at session start: the pylos root, the registered projects, the enabled extensions, the corpus size, in-flight work, and the zone census.
 - **The pain**: Engineers and agents start work blind. Nobody knows whether the clone they are about to trust is registered, configured, or stale.
 - **How it works**: One command at boot. It never blocks: it reports what it sees and exits 0, and a missing or broken configuration surfaces on stderr instead of failing your session. When the last `pylos sync --detached` background fetch failed, brief prints `FETCH-FAILED <time>` so the failure is never silent. Sections print under a line budget (`--budget`, default 4): fixed priority (header, fetch state, in-flight, zones) and an explicit hidden-lines marker when the budget cuts, so a growing ledger cannot flood the session-start context and nothing disappears quietly.
 - **For agents**: The counts tell an agent the ledger is wired before it plans against it. Deeper state lives one command away in `map` and `check`.
 
 #### Serve receipt (`pylos receipt`)
 
-- **What**: The ledger's own account of what it served: one JSON line per brief, search, context, and doctor run, appended at serve time to `_pylon/receipt.jsonl`.
+- **What**: The ledger's own account of what it served: one JSON line per brief, search, context, and doctor run, appended at serve time to `_pylos/receipt.jsonl`.
 - **The pain**: After the fact, "the ledger had it and the session ignored it" is unprovable. A serve that arrived cut or never arrived is invisible.
 - **How it works**: Off until the ledger opts in with `receipts: true`. `pylos install` gitignores the directory, so the trail stays local. Lines carry the timestamp, the command, argv, and the verdict fields: sections served and budget cuts for brief, query and paths served for search, targets and injected quirks for context, a finding-and-repair summary for doctor. Credential shapes scrub to `[redacted]` before the write; rotation keeps the newest 1000 lines. `pylos receipt [--last N] [--command <name>]` prints filtered JSONL for `jq`.
 - **Guard**: Writes fail open: a read-only filesystem or a corrupt receipt never blocks the serve it records. The receipt is write-only evidence: no rule, gate, or search reads it, so it cannot touch determinism. Where a session's self-report and the receipt disagree, the receipt wins.
@@ -207,7 +207,7 @@ An agent with the wrong context ships the wrong thing fast. These features feed 
 
 - **What**: An opt-in plan flavor where one capability is the whole task, with declared scenarios as its acceptance criteria.
 - **The pain**: A task that spans layers drifts: the route ships, the test never does, and the plan says done. Scope creep wins by default.
-- **How it works**: A slice plan declares a behavior contract and a test surface (`PYLON045`), plus `given`/`when`/`expect` scenarios whose `covers:` names the contract ids they prove (`PYLON046`). Contract entries also accept `assumptions:` lists of `repo://`, `path::symbol`, `pylon://`, or prose strings (`PYLON080` grammar, `PYLON081` missing proof pointer, `PYLON082` stale assumption ref, promoted under `strict_proofs`). The rules gate only accepted and in-progress plans; a scenario without all three parts proves nothing. Scenarios run in the mapped repo's QA suite; the engine only checks the declared coverage.
+- **How it works**: A slice plan declares a behavior contract and a test surface (`PYLON045`), plus `given`/`when`/`expect` scenarios whose `covers:` names the contract ids they prove (`PYLON046`). Contract entries also accept `assumptions:` lists of `repo://`, `path::symbol`, `pylos://`, or prose strings (`PYLON080` grammar, `PYLON081` missing proof pointer, `PYLON082` stale assumption ref, promoted under `strict_proofs`). The rules gate only accepted and in-progress plans; a scenario without all three parts proves nothing. Scenarios run in the mapped repo's QA suite; the engine only checks the declared coverage.
 - **For agents**: `pylos context --slice <plan>` loads the slice and nothing else: its contracts with resolution state, linked quirks, and linked domain terms. Import edges surface as `PYLON043`: one advisory per undeclared target per package, where `depends_on:` names any package that owns the imported alias and sibling components stay internal. `pylos check` names every artifact that must move with the touched surface (`PYLON044`), matching glob contracts too and anchoring the finding to a real document.
 - **Guard**: All slice rules are advisory. The ratchet budget excludes `PYLON043` because its count moves with sibling repos; everything else feeds `pylos review ratchet`.
 - **Fail loud**: A plan document whose plan frontmatter cannot parse fires a FORCED `PYLON001` instead of silently losing its collisions and ripple.
@@ -216,7 +216,7 @@ An agent with the wrong context ships the wrong thing fast. These features feed 
 
 - **What**: One required line in every pull request body, classifying the blast radius before review starts: `Merge danger: <one-way|two-way> | blast radius: <scope in one phrase>`.
 - **The pain**: The merge decision is where production breakage gets decided, and nothing forced the classification. Reviewers skimmed past irreversible changes.
-- **How it works**: The closed door vocabulary has two doors: `one-way` (migrations, backfills, irreversible writes, production contract changes) and `two-way` (easy revert). The gate validates the line and derives the minimum door from each project's own diff, so the pylon can live outside the code it judges: a `schema` contract change forces `one-way`, and a derived `one-way` may never be downgraded. A `one-way` door pairs with a breaking commit subject or a `#major` token in the diff, or a `Data migration:` note at a line start in the body. When `require_rollback_note: true` in `manifests/pylon.yaml` is set, a `one-way` door also requires a non-empty `Rollback:` or `Recovery:` line in the body. A diff the gate cannot read (shallow clone, missing base) surfaces an advisory instead of passing silently. CI runs `pylos review merge-danger --body <file|-> [--base <ref>]` before merge.
+- **How it works**: The closed door vocabulary has two doors: `one-way` (migrations, backfills, irreversible writes, production contract changes) and `two-way` (easy revert). The gate validates the line and derives the minimum door from each project's own diff, so the pylos can live outside the code it judges: a `schema` contract change forces `one-way`, and a derived `one-way` may never be downgraded. A `one-way` door pairs with a breaking commit subject or a `#major` token in the diff, or a `Data migration:` note at a line start in the body. When `require_rollback_note: true` in `manifests/pylos.yaml` is set, a `one-way` door also requires a non-empty `Rollback:` or `Recovery:` line in the body. A diff the gate cannot read (shallow clone, missing base) surfaces an advisory instead of passing silently. CI runs `pylos review merge-danger --body <file|-> [--base <ref>]` before merge.
 - **Guard**: Convention `conv.merge-danger-line` (`PYLON047`); blocking findings exit 1.
 
 #### Session protocols (`pylos protocol`, `pylos reflect`)
@@ -235,20 +235,20 @@ Documentation you cannot verify is a rumor with formatting. This group makes eve
 - **The pain**: Verification that depends on a model gives a different verdict every run, costs per call, fails offline, and can be argued with.
 - **How it works**: The engine is a Go binary. Every check is AST parsing, YAML schema validation, git inspection, or exact set intersection. Same input, same verdict, on your laptop and in CI. A fact about other documents is computed at check time, never stored: no frontmatter key records a `blocked` or `ready` state.
 - **For agents**: A deterministic error signal cannot be negotiated with. An agent cannot charm an AST resolver.
-- **Guard**: External `pylon-ext-<name>` binaries are opt-in, namespace-gated, and validated in configuration; the core checks never leave the deterministic path.
+- **Guard**: External `pylos-ext-<name>` binaries are opt-in, namespace-gated, and validated in configuration; the core checks never leave the deterministic path.
 
 #### Gate hooks (`pylos install`)
 
-- **What**: Shipped pre-commit, pre-push, and prepare-commit-msg hooks wired with one command. The commit gate lints staged files after verifying index parity (`PYLON073`) and stamps the validated tree; `prepare-commit-msg` blocks `git commit --no-verify` unless `no_verify: allow` is set in `manifests/pylon.yaml` (in which case it records `Pylon-Gate: skipped`); the push gate verifies pushed ref trees match `HEAD` and the tracked tree is clean (`PYLON073`), then checks manifest freshness, full-corpus lint, and quirk source integrity.
+- **What**: Shipped pre-commit, pre-push, and prepare-commit-msg hooks wired with one command. The commit gate lints staged files after verifying index parity (`PYLON073`) and stamps the validated tree; `prepare-commit-msg` blocks `git commit --no-verify` unless `no_verify: allow` is set in `manifests/pylos.yaml` (in which case it records `Pylon-Gate: skipped`); the push gate verifies pushed ref trees match `HEAD` and the tracked tree is clean (`PYLON073`), then checks manifest freshness, full-corpus lint, and quirk source integrity.
 - **The pain**: A checker that runs only when someone remembers is a checker that runs once a quarter. Drift lands in history before anyone looks.
-- **How it works**: `pylos install` writes `.githooks/` and sets `core.hooksPath`, idempotently. The hooks fail closed: no `pylon` binary means a blocked gate, with an explicit `PYLON_HOOKS_OPTIONAL=1` opt-out. `pylos init` wires the hooks itself inside a git repository.
-- **Guard**: The installer refuses a pylon below a repository root and refuses to clobber another tool's hook configuration unless `--force`.
+- **How it works**: `pylos install` writes `.githooks/` and sets `core.hooksPath`, idempotently. The hooks fail closed: no `pylos` binary means a blocked gate, with an explicit `PYLOS_HOOKS_OPTIONAL=1` opt-out. `pylos init` wires the hooks itself inside a git repository.
+- **Guard**: The installer refuses a pylos below a repository root and refuses to clobber another tool's hook configuration unless `--force`.
 
 #### Code-repository gate (`pylos install --project`)
 
 - **What**: The ledger's collision, protected-glob, and ripple checks run inside the mapped code repositories, not only beside them: one command wires a pre-commit shim into each checkout, and CI runs `pylos check` over a pull request's changed paths.
-- **The pain**: The ledger proves where work is allowed; the code repository had no gate of its own. `pylos check` was advice a session could skip, and the `pylon` binary lives in another repository.
-- **How it works**: `pylos install --project <alias>` writes a shim under `.pylon-githooks/` in the mapped checkout, points its local `core.hooksPath` there, and records the ledger path in the local `pylon.root` git config (uncommitted, per clone). At commit time the gate turns staged paths into check targets and applies the ledger's rules over them. No pointer warns and passes; a pointer whose ledger lost its binary fails closed.
+- **The pain**: The ledger proves where work is allowed; the code repository had no gate of its own. `pylos check` was advice a session could skip, and the `pylos` binary lives in another repository.
+- **How it works**: `pylos install --project <alias>` writes a shim under `.pylos-githooks/` in the mapped checkout, points its local `core.hooksPath` there, and records the ledger path in the local `pylos.root` git config (uncommitted, per clone). At commit time the gate turns staged paths into check targets and applies the ledger's rules over them. No pointer warns and passes; a pointer whose ledger lost its binary fails closed.
 - **Guard**: The installer refuses a checkout that is not its repository toplevel, refuses to clobber another tool's `core.hooksPath` unless `--force`, and rejects aliases that could break out of the shim's quoting. The CI path reads the ledger checked out beside the code and cannot be skipped locally; the server boundary owns its workflow.
 
 #### Controlled language (ASD-STE100)
@@ -294,7 +294,7 @@ Documentation you cannot verify is a rumor with formatting. This group makes eve
 #### Corpus health (`pylos lint`)
 
 - **The pain**: Documentation rots quietly: links decay, files land in the wrong folders, front matter drifts from the schema.
-- **How it works**: Lint validates frontmatter, lifecycle statuses, cross-document links, the dependency graph, and prose against the rule catalog. `--fix` auto-relocates misplaced documents and heals broken links. `--changed` keeps the pre-commit gate fast. `exclude:` globs in `manifests/pylon.yaml` take a folder off every surface: lint, `map`, `search`, and the gate review passes.
+- **How it works**: Lint validates frontmatter, lifecycle statuses, cross-document links, the dependency graph, and prose against the rule catalog. `--fix` auto-relocates misplaced documents and heals broken links. `--changed` keeps the pre-commit gate fast. `exclude:` globs in `manifests/pylos.yaml` take a folder off every surface: lint, `map`, `search`, and the gate review passes.
 - **Guard**: `pylos explain <rule_id>` prints any rule's meaning and fix hint in plain language, so humans and agents self-correct instead of guessing.
 
 #### Ledger health audit (`pylos doctor`)
@@ -302,7 +302,7 @@ Documentation you cannot verify is a rumor with formatting. This group makes eve
 - **What**: One command auditing the structure lint assumes: missing product files, zone entry docs, archive keepers, empty product trees, dead project paths, hook wiring, the `bin/pylos` binary, generated-manifest parsability and staleness, the product record, the baseline, and corpus size once the ledger grows.
 - **The pain**: Lint judges documents, not the scaffolding around them. A missing entry doc, an unwired hook, or a stale manifest passes silently until a gate or a teammate trips over it.
 - **How it works**: Findings carry the same 2 grades with `DOCTOR` IDs and fix hints. `--fix` repairs only the mechanical class: entry docs, keepers, hook wiring, byte-identical manifest regeneration, and a baseline rewrite that keeps a `.bak`. It never invents legal text, never guesses project paths, and never takes over another tool's hooks. `--format json` keeps stdout machine-readable (`[]` when healthy); repair failures force exit 1.
-- **Guard**: Doctor checks the structure lint assumes; content rules stay with lint. Paths excluded through `pylon.yaml` stay silent.
+- **Guard**: Doctor checks the structure lint assumes; content rules stay with lint. Paths excluded through `pylos.yaml` stay silent.
 
 #### Staleness (`pylos staleness`, `pylos review staleness`)
 
@@ -320,7 +320,7 @@ Documentation you cannot verify is a rumor with formatting. This group makes eve
 
 - **The pain**: A machine documented in the ledger drifts from the enum and match arms in code, or declares a broken state graph, and no test names the drift.
 - **How it works**: The parity pass compares declarations against marked code: domain `states:` against the enum at `states_symbol`, `machines:` transition triples against the marked code map, and route `exposes:` against source mentions. An unbound language, a transport failure, or a missing half stays advisory and never reads as parity.
-- **Guard**: Declaration and graph errors block on every lint (`PYLON053`, `PYLON055`–`PYLON058`, `PYLON072`: state-set integrity for `initial:`/`terminal:` and triples, duplicate-state detection, reachability, dead non-terminal states, terminal states with outgoing transitions, and duplicate `(from, event)` pairs). Code mismatches block whenever the project source is registered; declaring the machine is the opt-in. External `pylon-ext-<name>` plugins serve languages the binary does not ship.
+- **Guard**: Declaration and graph errors block on every lint (`PYLON053`, `PYLON055`–`PYLON058`, `PYLON072`: state-set integrity for `initial:`/`terminal:` and triples, duplicate-state detection, reachability, dead non-terminal states, terminal states with outgoing transitions, and duplicate `(from, event)` pairs). Code mismatches block whenever the project source is registered; declaring the machine is the opt-in. External `pylos-ext-<name>` plugins serve languages the binary does not ship.
 
 #### Review packets (`pylos review-brief`)
 
@@ -332,20 +332,20 @@ Documentation you cannot verify is a rumor with formatting. This group makes eve
 
 - **What**: A one-command installer that downloads a released binary and scaffolds a fresh ledger with its own git repository, wired hooks, and verified releases (signature plus checksums).
 - **The pain**: A map that requires a build chain to install gets skipped. Adoption dies in the setup instructions.
-- **How it works**: `install.sh` detects the platform, downloads the release artifacts, verifies the signature on `checksums.txt` and then each artifact's hash, and extracts into a ledger folder it names with you (default `pylons`). It runs `git init`, wires the gate hooks, and scaffolds an initial commit; it refuses a target that already holds a repository. A re-run updates an existing pylon in place without touching user files; `--bin-only .` drops just the binary. Ledger discovery walks 3 steps: an explicit `--pylon`, a walk up from the working directory, then the binary's own home. The binary inside its ledger answers from the parent project root. Gate hooks stay an installed-ledger feature; a nested dev ledger runs `pylos lint --pylon pylons` instead. Windows users download the binary directly.
-- **For agents**: Nothing to build. The agent registers repositories in `pylon/manifests/pylon.yaml` and starts checking against real code.
+- **How it works**: `install.sh` detects the platform, downloads the release artifacts, verifies the signature on `checksums.txt` and then each artifact's hash, and extracts into a ledger folder it names with you (default `pylos`). It runs `git init`, wires the gate hooks, and scaffolds an initial commit; it refuses a target that already holds a repository. A re-run updates an existing pylos in place without touching user files; `--bin-only .` drops just the binary. Ledger discovery walks 3 steps: an explicit `--pylos`, a walk up from the working directory, then the binary's own home. The binary inside its ledger answers from the parent project root. Gate hooks stay an installed-ledger feature; a nested dev ledger runs `pylos lint --pylos pylos` instead. Windows users download the binary directly.
+- **For agents**: Nothing to build. The agent registers repositories in `pylos/manifests/pylos.yaml` and starts checking against real code.
 
 #### Secret shapes (`PYLON060`, `PYLON061`)
 
 - **The pain**: Credentials leak into docs through examples and pasted logs. Deleting the line does not remove it from git history.
-- **How it works**: Every lint run scans the corpus for six closed provider shapes, private-key blocks included, as `FORCED` errors. Assignment shapes (JSON, ENV, dash-key, bearer) advise on the rest. Findings name the file and line, never the value. One `pylons-allow-secret` marker exempts exactly its own line, and these rules never enter the baseline.
+- **How it works**: Every lint run scans the corpus for six closed provider shapes, private-key blocks included, as `FORCED` errors. Assignment shapes (JSON, ENV, dash-key, bearer) advise on the rest. Findings name the file and line, never the value. One `pylos-allow-secret` marker exempts exactly its own line, and these rules never enter the baseline.
 - **Guard**: `pylos explain PYLON060`. Blocking exit 1.
 
 #### The gate guard (`pylos review gate-surface`)
 
 - **The pain**: A PR that widens what the gates ignore (exclude lists, hook files, closed vocabularies) silences every check downstream.
-- **How it works**: One command diffs the merge against a hardcoded surface list: gate manifests, `.github/`, `.githooks/`, `templates/`, and added gate knobs in `pylon.yaml`. Each touched surface is a `FORCED` finding the baseline cannot absorb.
-- **Guard**: `pylos review gate-surface --base <ref>`; `PYLON062` blocks, `PYLON063` advises on an unreadable base. `pylos review history --base <ref>` enforces history-aware rules (`PYLON074`–`PYLON076`) over `base...HEAD`; see `pylon/pylon-docs/ci-server-boundary.md` for the CI workflow, ruleset JSON, and `CODEOWNERS` template.
+- **How it works**: One command diffs the merge against a hardcoded surface list: gate manifests, `.github/`, `.githooks/`, `templates/`, and added gate knobs in `pylos.yaml`. Each touched surface is a `FORCED` finding the baseline cannot absorb.
+- **Guard**: `pylos review gate-surface --base <ref>`; `PYLON062` blocks, `PYLON063` advises on an unreadable base. `pylos review history --base <ref>` enforces history-aware rules (`PYLON074`–`PYLON076`) over `base...HEAD`; see `pylos/pylos-docs/ci-server-boundary.md` for the CI workflow, ruleset JSON, and `CODEOWNERS` template.
 
 #### Pinned-release surface (`pylos review release-surface`)
 
@@ -383,8 +383,8 @@ The cards above cover the systems with commands and grades. The rest of the ledg
 | `prompts/` | Shared raw agent prompts, reusable across the platform. | Agents and their operators |
 | `skills/` | Reusable team skills for agent environments. | Agents |
 | `protocols/` | Shipped agent protocols the CLI renders (`pylos protocol`, `pylos reflect`). | Agents and their operators |
-| `extensions/` | External `pylon-ext-<name>` plugins; `_examples/` holds a runnable parity plugin. | Developers enabling code extraction |
-| `pylon-docs/` | Reference pages that travel with the ledger: the adoption guide, the parity language spec, and the `pylon.yaml` schema. | Everyone |
+| `extensions/` | External `pylos-ext-<name>` plugins; `_examples/` holds a runnable parity plugin. | Developers enabling code extraction |
+| `pylos-docs/` | Reference pages that travel with the ledger: the adoption guide, the parity language spec, and the `pylos.yaml` schema. | Everyone |
 | `manifests/` | Compiled JSON artifacts the CLI emits and CI checks. | Tooling |
 
 
@@ -427,7 +427,7 @@ Humans review and approve every change. Agents do the heavy lifting. Pylos leave
 
 ## 5. Reference
 
-Run commands through the `pylon` binary in the ledger root (`pylon/bin/pylos` from the project root, `./bin/pylos` from inside the ledger). Exit code 3 means no `manifests/pylon.yaml` was found; every command's and flag's contract is in the [`USAGE.md`](USAGE.md) dictionary.
+Run commands through the `pylos` binary in the ledger root (`pylos/bin/pylos` from the project root, `./bin/pylos` from inside the ledger). Exit code 3 means no `manifests/pylos.yaml` was found; every command's and flag's contract is in the [`USAGE.md`](USAGE.md) dictionary.
 
 ### 5.1 Command and flag dictionary
 
@@ -439,7 +439,7 @@ The complete command and flag dictionary lives in [`USAGE.md`](USAGE.md): one de
 | `0` | Success or advisory-only findings. | Proceed with the workflow. |
 | `1` | Blocking finding (`FORCED` collision, broken contract, lint error, ratchet regression, foreign baseline). | Fix the violation or coordinate with the conflicting plan owner. |
 | `2` | Usage or runtime setup error (unknown command, invalid flag or window, unresolvable package filter). | Check syntax via `pylos --help`. |
-| `3` | Environment failure (no `manifests/pylon.yaml` found). | Run from the ledger root or pass `--pylon <path>`. |
-| `4` | Update applied with drift (`self-update` only): files carried your edits and were kept. | Review the `.pylons-new` copies, merge or remove each, then rerun the installer. |
+| `3` | Environment failure (no `manifests/pylos.yaml` found). | Run from the ledger root or pass `--pylos <path>`. |
+| `4` | Update applied with drift (`self-update` only): files carried your edits and were kept. | Review the `.pylos-new` copies, merge or remove each, then rerun the installer. |
 
 Lint-family commands (lint, check, review) report unreadable input as findings and exit 1; command-style commands (contract, review-brief, annotations, merge-danger) treat unreadable input as a setup error and exit 2.

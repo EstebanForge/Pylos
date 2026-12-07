@@ -33,7 +33,7 @@ func TestDeclaredSchemeLinks(t *testing.T) {
 }
 
 // The ledger's own scheme resolves against the ledger root whether or
-// not the ledger declares extra schemes: a pylon:// link to a missing
+// not the ledger declares extra schemes: a pylos:// link to a missing
 // document is exactly the rot PYLON012 exists to catch.
 func TestPylonSchemeLinksResolve(t *testing.T) {
 	root := t.TempDir()
@@ -47,19 +47,19 @@ func TestPylonSchemeLinksResolve(t *testing.T) {
 		t.Helper()
 		return checkMarkdownLinks(nil, root, "quirks/q.md", body)
 	}
-	if fs := doc("[Membership](pylon://domain/entities/membership.md)"); len(fs) != 0 {
-		t.Fatalf("pylon:// link to an existing ledger document must pass, got %v", fs)
+	if fs := doc("[Membership](pylos://domain/entities/membership.md)"); len(fs) != 0 {
+		t.Fatalf("pylos:// link to an existing ledger document must pass, got %v", fs)
 	}
-	if fs := doc("[Membership](pylon://domain/entities/membership.md#renewal)"); len(fs) != 0 {
+	if fs := doc("[Membership](pylos://domain/entities/membership.md#renewal)"); len(fs) != 0 {
 		t.Fatalf("a #fragment must not break the file lookup, got %v", fs)
 	}
-	if fs := doc("[Membership](pylon://domain/entities/gone.md)"); len(fs) != 1 || fs[0].RuleID != "PYLON012" {
-		t.Fatalf("pylon:// link to a missing document must fire PYLON012, got %v", fs)
+	if fs := doc("[Membership](pylos://domain/entities/gone.md)"); len(fs) != 1 || fs[0].RuleID != "PYLON012" {
+		t.Fatalf("pylos:// link to a missing document must fire PYLON012, got %v", fs)
 	}
-	if fs := doc("[x](pylon:///abs.md)"); len(fs) != 1 || fs[0].RuleID != "PYLON012" {
+	if fs := doc("[x](pylos:///abs.md)"); len(fs) != 1 || fs[0].RuleID != "PYLON012" {
 		t.Fatalf("leading slash must stay malformed, got %v", fs)
 	}
-	if fs := doc("[x](pylon://../escape.md)"); len(fs) != 1 || fs[0].RuleID != "PYLON012" {
+	if fs := doc("[x](pylos://../escape.md)"); len(fs) != 1 || fs[0].RuleID != "PYLON012" {
 		t.Fatalf("traversal must stay malformed, got %v", fs)
 	}
 }

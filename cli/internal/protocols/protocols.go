@@ -67,7 +67,7 @@ func List(kbRoot string) []string {
 // Render renders name using overridePath, then <data.Root>/protocols/<name>.md, then embedded defaults.
 func Render(name string, data Data, overridePath string) (string, error) {
 	if data.Bin == "" {
-		data.Bin = "pylon"
+		data.Bin = "pylos"
 	}
 	if data.DecisionPrefix == "" {
 		data.DecisionPrefix = "D"

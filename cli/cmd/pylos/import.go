@@ -14,7 +14,7 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-// pylon import adopts existing markdown into the ledger: it grafts
+// pylos import adopts existing markdown into the ledger: it grafts
 // the type template's frontmatter onto a verbatim body. Dry-run is
 // the default because scaffolding writes ledger state; --write
 // applies. Valid frontmatter skips, unparseable frontmatter refuses,
@@ -23,7 +23,7 @@ import (
 // format's permissiveness is not.
 func cmdImport(kbRoot string, apply bool, docType, name, profile string, sources []string) int {
 	if len(sources) == 0 {
-		fmt.Fprintln(os.Stderr, "pylon: import requires at least one markdown file")
+		fmt.Fprintln(os.Stderr, "pylos: import requires at least one markdown file")
 		return 2
 	}
 	if profile == "" {
@@ -32,7 +32,7 @@ func cmdImport(kbRoot string, apply bool, docType, name, profile string, sources
 			for _, d := range newDocTypes {
 				names = append(names, d.typ)
 			}
-			fmt.Fprintf(os.Stderr, "pylon: unknown document type %q; valid types: %s\n", docType, strings.Join(names, ", "))
+			fmt.Fprintf(os.Stderr, "pylos: unknown document type %q; valid types: %s\n", docType, strings.Join(names, ", "))
 			return 2
 		}
 	} else if docType != "" && newDocSpec(docType) == nil {
@@ -40,16 +40,16 @@ func cmdImport(kbRoot string, apply bool, docType, name, profile string, sources
 		for _, d := range newDocTypes {
 			names = append(names, d.typ)
 		}
-		fmt.Fprintf(os.Stderr, "pylon: unknown document type %q; valid types: %s\n", docType, strings.Join(names, ", "))
+		fmt.Fprintf(os.Stderr, "pylos: unknown document type %q; valid types: %s\n", docType, strings.Join(names, ", "))
 		return 2
 	}
 	if name != "" {
 		if len(sources) > 1 {
-			fmt.Fprintln(os.Stderr, "pylon: --name applies to a single source file")
+			fmt.Fprintln(os.Stderr, "pylos: --name applies to a single source file")
 			return 2
 		}
 		if !isSlugName(name) {
-			fmt.Fprintln(os.Stderr, "pylon: the --name must be kebab-case (lowercase letters, digits, dashes)")
+			fmt.Fprintln(os.Stderr, "pylos: the --name must be kebab-case (lowercase letters, digits, dashes)")
 			return 2
 		}
 	}

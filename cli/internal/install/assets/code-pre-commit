@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Pylons code gate shim: written by `pylon install --project <alias>`
+# Pylos code gate shim: written by `pylos install --project <alias>`
 # from the ledger. The ledger root is embedded at install time; the
-# gate re-reads git config pylon.root as the authority for the KB.
+# gate re-reads git config pylos.root as the authority for the KB.
 # No opt-out: a mapped checkout gates or fails closed. To stop the
-# gate: git config --local --unset core.hooksPath pylon.root
+# gate: git config --local --unset core.hooksPath pylos.root
 
 set -euo pipefail
 
 BIN="__PYLON_ROOT__/bin/pylos"
 if [[ ! -x "$BIN" ]]; then
-    echo "pylon: code gate cannot run: $BIN missing (repair the ledger install, or drop the wiring: git config --local --unset core.hooksPath pylon.root)" >&2
+    echo "pylos: code gate cannot run: $BIN missing (repair the ledger install, or drop the wiring: git config --local --unset core.hooksPath pylos.root)" >&2
     exit 2
 fi
 

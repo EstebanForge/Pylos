@@ -19,9 +19,9 @@ type parityTransition struct {
 	to    string
 }
 
-// parityMachineMarkerRe matches the pylon:machine declaration
+// parityMachineMarkerRe matches the pylos:machine declaration
 // directive on the line above a transition map.
-var parityMachineMarkerRe = `^// pylon:machine (\S+)\s*$`
+var parityMachineMarkerRe = `^// pylos:machine (\S+)\s*$`
 
 // builtinParityTransitionExtractors holds the in-process transition
 // extractors per language. A binding for a language missing here has
@@ -75,7 +75,7 @@ func goConstTables(f *ast.File) map[string]goConstEntry {
 }
 
 // extractGoTransitions finds the transition map marked with
-// // pylon:machine <machineID> and walks the canonical shape:
+// // pylos:machine <machineID> and walks the canonical shape:
 // GenDecl(var) -> ValueSpec -> CompositeLit(map[S]map[E]S)
 // -> KeyValueExpr(Ident: CompositeLit{Ident: Ident}). Every key and
 // value must be a const identifier from the file's tables. Anything
@@ -112,14 +112,14 @@ func extractGoTransitions(source, machineID string) ([]parityTransition, error) 
 	}
 	if !found {
 		if sawID != "" {
-			return nil, fmt.Errorf("no pylon:machine %s directive found (the file carries %s)", machineID, sawID)
+			return nil, fmt.Errorf("no pylos:machine %s directive found (the file carries %s)", machineID, sawID)
 		}
-		return nil, fmt.Errorf("no pylon:machine %s directive found", machineID)
+		return nil, fmt.Errorf("no pylos:machine %s directive found", machineID)
 	}
 	return out, nil
 }
 
-// machineDirectiveID scans a doc comment group for the pylon:machine
+// machineDirectiveID scans a doc comment group for the pylos:machine
 // directive and returns its id.
 func machineDirectiveID(doc *ast.CommentGroup) (string, bool) {
 	if doc == nil {
@@ -128,7 +128,7 @@ func machineDirectiveID(doc *ast.CommentGroup) (string, bool) {
 	for _, c := range doc.List {
 		text := strings.TrimSpace(strings.TrimPrefix(c.Text, "//"))
 		text = strings.TrimSpace(strings.TrimPrefix(text, "/*"))
-		if rest, ok := strings.CutPrefix(text, "pylon:machine "); ok {
+		if rest, ok := strings.CutPrefix(text, "pylos:machine "); ok {
 			id := strings.TrimSpace(rest)
 			if id != "" {
 				return id, true

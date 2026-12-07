@@ -54,13 +54,13 @@ func writeProductTree(t *testing.T, root string) {
 	write(t, filepath.Join(root, "manifests", "parity.json"), "{}\n")
 	write(t, filepath.Join(root, "manifests", "extensions.example.json"), "{}\n")
 	write(t, filepath.Join(root, "manifests", "packages.example.json"), "{}\n")
-	write(t, filepath.Join(root, "manifests", "pylon.example.yaml"), "version: 1\n")
+	write(t, filepath.Join(root, "manifests", "pylos.example.yaml"), "version: 1\n")
 	write(t, filepath.Join(root, "protocols", "agent.md"), "agent\n")
 	write(t, filepath.Join(root, "protocols", "reflect.md"), "reflect\n")
 	write(t, filepath.Join(root, "templates", "plan.md"), "plan template\n")
 	write(t, filepath.Join(root, "templates", "manifesto.md"), "manifesto\n")
-	write(t, filepath.Join(root, "pylon-docs", "adopting.md"), "adopting\n")
-	write(t, filepath.Join(root, "extensions", "_examples", "pylon-ext-js"), "plugin\n")
+	write(t, filepath.Join(root, "pylos-docs", "adopting.md"), "adopting\n")
+	write(t, filepath.Join(root, "extensions", "_examples", "pylos-ext-js"), "plugin\n")
 	for _, zone := range zoneSeeds {
 		write(t, filepath.Join(root, zone, "AGENTS.md"), "# "+zone+"\n")
 	}
@@ -112,7 +112,7 @@ func TestProductManifestIsTheAllowlist(t *testing.T) {
 	root := t.TempDir()
 	writeProductTree(t, root)
 	// User-layer decoys: present on disk, never in the manifest.
-	write(t, filepath.Join(root, "manifests", "pylon.yaml"), "version: 1\n")
+	write(t, filepath.Join(root, "manifests", "pylos.yaml"), "version: 1\n")
 	write(t, filepath.Join(root, "AGENTS.project.md"), "feel free to edit\n")
 	write(t, filepath.Join(root, "plans", "mine.md"), "# mine\n")
 	write(t, filepath.Join(root, "manifests", "baseline.json"), "{}\n")
@@ -124,7 +124,7 @@ func TestProductManifestIsTheAllowlist(t *testing.T) {
 	if m.Version != "9.9.9" {
 		t.Fatalf("Version = %q", m.Version)
 	}
-	for _, user := range []string{"manifests/pylon.yaml", "AGENTS.project.md", "plans/mine.md", "manifests/baseline.json"} {
+	for _, user := range []string{"manifests/pylos.yaml", "AGENTS.project.md", "plans/mine.md", "manifests/baseline.json"} {
 		if _, ok := m.Files[user]; ok {
 			t.Errorf("%s is user state and must not be in the manifest", user)
 		}
@@ -134,9 +134,9 @@ func TestProductManifestIsTheAllowlist(t *testing.T) {
 		"templates/plan.md",
 		"protocols/agent.md", "protocols/reflect.md",
 		"manifests/vocabulary.json", "manifests/parity.json",
-		"manifests/rules.json", "manifests/pylon.example.yaml",
-		"extensions/_examples/pylon-ext-js",
-		"pylon-docs/adopting.md",
+		"manifests/rules.json", "manifests/pylos.example.yaml",
+		"extensions/_examples/pylos-ext-js",
+		"pylos-docs/adopting.md",
 		"packages/AGENTS.md", "plans/archive/.gitkeep", "domain/entities/.gitkeep",
 		"bin/THIRD_PARTY_NOTICES", "bin/AGENTS.md", "extensions/AGENTS.md", "protocols/AGENTS.md",
 	} {
@@ -194,14 +194,14 @@ func TestProductManifestJSONRoundTrip(t *testing.T) {
 	}
 }
 
-// The ledger payload no longer carries the product manual (pylons/)
+// The ledger payload no longer carries the product manual (pylos/)
 // or the example ledger (_examples/): both moved to the source
 // repository. A legacy-shaped file must not enter the manifest, or
 // the updater would claim and overwrite a user path of that name.
 func TestProductTreesDropManualAndExamples(t *testing.T) {
 	root := t.TempDir()
 	writeProductTree(t, root)
-	write(t, filepath.Join(root, "pylon", "manual.md"), "old manual\n")
+	write(t, filepath.Join(root, "pylos", "manual.md"), "old manual\n")
 	write(t, filepath.Join(root, "_examples", "ledger", "README.md"), "old example\n")
 	m, err := BuildProductManifest(root, "1.0.0")
 	if err != nil {
@@ -223,15 +223,15 @@ func TestProductManifestCoversRealLedger(t *testing.T) {
 		t.Skip("no real ledger in this checkout")
 	}
 	root := repoRoot(t)
-	m, err := BuildProductManifest(filepath.Join(root, "pylon"), "test")
+	m, err := BuildProductManifest(filepath.Join(root, "pylos"), "test")
 	if err != nil {
 		t.Fatalf("the real ledger must build a manifest: %v", err)
 	}
 	for _, rel := range []string{
 		"protocols/agent.md", "protocols/reflect.md",
 		"templates/plan.md", "templates/quirk.md",
-		"pylon-docs/adopting.md", "pylon-docs/parity-spec.md", "pylon-docs/pylon-yaml.md",
-		"extensions/_examples/pylon-ext-parity",
+		"pylos-docs/adopting.md", "pylos-docs/parity-spec.md", "pylos-docs/pylos-yaml.md",
+		"extensions/_examples/pylos-ext-parity",
 		"manifests/vocabulary.json", "manifests/parity.json", "manifests/rules.json",
 	} {
 		if _, ok := m.Files[rel]; !ok {

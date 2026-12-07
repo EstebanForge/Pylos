@@ -35,8 +35,8 @@ func TestParseURIPlainPathsUnchanged(t *testing.T) {
 	if u, ok := ParseURI("repo://svc/src/a.php"); !ok || u.Path != "src/a.php" {
 		t.Fatalf("plain repo uri broken: ok=%v path=%q", ok, u.Path)
 	}
-	if u, ok := ParseURI("pylon://domain/x.md"); !ok || u.Path != "domain/x.md" {
-		t.Fatalf("plain pylon uri broken: ok=%v path=%q", ok, u.Path)
+	if u, ok := ParseURI("pylos://domain/x.md"); !ok || u.Path != "domain/x.md" {
+		t.Fatalf("plain pylos uri broken: ok=%v path=%q", ok, u.Path)
 	}
 	// Path traversal in the path portion stays rejected even when a
 	// fragment follows.

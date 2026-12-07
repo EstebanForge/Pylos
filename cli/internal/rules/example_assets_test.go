@@ -68,17 +68,17 @@ func TestExampleLedgerMutationBlocks(t *testing.T) {
 
 func TestExampleParityPluginExtracts(t *testing.T) {
 	kb, root := t.TempDir(), t.TempDir()
-	plugin, err := os.ReadFile(filepath.Join("..", "..", "..", "pylon", "extensions", "_examples", "pylon-ext-parity"))
+	plugin, err := os.ReadFile(filepath.Join("..", "..", "..", "pylos", "extensions", "_examples", "pylos-ext-parity"))
 	if err != nil {
 		t.Fatalf("read shipped example plugin: %v", err)
 	}
 	if err := os.MkdirAll(filepath.Join(kb, "extensions"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(kb, "extensions", "pylon-ext-parity"), plugin, 0o755); err != nil {
+	if err := os.WriteFile(filepath.Join(kb, "extensions", "pylos-ext-parity"), plugin, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	mustWrite(t, filepath.Join(kb, "manifests", "pylon.yaml"), `version: 1
+	mustWrite(t, filepath.Join(kb, "manifests", "pylos.yaml"), `version: 1
 extensions: [parity]
 parity:
   version: 1
@@ -92,7 +92,7 @@ projects:
     path: `+root+`
 `)
 	writeDomainMachine(t, kb, "repo://svc/flow.demo::demo")
-	mustWrite(t, filepath.Join(root, "flow.demo"), `// pylon:machine demo
+	mustWrite(t, filepath.Join(root, "flow.demo"), `// pylos:machine demo
 enum demo { Pending, Done }
 Pending -- finish --> Done
 `)
@@ -107,7 +107,7 @@ Pending -- finish --> Done
 		"Pending -- finish --> Done",
 		"finish", "cancel", 1,
 	)
-	mustWrite(t, filepath.Join(root, "flow.demo"), `// pylon:machine demo
+	mustWrite(t, filepath.Join(root, "flow.demo"), `// pylos:machine demo
 enum demo { Pending, Done }
 `+mutated+`
 `)

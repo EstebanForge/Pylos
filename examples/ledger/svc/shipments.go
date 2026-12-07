@@ -18,7 +18,7 @@ const (
 	EventShip ShipmentEvent = "ship"
 )
 
-// pylon:machine shipment
+// pylos:machine shipment
 var transitions = map[ShipmentState]map[ShipmentEvent]ShipmentState{
 	ShipmentPending: {
 		EventPick: ShipmentPicked,

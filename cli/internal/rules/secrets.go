@@ -42,7 +42,7 @@ func ScrubSecrets(text string) string {
 // docs quote real provider example keys (the AWS docs key is a known
 // one), and a FORCED rule the baseline cannot suppress needs its own
 // escape hatch.
-const secretAllowMarker = "pylons-allow-secret"
+const secretAllowMarker = "pylos-allow-secret"
 
 const secretFindingsPerFile = 8
 

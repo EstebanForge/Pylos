@@ -17,7 +17,7 @@ func statusKB(t *testing.T) string {
 	if err := os.MkdirAll(filepath.Join(dir, "manifests"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "manifests", "pylon.yaml"), []byte("version: 1\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "manifests", "pylos.yaml"), []byte("version: 1\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	for _, d := range []string{"plans/proposals", "plans/archive", "investigations/archive", "decisions/proposals", "decisions/archive", "packages/archive", "tickets/archive"} {
@@ -51,14 +51,14 @@ func TestStatusCommand(t *testing.T) {
 		if err := os.WriteFile(p, []byte(strings.Replace(string(body), "artifact: x\n", "", 1)), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		if code := run([]string{"status", "plans/feature-x.md", "shipped", "--pylon", dir}); code != 1 {
+		if code := run([]string{"status", "plans/feature-x.md", "shipped", "--pylos", dir}); code != 1 {
 			t.Fatalf("shipped without artifact must refuse with exit 1, got %d", code)
 		}
 	})
 
 	t.Run("shipped with artifact moves to archive and bumps updated", func(t *testing.T) {
 		dir := statusKB(t)
-		if code := run([]string{"status", "plans/feature-x.md", "shipped", "--pylon", dir}); code != 0 {
+		if code := run([]string{"status", "plans/feature-x.md", "shipped", "--pylos", dir}); code != 0 {
 			t.Fatalf("shipped with artifact must exit 0, got %d", code)
 		}
 		if _, err := os.Stat(filepath.Join(dir, "plans", "feature-x.md")); !os.IsNotExist(err) {
@@ -75,7 +75,7 @@ func TestStatusCommand(t *testing.T) {
 
 	t.Run("refuses paused without state section", func(t *testing.T) {
 		dir := statusKB(t)
-		if code := run([]string{"status", "plans/feature-y.md", "paused", "--pylon", dir}); code != 1 {
+		if code := run([]string{"status", "plans/feature-y.md", "paused", "--pylos", dir}); code != 1 {
 			t.Fatalf("paused without ## State must refuse with exit 1, got %d", code)
 		}
 	})
@@ -87,7 +87,7 @@ func TestStatusCommand(t *testing.T) {
 		if err := os.WriteFile(p, append(body, []byte("\n## State\n\ndone: scoping; next: build; blocker: none\n")...), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		if code := run([]string{"status", "plans/feature-y.md", "paused", "--pylon", dir}); code != 0 {
+		if code := run([]string{"status", "plans/feature-y.md", "paused", "--pylos", dir}); code != 0 {
 			t.Fatalf("paused with ## State must exit 0, got %d", code)
 		}
 		if _, err := os.Stat(p); err != nil {
@@ -97,7 +97,7 @@ func TestStatusCommand(t *testing.T) {
 
 	t.Run("refuses closed investigation without sections", func(t *testing.T) {
 		dir := statusKB(t)
-		if code := run([]string{"status", "investigations/2026-11-01-b.md", "resolved", "--pylon", dir}); code != 1 {
+		if code := run([]string{"status", "investigations/2026-11-01-b.md", "resolved", "--pylos", dir}); code != 1 {
 			t.Fatalf("resolved without sections must refuse with exit 1, got %d", code)
 		}
 	})
@@ -108,7 +108,7 @@ func TestStatusCommand(t *testing.T) {
 		if err := os.WriteFile(p, []byte("---\ntitle: B\ntype: investigation\nstatus: active\ncreated: 2026-11-01\nupdated: 2000-01-01\nowners: [o]\nlinks: []\ndescription: d\ntags: [i]\n---\n\n# B\n\n## Root Cause\n\nr\n\n## Resolution\n\nx\n"), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		if code := run([]string{"status", "investigations/2026-11-01-b.md", "resolved", "--pylon", dir}); code != 0 {
+		if code := run([]string{"status", "investigations/2026-11-01-b.md", "resolved", "--pylos", dir}); code != 0 {
 			t.Fatalf("resolved with sections must exit 0, got %d", code)
 		}
 		if _, err := os.Stat(filepath.Join(dir, "investigations", "archive", "2026-11-01-b.md")); err != nil {
@@ -118,7 +118,7 @@ func TestStatusCommand(t *testing.T) {
 
 	t.Run("promotion moves proposal to zone root", func(t *testing.T) {
 		dir := statusKB(t)
-		if code := run([]string{"status", "plans/proposals/feature-p.md", "accepted", "--pylon", dir}); code != 0 {
+		if code := run([]string{"status", "plans/proposals/feature-p.md", "accepted", "--pylos", dir}); code != 0 {
 			t.Fatalf("proposal promotion must exit 0, got %d", code)
 		}
 		if _, err := os.Stat(filepath.Join(dir, "plans", "feature-p.md")); err != nil {
@@ -128,7 +128,7 @@ func TestStatusCommand(t *testing.T) {
 
 	t.Run("refuses unknown status for zone", func(t *testing.T) {
 		dir := statusKB(t)
-		if code := run([]string{"status", "plans/feature-x.md", "resolved", "--pylon", dir}); code != 2 {
+		if code := run([]string{"status", "plans/feature-x.md", "resolved", "--pylos", dir}); code != 2 {
 			t.Fatalf("status outside the zone set must exit 2, got %d", code)
 		}
 	})
@@ -139,7 +139,7 @@ func TestStatusCommand(t *testing.T) {
 		if err := os.WriteFile(dst, []byte("occupied\n"), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		if code := run([]string{"status", "plans/feature-c.md", "shipped", "--pylon", dir}); code != 1 {
+		if code := run([]string{"status", "plans/feature-c.md", "shipped", "--pylos", dir}); code != 1 {
 			t.Fatalf("existing archive target must refuse with exit 1, got %d", code)
 		}
 		data, _ := os.ReadFile(dst)
@@ -150,7 +150,7 @@ func TestStatusCommand(t *testing.T) {
 
 	t.Run("refuses accepted decision with wrong filename", func(t *testing.T) {
 		dir := statusKB(t)
-		if code := run([]string{"status", "decisions/proposals/not-a-decision.md", "accepted", "--pylon", dir}); code != 1 {
+		if code := run([]string{"status", "decisions/proposals/not-a-decision.md", "accepted", "--pylos", dir}); code != 1 {
 			t.Fatalf("accepted decision with a non-conforming filename must refuse with exit 1, got %d", code)
 		}
 	})
@@ -162,7 +162,7 @@ func TestStatusCommand(t *testing.T) {
 		if err := os.WriteFile(p, []byte(strings.Replace(string(body), "artifact: x\n", "", 1)), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		if code := run([]string{"status", "plans/feature-x.md", "abandoned", "--pylon", dir}); code != 0 {
+		if code := run([]string{"status", "plans/feature-x.md", "abandoned", "--pylos", dir}); code != 0 {
 			t.Fatalf("abandoned plans need no artifact (lint ships PYLON009 for shipped only), got %d", code)
 		}
 	})
@@ -175,7 +175,7 @@ func TestStatusCommand(t *testing.T) {
 		if err := os.WriteFile(p, []byte(crlf), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		if code := run([]string{"status", "plans/feature-x.md", "shipped", "--pylon", dir}); code != 0 {
+		if code := run([]string{"status", "plans/feature-x.md", "shipped", "--pylos", dir}); code != 0 {
 			t.Fatalf("crlf doc transition must exit 0, got %d", code)
 		}
 		data, err := os.ReadFile(filepath.Join(dir, "plans", "archive", "feature-x.md"))
@@ -194,7 +194,7 @@ func TestStatusCommand(t *testing.T) {
 		if err := os.WriteFile(p, []byte(strings.Replace(string(body), "status: in-progress\n", "", 1)), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		if code := run([]string{"status", "plans/feature-x.md", "shipped", "--pylon", dir}); code != 2 {
+		if code := run([]string{"status", "plans/feature-x.md", "shipped", "--pylos", dir}); code != 2 {
 			t.Fatalf("missing status line must exit 2, got %d", code)
 		}
 		if _, err := os.Stat(filepath.Join(dir, "plans", "archive", "feature-x.md")); !os.IsNotExist(err) {
@@ -209,7 +209,7 @@ func TestStatusCommand(t *testing.T) {
 		if err := os.WriteFile(p, []byte(strings.Replace(string(body), "status: in-progress", "status:", 1)), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		if code := run([]string{"status", "plans/feature-x.md", "shipped", "--pylon", dir}); code != 2 {
+		if code := run([]string{"status", "plans/feature-x.md", "shipped", "--pylos", dir}); code != 2 {
 			t.Fatalf("empty status value must exit 2, got %d", code)
 		}
 		data, _ := os.ReadFile(p)
@@ -226,7 +226,7 @@ func TestStatusCommand(t *testing.T) {
 		if err := os.RemoveAll(filepath.Join(dir, "tickets", "archive")); err != nil {
 			t.Fatal(err)
 		}
-		if code := run([]string{"status", "tickets/t-1.md", "done", "--pylon", dir}); code != 0 {
+		if code := run([]string{"status", "tickets/t-1.md", "done", "--pylos", dir}); code != 0 {
 			t.Fatalf("done with missing archive dir must succeed, got %d", code)
 		}
 		if _, err := os.Stat(filepath.Join(dir, "tickets", "archive", "t-1.md")); err != nil {
@@ -239,7 +239,7 @@ func TestStatusCommand(t *testing.T) {
 		if err := os.WriteFile(filepath.Join(dir, "plans", "feature-dem.md"), []byte("---\ntitle: Dem\ntype: plan\nstatus: accepted\ncreated: 2026-01-01\nupdated: 2026-01-01\nowners: [o]\nartifact: x\nlinks: []\ndescription: d\ntags: [p]\n---\n\n# Dem\n"), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		if code := run([]string{"status", "plans/feature-dem.md", "proposed", "--pylon", dir}); code != 0 {
+		if code := run([]string{"status", "plans/feature-dem.md", "proposed", "--pylos", dir}); code != 0 {
 			t.Fatalf("proposed transition must exit 0, got %d", code)
 		}
 		if _, err := os.Stat(filepath.Join(dir, "plans", "proposals", "feature-dem.md")); err != nil {
@@ -252,7 +252,7 @@ func TestStatusCommand(t *testing.T) {
 		if err := os.WriteFile(filepath.Join(dir, "investigations", "2026-11-02-s.md"), []byte("---\ntitle: S\ntype: investigation\nstatus: active\ncreated: 2026-11-02\nupdated: 2026-11-02\nowners: [o]\nlinks: []\ndescription: d\ntags: [i]\n---\n\n# S\n\n## Root Cause: cache\n\nr\n\n## Resolution (final)\n\nx\n"), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		if code := run([]string{"status", "investigations/2026-11-02-s.md", "resolved", "--pylon", dir}); code != 0 {
+		if code := run([]string{"status", "investigations/2026-11-02-s.md", "resolved", "--pylos", dir}); code != 0 {
 			t.Fatalf("heading suffixes must be accepted exactly like the linter accepts them, got %d", code)
 		}
 	})
@@ -262,7 +262,7 @@ func TestStatusCommand(t *testing.T) {
 		if err := os.WriteFile(filepath.Join(dir, "investigations", "2026-11-03-a.md"), []byte("---\ntitle: A\ntype: audit\nstatus: active\ncreated: 2026-11-03\nupdated: 2026-11-03\nowners: [o]\nlinks: []\ndescription: d\ntags: [i]\n---\n\n# A\n"), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		if code := run([]string{"status", "investigations/2026-11-03-a.md", "resolved", "--pylon", dir}); code != 0 {
+		if code := run([]string{"status", "investigations/2026-11-03-a.md", "resolved", "--pylos", dir}); code != 0 {
 			t.Fatalf("audit docs are not held to PYLON031 by the linter, got %d", code)
 		}
 	})
@@ -277,7 +277,7 @@ func TestStatusCommand(t *testing.T) {
 		if err := os.Symlink(real, link); err != nil {
 			t.Fatal(err)
 		}
-		if code := run([]string{"status", "plans/feature-link.md", "shipped", "--pylon", dir}); code != 2 {
+		if code := run([]string{"status", "plans/feature-link.md", "shipped", "--pylos", dir}); code != 2 {
 			t.Fatalf("symlinked docs must refuse with exit 2, got %d", code)
 		}
 		data, _ := os.ReadFile(real)
@@ -288,7 +288,7 @@ func TestStatusCommand(t *testing.T) {
 
 	t.Run("refuses zone entry guides", func(t *testing.T) {
 		dir := statusKB(t)
-		if code := run([]string{"status", "packages/README.md", "retired", "--pylon", dir}); code != 2 {
+		if code := run([]string{"status", "packages/README.md", "retired", "--pylos", dir}); code != 2 {
 			t.Fatalf("README/AGENTS entry guides must refuse with exit 2, got %d", code)
 		}
 	})

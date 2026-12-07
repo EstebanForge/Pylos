@@ -391,7 +391,7 @@ func harvestFootguns(pm *prMetadata) []QuirkCandidate {
 			"created: " + today,
 			"updated: " + today,
 			"owners:",
-			"  - Pylons",
+			"  - Pylos",
 			`package: ""`,
 			"guard: convention",
 			`guardrail: ""`,

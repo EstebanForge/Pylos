@@ -16,7 +16,7 @@ func writeManifest(t *testing.T, body string) string {
 	if err := os.MkdirAll(filepath.Join(root, "manifests"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	p := filepath.Join(root, "manifests", "pylon.yaml")
+	p := filepath.Join(root, "manifests", "pylos.yaml")
 	if err := os.WriteFile(p, []byte(body), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -36,7 +36,7 @@ parity:
     kotlin:
       use: external:kotlin
       options:
-        marker: "pylon:machine"
+        marker: "pylos:machine"
       extensions:
         - .kt
 `)
@@ -58,7 +58,7 @@ parity:
 	if !ok || kotlin.Use != "external:kotlin" {
 		t.Fatalf("kotlin profile = %+v", kotlin)
 	}
-	if kotlin.Options["marker"] != "pylon:machine" {
+	if kotlin.Options["marker"] != "pylos:machine" {
 		t.Fatalf("kotlin options = %+v", kotlin.Options)
 	}
 }
@@ -142,7 +142,7 @@ parity:
   version: 1
   profiles:
     kotlin:
-      use: external:pylon-ext-kotlin
+      use: external:pylos-ext-kotlin
 `)
 	if _, err := Load(root); err == nil || !strings.Contains(err.Error(), "enabled") {
 		t.Fatalf("external profile naming a disabled extension must error: %v", err)

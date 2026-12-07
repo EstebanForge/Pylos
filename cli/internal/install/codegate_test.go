@@ -13,7 +13,7 @@ import (
 )
 
 // codeGateFixture builds a ledger that maps alias app to a separate code
-// repository checkout. The ledger needs manifests/pylon.yaml and the
+// repository checkout. The ledger needs manifests/pylos.yaml and the
 // binary; the code repo needs nothing but git.
 func codeGateFixture(t *testing.T) (ledger, code string) {
 	t.Helper()
@@ -23,7 +23,7 @@ func codeGateFixture(t *testing.T) (ledger, code string) {
 		t.Fatal(err)
 	}
 	yaml := "version: 1\nprojects:\n  app:\n    path: " + code + "\n"
-	if err := os.WriteFile(filepath.Join(ledger, "manifests", "pylon.yaml"), []byte(yaml), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(ledger, "manifests", "pylos.yaml"), []byte(yaml), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	stubBinary(t, ledger)
@@ -50,7 +50,7 @@ func TestInstallCodeGateFreshRepo(t *testing.T) {
 		t.Fatalf("expected the pre-commit shim written, got %+v", res)
 	}
 
-	shimPath := filepath.Join(code, ".pylon-githooks", "pre-commit")
+	shimPath := filepath.Join(code, ".pylos-githooks", "pre-commit")
 	b, err := os.ReadFile(shimPath)
 	if err != nil {
 		t.Fatalf("read shim: %v", err)
@@ -69,15 +69,15 @@ func TestInstallCodeGateFreshRepo(t *testing.T) {
 		t.Fatalf("shim is not executable: %v %v", info, err)
 	}
 
-	wantHooks := filepath.Join(code, ".pylon-githooks")
+	wantHooks := filepath.Join(code, ".pylos-githooks")
 	if got := codeGitConfig(t, code, "core.hooksPath"); got != wantHooks {
 		t.Fatalf("core.hooksPath = %q, want %q (absolute: linked worktrees resolve a relative path against their own toplevel)", got, wantHooks)
 	}
-	if got := codeGitConfig(t, code, "pylon.root"); got != ledger {
-		t.Fatalf("pylon.root = %q, want %q", got, ledger)
+	if got := codeGitConfig(t, code, "pylos.root"); got != ledger {
+		t.Fatalf("pylos.root = %q, want %q", got, ledger)
 	}
 	exb, err := os.ReadFile(filepath.Join(code, ".git", "info", "exclude"))
-	if err != nil || !strings.Contains(string(exb), ".pylon-githooks/") {
+	if err != nil || !strings.Contains(string(exb), ".pylos-githooks/") {
 		t.Fatalf("the shim dir must be excluded from git add via .git/info/exclude: %v %s", err, exb)
 	}
 
@@ -107,7 +107,7 @@ func TestInstallCodeGateForeignHooksPathConflicts(t *testing.T) {
 	if res.PreviousHooksPath != ".own-hooks" {
 		t.Fatalf("PreviousHooksPath = %q, want .own-hooks", res.PreviousHooksPath)
 	}
-	if got := codeGitConfig(t, code, "core.hooksPath"); got != filepath.Join(code, ".pylon-githooks") {
+	if got := codeGitConfig(t, code, "core.hooksPath"); got != filepath.Join(code, ".pylos-githooks") {
 		t.Fatalf("force must point hooksPath at the shim dir, got %q", got)
 	}
 }
@@ -134,7 +134,7 @@ func TestInstallCodeGateSubdirCheckoutErrors(t *testing.T) {
 	// Point the project at a subdirectory of the code repo: hooks would
 	// gate the wrong toplevel.
 	yaml := "version: 1\nprojects:\n  app:\n    path: " + filepath.Join(code, "sub") + "\n"
-	if err := os.WriteFile(filepath.Join(ledger, "manifests", "pylon.yaml"), []byte(yaml), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(ledger, "manifests", "pylos.yaml"), []byte(yaml), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.MkdirAll(filepath.Join(code, "sub"), 0o755); err != nil {
@@ -152,7 +152,7 @@ func TestInstallCodeGateUnsafeLedgerPathErrors(t *testing.T) {
 		t.Fatal(err)
 	}
 	yaml := "version: 1\nprojects:\n  app:\n    path: " + code + "\n"
-	if err := os.WriteFile(filepath.Join(ledger, "manifests", "pylon.yaml"), []byte(yaml), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(ledger, "manifests", "pylos.yaml"), []byte(yaml), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := InstallCodeGate(ledger, "app", false); err == nil {

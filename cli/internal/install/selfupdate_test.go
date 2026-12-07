@@ -12,7 +12,7 @@ import (
 	"testing"
 )
 
-// buildInstalled materializes an installed pylon at version with its
+// buildInstalled materializes an installed pylos at version with its
 // product manifest.
 func buildInstalled(t *testing.T, root, version string) {
 	t.Helper()
@@ -72,7 +72,7 @@ func TestSelfUpdateReplacesUnmodifiedAndKeepsUserData(t *testing.T) {
 	kb, staged := t.TempDir(), t.TempDir()
 	buildInstalled(t, kb, "1.0.0")
 	write(t, filepath.Join(kb, "plans", "mine.md"), "# my plan\n")
-	write(t, filepath.Join(kb, "manifests", "pylon.yaml"), "version: 1\n")
+	write(t, filepath.Join(kb, "manifests", "pylos.yaml"), "version: 1\n")
 	buildStaged(t, staged, "1.1.0", func(dir string) {
 		write(t, filepath.Join(dir, "templates", "manifesto.md"), "manifesto v2\n")
 	})
@@ -90,8 +90,8 @@ func TestSelfUpdateReplacesUnmodifiedAndKeepsUserData(t *testing.T) {
 	if readInstalled(t, kb, "plans/mine.md") != "# my plan\n" {
 		t.Error("user zone doc must be untouched")
 	}
-	if readInstalled(t, kb, "manifests/pylon.yaml") != "version: 1\n" {
-		t.Error("pylon.yaml must be untouched")
+	if readInstalled(t, kb, "manifests/pylos.yaml") != "version: 1\n" {
+		t.Error("pylos.yaml must be untouched")
 	}
 	if res.BinaryNew {
 		bin := readInstalled(t, kb, "bin/pylos")
@@ -124,8 +124,8 @@ func TestSelfUpdateDriftWritesNewBesideAndForceOverwrites(t *testing.T) {
 	if readInstalled(t, kb, "AGENTS.md") != "# my own rules\n" {
 		t.Error("a drifted file must keep the user content")
 	}
-	if readInstalled(t, kb, "AGENTS.md.pylons-new") != "# shipped rules\n" {
-		t.Error("the staged copy must land as AGENTS.md.pylons-new")
+	if readInstalled(t, kb, "AGENTS.md.pylos-new") != "# shipped rules\n" {
+		t.Error("the staged copy must land as AGENTS.md.pylos-new")
 	}
 
 	res2, err := SelfUpdate(kb, staged, true, false)
@@ -243,7 +243,7 @@ func TestSelfUpdateDryRunTouchesNothing(t *testing.T) {
 	if readInstalled(t, kb, "templates/manifesto.md") != "manifesto\n" {
 		t.Error("a dry run must not write")
 	}
-	requireNoFile(t, kb, "_pylons-backup")
+	requireNoFile(t, kb, "_pylos-backup")
 }
 
 func TestSelfUpdateWritesNewProductManifest(t *testing.T) {
@@ -300,7 +300,7 @@ func TestSelfUpdateSkipsIdenticalContent(t *testing.T) {
 	}
 	// The manifest is the one file that always changes: its backup is
 	// the only one the hop needs.
-	if _, err := os.Stat(filepath.Join(kb, "_pylons-backup", "1.0.0", "manifests", "product.json")); err != nil {
+	if _, err := os.Stat(filepath.Join(kb, "_pylos-backup", "1.0.0", "manifests", "product.json")); err != nil {
 		t.Errorf("the old manifest must be backed up: %v", err)
 	}
 	if !strings.Contains(readInstalled(t, kb, "manifests/product.json"), "1.1.0") {
@@ -450,7 +450,7 @@ func TestSelfUpdatePinsTheStagedBinary(t *testing.T) {
 func TestSelfUpdateBackupDirDedupesSameVersion(t *testing.T) {
 	kb := t.TempDir()
 	buildInstalled(t, kb, "1.1.0")
-	write(t, filepath.Join(kb, "manifests", "pylon.yaml"), "version: 1\n")
+	write(t, filepath.Join(kb, "manifests", "pylos.yaml"), "version: 1\n")
 
 	stagedA := t.TempDir()
 	writeProductTree(t, stagedA)
@@ -504,12 +504,12 @@ func TestSelfUpdateRejectsSymlinkedStagedFile(t *testing.T) {
 	if _, err := SelfUpdate(kb, staged, false, false); err == nil || !strings.Contains(err.Error(), "not a regular file") {
 		t.Fatalf("a symlinked staged file must fail closed, got: %v", err)
 	}
-	requireNoFile(t, kb, "templates/manifesto.md.pylons-new")
+	requireNoFile(t, kb, "templates/manifesto.md.pylos-new")
 }
 
 func TestSelfUpdateUnchangedUpstreamKeepsUserEditQuiet(t *testing.T) {
 	// A product file the user edited while upstream did not change it is
-	// the user's file: no replace, no drift, no .pylons-new copy.
+	// the user's file: no replace, no drift, no .pylos-new copy.
 	kb, staged := t.TempDir(), t.TempDir()
 	buildInstalled(t, kb, "1.0.0")
 	write(t, filepath.Join(kb, "templates", "manifesto.md"), "manifesto by the team\n")
@@ -525,7 +525,7 @@ func TestSelfUpdateUnchangedUpstreamKeepsUserEditQuiet(t *testing.T) {
 	if readInstalled(t, kb, "templates/manifesto.md") != "manifesto by the team\n" {
 		t.Error("the user's edit must stay in place")
 	}
-	requireNoFile(t, kb, "templates/manifesto.md.pylons-new")
+	requireNoFile(t, kb, "templates/manifesto.md.pylos-new")
 }
 
 func TestSelfUpdateIdenticalBinaryIsNotAnUpdate(t *testing.T) {
@@ -561,7 +561,7 @@ func TestSelfUpdateLegacyFreshAddsAnnounceNoBackups(t *testing.T) {
 	if res.BackupDir != "" {
 		t.Fatalf("BackupDir = %q; a run that backs up nothing must not announce a backup dir", res.BackupDir)
 	}
-	if _, err := os.Stat(filepath.Join(kb, "_pylons-backup")); !os.IsNotExist(err) {
-		t.Error("_pylons-backup must not exist when nothing was backed up")
+	if _, err := os.Stat(filepath.Join(kb, "_pylos-backup")); !os.IsNotExist(err) {
+		t.Error("_pylos-backup must not exist when nothing was backed up")
 	}
 }
