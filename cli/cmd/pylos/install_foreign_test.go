@@ -65,10 +65,10 @@ func TestInstallBlocksWhenAllGateHooksAreForeign(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if code := cmdInstall(root, false); code == 0 {
+	if code := cmdInstall(root, false, false); code == 0 {
 		t.Fatal("cmdInstall exit 0 with every gate hook foreign; want refusal")
 	}
-	if code := cmdInstall(root, true); code != 0 {
+	if code := cmdInstall(root, true, false); code != 0 {
 		t.Fatalf("cmdInstall --force exit %d; want 0 (explicit takeover)", code)
 	}
 }
@@ -91,7 +91,7 @@ func TestInstallMixedHooksStillSucceed(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if code := cmdInstall(root, false); code != 0 {
+	if code := cmdInstall(root, false, false); code != 0 {
 		t.Fatalf("cmdInstall exit %d with one foreign hook; want 0 (warn only)", code)
 	}
 }
@@ -147,7 +147,7 @@ func TestInstallForceRecordsPreviousHooksPath(t *testing.T) {
 	}
 
 	var code int
-	out := captureInstallOutput(t, func() { code = cmdInstall(root, true) })
+	out := captureInstallOutput(t, func() { code = cmdInstall(root, true, false) })
 	if code != 0 {
 		t.Fatalf("cmdInstall --force exit %d; want 0", code)
 	}
@@ -172,7 +172,7 @@ func TestInstallMixedHooksNamesTheChainLine(t *testing.T) {
 	}
 
 	var code int
-	out := captureInstallOutput(t, func() { code = cmdInstall(root, false) })
+	out := captureInstallOutput(t, func() { code = cmdInstall(root, false, false) })
 	if code != 0 {
 		t.Fatalf("cmdInstall exit %d; want 0", code)
 	}

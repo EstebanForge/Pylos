@@ -17,7 +17,7 @@ Pylos has two parts: the pylos itself (a directory of Markdown, `manifests/pylos
 
 ## 2. Install the `pylos` CLI and a Pylon
 
-The installer places a ready-to-use pylos in `./pylos`: the `pylos` binary in `bin/`, the skeleton, a fresh git repository, and wired gate hooks. It never writes outside that directory.
+The installer places a ready-to-use pylos in `./pylos`: the `pylos` binary in `bin/`, the skeleton, a fresh git repository, and wired gate hooks. On interactive fresh installs it also asks whether to add a Pylos context pointer to the parent directory's `AGENTS.md` (or existing `CLAUDE.md` / `GEMINI.md`).
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/EstebanForge/Pylos/main/scripts/install.sh | bash
@@ -27,6 +27,7 @@ Variants:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/EstebanForge/Pylos/main/scripts/install.sh | bash -s -- my-kb          # custom directory
+curl -fsSL https://raw.githubusercontent.com/EstebanForge/Pylos/main/scripts/install.sh | bash -s -- --agents       # add parent agent pointer non-interactively
 curl -fsSL https://raw.githubusercontent.com/EstebanForge/Pylos/main/scripts/install.sh | PYLOS_VERSION=0.2.0 bash  # pinned version
 curl -fsSL https://raw.githubusercontent.com/EstebanForge/Pylos/main/scripts/install.sh | bash -s -- --bin-only .    # binary only, into an existing directory
 ```

@@ -5,6 +5,7 @@
 #
 #   curl -fsSL https://raw.githubusercontent.com/EstebanForge/Pylos/main/scripts/install.sh | bash
 #   curl -fsSL ... | bash -s -- my-kb                  # custom directory
+#   curl -fsSL ... | bash -s -- --agents               # also add pointer to parent AGENTS.md/CLAUDE.md/GEMINI.md
 #   curl -fsSL ... | PYLOS_VERSION=0.2.0 bash        # pinned version
 #   PYLOS_BASE_URL=https://mirror.example/dl         # asset mirror (optional)
 #   PYLOS_BASE_URL=file:///path/to/assets            # offline bundle (air-gapped install)
@@ -29,15 +30,39 @@ main() {
 	REPO="EstebanForge/Pylos"
 	VERSION="${PYLOS_VERSION:-latest}"
 	BIN_ONLY=0
+	ADD_AGENTS=0
+	DEST_ARG=""
 	# The release signing public key; principal pylons-release. The
 	# private key stays off-repo. Rotation re-signs checksums.txt of
 	# every live release (docs/INSTALL.md).
 	RELEASE_PUB="pylons-release ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIFs2hnbQwCY456oNIYhT2fA0M0aPlTdKBi6rzOQ1Kj0"
-	if [ "${1:-}" = "--bin-only" ]; then
-		BIN_ONLY=1
+	while [ "$#" -gt 0 ]; do
+		case "$1" in
+			--bin-only) BIN_ONLY=1 ;;
+			--agents) ADD_AGENTS=1 ;;
+			--)
+				shift
+				if [ "$#" -gt 0 ] && [ -z "$DEST_ARG" ]; then
+					DEST_ARG="$1"
+				fi
+				break
+				;;
+			-*)
+				printf 'pylos-install: unknown flag: %s\n' "$1" >&2
+				exit 2
+				;;
+			*)
+				if [ -z "$DEST_ARG" ]; then
+					DEST_ARG="$1"
+				else
+					printf 'pylos-install: unexpected argument: %s\n' "$1" >&2
+					exit 2
+				fi
+				;;
+		esac
 		shift
-	fi
-	if [ -z "${1:-}" ] && [ "$BIN_ONLY" != 1 ] && [ -t 0 ]; then
+	done
+	if [ -z "$DEST_ARG" ] && [ "$BIN_ONLY" != 1 ] && [ -t 0 ]; then
 		# Ask for the ledger folder name. A piped install (curl | bash)
 		# has the script on stdin, so -t 0 is false there and the
 		# default applies without a prompt.
@@ -45,7 +70,14 @@ main() {
 		IFS= read -r answer || answer=""
 		DEST="${answer:-pylos}"
 	else
-		DEST="${1:-pylos}"
+		DEST="${DEST_ARG:-pylos}"
+	fi
+	if [ "$BIN_ONLY" != 1 ] && [ "$ADD_AGENTS" != 1 ] && [ -t 0 ] && ! { [ -d "$DEST" ] && [ -f "$DEST/manifests/pylos.yaml" ]; }; then
+		printf 'pylos-install: add Pylos pointer to parent AGENTS.md (or existing CLAUDE.md/GEMINI.md)? [y/N]: '
+		IFS= read -r agents_answer || agents_answer=""
+		case "$agents_answer" in
+			[yY]|[yY][eE][sS]) ADD_AGENTS=1 ;;
+		esac
 	fi
 	log() { printf 'pylos-install: %s\n' "$*"; }
 	die() { printf 'pylos-install: %s\n' "$*" >&2; exit 1; }
@@ -211,6 +243,9 @@ main() {
 				die "self-update failed; inspect $DEST for .pylos-new copies, resolve each one, then rerun this installer"
 				;;
 		esac
+		if [ "$ADD_AGENTS" = 1 ]; then
+			(cd "$DEST" && ./bin/pylos install --agents --pylos .) || log "agents pointer not added; run: cd $q && ./bin/pylos install --agents --pylos ."
+		fi
 		log "done"
 		return 0
 	fi
@@ -230,10 +265,14 @@ main() {
 	if command -v git >/dev/null 2>&1; then
 		if (cd "$DEST" && git init -q -b main 2>/dev/null || { git init -q && git symbolic-ref HEAD refs/heads/main; }); then
 			log "initialized a fresh git repository in $DEST (no remote)"
-			if (cd "$DEST" && ./bin/pylos install --pylos .); then
+			install_flags=(--pylos .)
+			if [ "$ADD_AGENTS" = 1 ]; then
+				install_flags+=(--agents)
+			fi
+			if (cd "$DEST" && ./bin/pylos install "${install_flags[@]}"); then
 				log "gate hooks wired"
 			else
-				log "hooks not wired; run: cd $q && ./bin/pylos install --pylos ."
+				log "hooks not wired; run: cd $q && ./bin/pylos install ${install_flags[*]}"
 			fi
 			# Scaffolders commit: an untracked skeleton tracks nothing.
 			if commit_err="$(cd "$DEST" && git add -A && git commit -qm "chore: scaffold pylos" 2>&1)"; then
@@ -253,6 +292,9 @@ main() {
 	log "next steps:"
 	log "  1. cd $q and register your code repositories in manifests/pylos.yaml"
 	log "  2. ./bin/pylos --help"
+	if [ "$ADD_AGENTS" != 1 ]; then
+		log "  3. (optional) cd $q && ./bin/pylos install --agents  # add Pylos pointer to parent AGENTS.md/CLAUDE.md/GEMINI.md"
+	fi
 }
 # Sourced callers (tests, mirrors) may pre-define the fetch surface;
 # a direct run keeps the https-only transport.

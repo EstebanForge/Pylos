@@ -72,7 +72,7 @@ Usage:
   pylos self-update --rollback [--dry-run] [--pylos <path>]
   pylos doctor           [--fix] [--format=human|json] [--pylos <path>]
   pylos explain <rule_id>
-  pylos install         [--force] [--pylos <path>]
+  pylos install         [--force] [--agents] [--pylos <path>]
   pylos install --project <alias> [--force] [--pylos <path>]
   pylos init [dir]
   pylos new <type> <name> [--title <t>] [--number] [--pylos <path>]
@@ -142,7 +142,7 @@ func run(args []string) int {
 	checkManifest, stopBlock, preamble, checkSources := false, false, false, false
 	rbStdout, mapAll := false, false
 	allowExternal := os.Getenv("PYLON_ALLOW_EXTERNAL_EXTENSIONS") == "1"
-	forceHooks, ratchetUpdate := false, false
+	forceHooks, ratchetUpdate, agentsGuidance := false, false, false
 	projectArg := ""
 	releaseVersion := ""
 	var binaryPins []string
@@ -212,6 +212,8 @@ func run(args []string) int {
 			allowExternal = true
 		case arg == "--force":
 			forceHooks = true
+		case arg == "--agents":
+			agentsGuidance = true
 		case arg == "--update":
 			ratchetUpdate = true
 		case arg == "--manifest":
@@ -383,7 +385,7 @@ func run(args []string) int {
 		if projectArg != "" {
 			return cmdInstallCodeGate(findPylonsRoot(pylonsPath), projectArg, forceHooks)
 		}
-		return cmdInstall(findPylonsRoot(pylonsPath), forceHooks)
+		return cmdInstall(findPylonsRoot(pylonsPath), forceHooks, agentsGuidance)
 	}
 
 	// The detached fetch child must never depend on a KB lookup: it
@@ -1273,7 +1275,7 @@ func cmdInit(dir string) int {
 
 const hookChainLine = "bin/pylos gate pre-commit || exit 1 (and bin/pylos gate pre-push || exit 1)"
 
-func cmdInstall(kbRoot string, force bool) int {
+func cmdInstall(kbRoot string, force, agents bool) int {
 	if kbRoot == "" {
 		fmt.Fprintln(os.Stderr, "pylos: could not locate manifests/pylos.yaml")
 		return 3
@@ -1326,6 +1328,21 @@ func cmdInstall(kbRoot string, force bool) int {
 		fmt.Fprintf(os.Stderr, "pylos install: gitignore: %v\n", err)
 	} else if note != "" {
 		fmt.Printf("pylos install: %s\n", note)
+	}
+	if agents {
+		agRes, err := install.EnsureAgentsGuidance(kbRoot)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "pylos install: agents: %v\n", err)
+			return 1
+		}
+		switch {
+		case agRes.Created:
+			fmt.Printf("pylos install: created %s\n", agRes.Path)
+		case agRes.Appended:
+			fmt.Printf("pylos install: appended Pylos pointer to %s\n", agRes.Path)
+		case agRes.Skipped:
+			fmt.Printf("pylos install: %s already references %s/AGENTS.md\n", agRes.Path, filepath.Base(kbRoot))
+		}
 	}
 	return 0
 }
