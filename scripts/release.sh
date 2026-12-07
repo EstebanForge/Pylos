@@ -42,6 +42,7 @@ go build -C cli -o ../pylon/bin/pylos ./cmd/pylos
 # Answer parity: no lint verdict may silently change since the
 # previous release; every changed rule must be named in the CHANGELOG.
 scripts/release-parity.sh "$tag"
+scripts/release-parity-test.sh
 junk="$(find . -name '._*' -not -path './.git/*' -print | head -n1)"
 [ -z "$junk" ] || { echo "AppleDouble junk present: $junk; sweep before releasing" >&2; exit 1; }
 export COPYFILE_DISABLE=1

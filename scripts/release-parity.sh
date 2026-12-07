@@ -149,8 +149,10 @@ main() {
 			continue
 		fi
 		compared=$((compared + 1))
-		LC_ALL=C comm -23 "$out_old" "$out_new" > "$removed_all"
-		LC_ALL=C comm -13 "$out_old" "$out_new" > "$added_all"
+		# append: each corpus adds its diff to the shared set; writing
+		# with > here would let the last corpus erase the others
+		LC_ALL=C comm -23 "$out_old" "$out_new" >> "$removed_all"
+		LC_ALL=C comm -13 "$out_old" "$out_new" >> "$added_all"
 	done
 
 	waived=false
