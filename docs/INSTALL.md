@@ -3,7 +3,7 @@ title: "Installing and Setting Up Pylos"
 type: meta
 status: active
 created: 2026-11-19
-updated: 2026-12-05
+updated: 2026-12-08
 ---
 
 # Installing and Setting Up Pylos
@@ -18,6 +18,8 @@ Pylos has two parts: the pylos itself (a directory of Markdown, `manifests/pylos
 ## 2. Install the `pylos` CLI and a Pylon
 
 The installer places a ready-to-use pylos in `./pylos`: the `pylos` binary in `bin/`, the skeleton, a fresh git repository, and wired gate hooks. On interactive fresh installs it also asks whether to add a Pylos context pointer to the parent directory's `AGENTS.md` (or existing `CLAUDE.md` / `GEMINI.md`).
+
+Where the ledger lives is a layout decision, not a default: beside several repositories, inside a monorepo, or as a standalone shared repository. The layouts, with a directory tree each, are in [installing.md](../pylos/pylos-docs/installing.md); this section shows the commands.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/EstebanForge/Pylos/main/scripts/install.sh | bash

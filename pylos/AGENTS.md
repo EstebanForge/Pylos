@@ -19,7 +19,7 @@ Pylos stores shared architectural context, domain knowledge, and decisions. Keep
 | `templates/` | Scaffold sources for `pylos new` and `pylos import`. |
 | `protocols/` | Agent protocols rendered by `pylos protocol` (`agent`, `reflect`). |
 | `extensions/` | Local resolver extensions; `_`-prefixed subfolders are scratch. |
-| `pylos-docs/` | Product reference for authors: pylos.yaml, parity spec, CI boundary, adopting guide. |
+| `pylos-docs/` | Product reference for authors: installing guide, pylos.yaml, parity spec, CI boundary, adopting guide. |
 
 ## Path Schemes
 
