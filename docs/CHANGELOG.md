@@ -14,6 +14,10 @@ Notable changes to the Pylos format and `pylos` CLI.
 
 - 1.2.7: Added the built-in `runbook` document type and the `runbooks/` zone. A runbook is an ordered operational procedure (release pipeline, CI bootstrap, migration) with machine-checkable gates: `contract.stable` entries bound to `components:` so a renamed command trips `PYLON003` before an execution does. New advisory `PYLON084` `runbook_no_gates` fires when a runbook carries no non-external gate. Lifecycle `active -> superseded | retired`, both terminal, archived under `runbooks/archive/`. `pylos new runbook <slug>` scaffolds from `templates/runbook.md`; `pylos contract` accepts runbooks (the strict-proof block stays plan-only); the vocabulary mirror and rules manifest carry the new entries.
 
+## 2026-12-09
+
+- 1.2.8: macOS release binaries are Developer ID signed and notarized (identifier `xyz.actitud.pylos`), so Gatekeeper opens downloads with no right-click override. Release assets are zip archives now (installer zips per platform, a `pylos-macos-universal.zip` provenance artifact carrying the Apple-notary-submitted fat binary, and the knowledge-base zip); `scripts/install.sh` moved to the new layout and needs `unzip`. `just` wraps the pipeline (`just build`, `just test`, `just ci`, `just release`); `scripts/release.sh` stays the single release path.
+
 ## 2026-12-08
 
 - 1.2.6: Added `pylos-docs/installing.md`, the ledger-layout guide for installing into an existing project: hub beside several repositories and packages, ledger inside a repository or monorepo (installer-created nested repository, or ledger files tracked by the host repository with the code gate as the commit backstop), and a standalone shared ledger repository cloned beside checkouts. Each layout carries a directory tree and a `pylos.yaml` sketch, with the installer's create/refuse behavior and the per-layout wiring commands. `docs/INDEX.md` and `docs/INSTALL.md` point at it; the `pylos-docs/` zone row in `pylos/AGENTS.md` lists it.
