@@ -139,10 +139,10 @@ rm -rf "$stage" "$product_manifest"
 # One SSHSIG over checksums.txt authenticates the whole release: the
 # installer already gates every asset on the sha256 list, so signing
 # the list signs everything under it. Signing is mandatory: no key,
-# no release.
-signing_key="${PYLOS_SIGNING_KEY:-}"
-[ -n "$signing_key" ] || { echo "PYLOS_SIGNING_KEY is not set; release signing is mandatory" >&2; exit 1; }
-[ -f "$signing_key" ] || { echo "PYLOS_SIGNING_KEY=$signing_key is not a file" >&2; exit 1; }
+# no release. The key lives in the shared key folder; PYLOS_SIGNING_KEY
+# overrides for a different key.
+signing_key="${PYLOS_SIGNING_KEY:-$HOME/Dev/Sign-Keys-Certs/xyz-actitud/pylons-release}"
+[ -f "$signing_key" ] || { echo "release signing key not found at $signing_key (override with PYLOS_SIGNING_KEY)" >&2; exit 1; }
 ssh-keygen -Y sign -f "$signing_key" -n pylons-release dist/checksums.txt
 
 # Installer smoke: the real install.sh against the real signed
