@@ -84,6 +84,11 @@ for pair in $targets; do
 	(cd "dist/$name" && zip -q -rX "../pylos-$tag-$os-$arch.zip" bin LICENSE NOTICE)
 done
 
+# Universal darwin zip: the lipo-merged, re-signed fat binary submitted to
+# Apple notary and shipped as provenance next to the installer zips. It
+# needs the per-target darwin binaries, so this runs before their dirs go.
+DIST_DIR=dist VERSION="$tag" ./scripts/notarize-release.sh
+
 # Smoke test the host platform's artifact: correct version, runs.
 case "$(uname -s):$(uname -m)" in
 	Linux:x86_64|Linux:amd64) host=linux-amd64 ;;
@@ -117,10 +122,6 @@ for p in "${pins[@]}"; do pin_args+=("--binary" "$p"); done
 ./pylos/bin/pylos manifest product --release-version "$tag" --pylos pylos "${pin_args[@]}" > "$product_manifest" \
 	|| { echo "product manifest build failed; sweep before releasing" >&2; rm -f "$product_manifest"; exit 1; }
 for pair in $targets; do rm -rf "dist/pylos-${pair%/*}-${pair#*/}"; done
-
-# Universal darwin zip: the lipo-merged, re-signed fat binary submitted to
-# Apple notary and shipped as provenance next to the installer zips.
-DIST_DIR=dist VERSION="$tag" ./scripts/notarize-release.sh
 
 stage="$(mktemp -d)"
 # strip-components drops the pylos/ prefix: the tarball root is the
