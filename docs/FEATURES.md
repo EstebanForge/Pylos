@@ -66,7 +66,7 @@ Every card answers in the same order: **What** names the feature, **The pain** n
 - **The pain**: In a multi-repo platform, nothing marks the line between public API and internal detail. Code reaches into another package's private class, a refactor breaks it, and the fix crosses 3 repositories.
 - **How it works**: The map is YAML front matter in `packages/<slug>.md`. The lists are explicit, so both humans and agents know exactly what is in bounds.
 - **For agents**: Agents read the map before planning and consume only declared surfaces. When an agent targets a protected path, `pylos check` names the violation.
-- **Guard**: `pylos lint` resolves package references against registered projects (`PYLON003`) and flags unresolved `exposes:` entries. One contract id has one claimant: a second package doc claiming the same `kind` and `id` fails lint (`PYLON067`), and archived claimants are history, not owners. `pylos contract <plan>` proves a plan's stable contracts against live code.
+- **Guard**: `pylos lint` resolves package references against registered projects (`PYLON003`) and flags unresolved `exposes:` entries. One contract id has one claimant: a second package doc claiming the same `kind` and `id` fails lint (`PYLON067`), and archived claimants are history, not owners. `pylos contract <plan-or-runbook>` proves stable contracts against live code.
 
 #### Typed contracts and falsifiers (`plans/`)
 
@@ -74,7 +74,7 @@ Every card answers in the same order: **What** names the feature, **The pain** n
 - **The pain**: Two branches touch the same in-flight interface. One renames a symbol, the other merges against the old name, and staging fails days later. Nobody planned the collision; it just happened.
 - **How it works**: Contracts are typed across 7 kinds: `file`, `glob`, `symbol`, `route`, `cli`, `event`, `schema`. Every stable contract carries a `wrong_if`: a falsifiable statement of what change would break the promise. A contract you cannot falsify is a wish, so accepted plans do not take those (`PYLON014`).
 - **For agents**: `pylos check <paths>` before editing. If a path intersects `contract.editing` or `contract.unstable`, the CLI emits a blocking stop signal, and the agent stops instead of writing code on contested ground. When the agent works that plan, `check --plan <plan>` holds the scope of the plan as its own, and every other plan still stops it.
-- **Guard**: `pylos contract <plan>` resolves every stable contract against tracked repositories. A missing symbol, route, or file fails validation.
+- **Guard**: `pylos contract` resolves every stable contract against tracked repositories (plans and runbooks). A missing symbol, route, or file fails validation.
 
 #### The plan lifecycle (`plans/`)
 
