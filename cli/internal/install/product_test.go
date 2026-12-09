@@ -30,7 +30,7 @@ func writeProductTree(t *testing.T, root string) {
 	zoneSeeds := []string{
 		"packages", "proposals", "plans", "decisions", "conventions",
 		"quirks", "domain", "investigations",
-		"references", "tickets", "prompts", "skills",
+		"references", "tickets", "prompts", "skills", "runbooks",
 	}
 	keepers := []string{
 		"packages/archive", "plans/archive", "plans/proposals",
@@ -39,7 +39,7 @@ func writeProductTree(t *testing.T, root string) {
 		"quirks/archive",
 		"domain/entities", "domain/archive",
 		"investigations/archive",
-		"references/archive", "tickets/archive",
+		"references/archive", "tickets/archive", "runbooks/archive",
 	}
 	write(t, filepath.Join(root, "AGENTS.md"), "# guidelines\n")
 	write(t, filepath.Join(root, "LICENSE"), "apache\n")

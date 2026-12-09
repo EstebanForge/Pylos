@@ -237,12 +237,24 @@ func TestUnknownDocTypeFallsBackToUnionKeys(t *testing.T) {
 	// A custom or legacy doc type must not mass-fire the advisory on
 	// keys that are known somewhere in the schema; only genuinely
 	// unknown keys are advisory.
-	m, ok := strictParse(t, "title: r\ntype: runbook\nstatus: active\ncreated: 2026-11-01\nupdated: 2026-11-01\ntags: [x]\npackage: legacy-dep\nseverity: high\nwat: 1")
+	m, ok := strictParse(t, "title: r\ntype: team-ritual\nstatus: active\ncreated: 2026-11-01\nupdated: 2026-11-01\ntags: [x]\npackage: legacy-dep\nseverity: high\nwat: 1")
 	if !ok {
 		t.Fatalf("unknown keys must not block: %v", m.ParseErrors)
 	}
 	if len(m.Unknown) != 1 || m.Unknown[0] != "wat" {
 		t.Fatalf("only the genuinely unknown key must fire, got %v", m.Unknown)
+	}
+}
+
+func TestRunbookContractPayloadFailsClosed(t *testing.T) {
+	// The closed-payload gate covers runbooks: a typo inside a
+	// contract entry is a lint error, not a silently accepted key.
+	m, ok := strictParse(t, "title: rb\ntype: runbook\nstatus: active\ncreated: 2026-11-26\nupdated: 2026-11-26\nowners: [Pylons]\ncomponents: [svc]\ntags: []\ncontract:\n  stable:\n    - kind: cli\n      id: repo://svc/just release\n      externl: true")
+	if ok {
+		t.Fatal("a typo key inside a runbook contract entry must fail closed")
+	}
+	if !containsAll(m.ParseErrors, "contract.stable[0]") {
+		t.Fatalf("the error must name the payload path, got %v", m.ParseErrors)
 	}
 }
 
@@ -260,6 +272,7 @@ func TestLedgerWorkflowKeysAreKnown(t *testing.T) {
 		{"domain-entity", "title: e\ntype: domain-entity\nstatus: accepted\ncreated: 2026-11-26\nupdated: 2026-11-26\nowners: [Pylons]\nasana: []\ntags: []"},
 		{"user-guide", "title: u\ntype: user-guide\nstatus: active\ncreated: 2026-11-26\nupdated: 2026-11-26\nowners: [Pylons]\npersona: Developer\npackage: wicket-wp-stack\ntags: []"},
 		{"configuration", "title: cfg\ntype: configuration\nstatus: active\ncreated: 2026-11-26\nupdated: 2026-11-26\nowners: [Pylons]\npersona: Developer\npackage: wicket-wp-stack\ntags: []"},
+		{"runbook", "title: rb\ntype: runbook\nstatus: active\ncreated: 2026-11-26\nupdated: 2026-11-26\nowners: [Pylons]\napplies_to: []\ncomponents: [svc]\ncontract:\n  stable: []\ntags: []"},
 	}
 	for _, tc := range cases {
 		m, _ := strictParse(t, tc.front)

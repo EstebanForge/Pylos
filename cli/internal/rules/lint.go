@@ -690,6 +690,26 @@ func lintDoc(kbRoot, rel, content string, cfg config.Config, opts LintOptions) [
 		}
 	}
 
+	// A runbook's value is an execution someone can re-run later. A
+	// runbook with no machine-checkable gate rots silently: nothing
+	// proves its commands still exist. External entries skip code
+	// checks, so they prove nothing and never satisfy the rule. Emitted
+	// outside HasCode: the shape rule needs no project on disk.
+	if meta.Type == "runbook" {
+		var pf resolve.PlanFrontMatter
+		if resolve.ParsePlanFrontMatter(content, &pf) {
+			gates := 0
+			for _, entry := range pf.Contract.Stable {
+				if !isBoolTrue(entry["external"]) {
+					gates++
+				}
+			}
+			if gates == 0 {
+				out = append(out, advisoryFinding("PYLON084", rel, 1, "runbook carries no machine-checkable gate"))
+			}
+		}
+	}
+
 	body := resolve.WithoutFrontMatter(content)
 	out = append(out, checkMarkdownLinks(cfg.Schemes, kbRoot, rel, body)...)
 	out = append(out, checkMachinePaths(rel, body)...)
@@ -709,6 +729,7 @@ var allowedStatuses = map[string][]string{
 	"investigations": {"active", "resolved", "abandoned", "superseded", "withdrawn", "retired"},
 	"packages":       {"active", "deprecated", "retired"},
 	"references":     {"active", "superseded", "retired"},
+	"runbooks":       {"active", "superseded", "retired"},
 	"quirks":         {"active"},
 	"domain":         {"proposed", "accepted", "changed"},
 	"tickets":        {"open", "in-progress", "blocked", "done", "wontfix"},
@@ -752,6 +773,11 @@ func statusMatchesFolder(rootZone, rel, status string) bool {
 		}
 	case "packages":
 		if status == "retired" {
+			return inArchive
+		}
+		return !inArchive
+	case "runbooks":
+		if status == "superseded" || status == "retired" {
 			return inArchive
 		}
 		return !inArchive

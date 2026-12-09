@@ -3,7 +3,7 @@ title: "The closed frontmatter vocabulary"
 type: reference
 status: active
 created: 2026-11-21
-updated: 2026-11-21
+updated: 2026-12-09
 owners:
   - Pylos
 sources: []
@@ -28,6 +28,7 @@ The `status:` field records where a document sits in its lifecycle. Allowed valu
 | `investigations/` | `active`, `resolved`, `abandoned`; audit docs add `superseded`, `withdrawn`, `retired` |
 | `packages/` | `active`, `deprecated`, `retired` |
 | `references/` | `active`, `superseded`, `retired` |
+| `runbooks/` | `active`, `superseded`, `retired` |
 | `quirks/` | `active` |
 | `domain/entities/` | `proposed`, `accepted`, `changed` |
 | `tickets/` | `open`, `in-progress`, `blocked`, `done`, `wontfix` |

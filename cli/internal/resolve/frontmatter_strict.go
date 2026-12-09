@@ -26,6 +26,7 @@ var TemplateKeys = map[string][]string{
 	"plan":          {"title", "type", "status", "created", "updated", "owners", "ticket", "artifact", "target_release", "components", "links", "asana", "review_note", "description", "slice", "scenarios", "tags", "contract"},
 	"quirk":         {"title", "type", "status", "created", "updated", "owners", "description", "package", "sources", "contracts", "guard", "guardrail", "verified_by", "links", "ai_authored_contributed", "volume_pressure", "tags"},
 	"reference":     {"title", "type", "status", "created", "updated", "owners", "package", "sources", "migrated_from", "description", "tags"},
+	"runbook":       {"title", "type", "status", "created", "updated", "owners", "ticket", "applies_to", "artifact", "components", "description", "tags", "contract"},
 	"ticket":        {"title", "type", "kind", "status", "priority", "created", "updated", "owners", "components", "plan", "description", "tags"},
 	"user-guide":    {"title", "type", "status", "created", "updated", "owners", "package", "persona", "description", "tags"},
 	"configuration": {"title", "type", "status", "created", "updated", "owners", "package", "persona", "description", "tags"},
@@ -252,7 +253,7 @@ func closedPayloadErrors(doc *yaml.Node, docType string) []string {
 			mappingEntry(tr, closedTransitionKeys, fmt.Sprintf("machines[%d].transitions[%d]", i, j), &errs)
 		}
 	}
-	if docType != "plan" {
+	if docType != "plan" && docType != "runbook" {
 		return errs
 	}
 	if contract := mappingAt(doc, "contract"); contract != nil {

@@ -126,6 +126,14 @@ Every incident has 2 costs: the outage and the relearning. The features in this 
 - **How it works**: The investigation document lives beside the work, before and during the fix (`YYYY-MM-DD-<slug>.md`, `PYLON030`). Audit records (`type: audit`) share the zone with their own rules: findings-table row statuses (`PYLON018`) and reaudit dates (`PYLON026`). Investigations stay contract-free. Terminal records of both shapes move to `investigations/archive/`. Findings with recurring traps promote into `quirks/` with a verified guard.
 - **Guard**: `pylos lint` enforces the lifecycle statuses and folder placement.
 
+#### Runbooks (`runbooks/`)
+
+- **What**: Ordered operational procedures a human or agent executes end to end, with machine-checkable gates.
+- **The pain**: A release pipeline or CI bootstrap lives in someone's head or a wiki page, and its commands rot: a renamed recipe breaks the next execution, not the checker.
+- **How it works**: A runbook declares `contract.stable` entries (`kind: cli` bound by `components:`) whose ids the engine resolves against the tracked project trees, so a renamed command fails `PYLON003` instead of failing a live run. `PYLON084` advises when a runbook carries no gate at all. Lifecycle: `active -> superseded | retired`, archived under `runbooks/archive/`.
+- **For agents**: `pylos new runbook <slug>` scaffolds the shape; `pylos contract <runbook>` re-proves the gates before executing.
+- **Guard**: `pylos lint` enforces the lifecycle statuses and folder placement.
+
 #### Capture and promotion (`pylos harvest pr`)
 
 - **What**: A merge-time capture pass that turns merged review findings into ledger candidates.

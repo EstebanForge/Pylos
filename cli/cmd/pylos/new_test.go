@@ -128,6 +128,24 @@ func TestNewProposedPlanLandsInProposals(t *testing.T) {
 	}
 }
 
+func TestNewRunbookLandsInRunbooks(t *testing.T) {
+	kb := newSandboxKB(t)
+	out, ec := runNew(t, kb, "runbook", "release")
+	if ec != 0 {
+		t.Fatalf("runbook creation failed: %s", out)
+	}
+	path := filepath.Join(kb, "runbooks", "release.md")
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("a runbook must land in runbooks/: %v", err)
+	}
+	for _, want := range []string{"type: runbook", "status: active"} {
+		if !strings.Contains(string(raw), want) {
+			t.Fatalf("born runbook must carry %q, got:\n%s", want, raw)
+		}
+	}
+}
+
 func TestNewRefusesOverwrite(t *testing.T) {
 	kb := newSandboxKB(t)
 	if _, ec := runNew(t, kb, "quirk", "dup"); ec != 0 {

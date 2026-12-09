@@ -51,6 +51,7 @@ var zoneBlurbs = map[string]string{
 	"domain":         "Domain entities and their vocabulary",
 	"investigations": "Point-in-time investigations",
 	"references":     "Reference entries",
+	"runbooks":       "Operational runbooks: ordered procedures with machine-checkable gates",
 	"tickets":        "Ticket notes",
 	"prompts":        "Agent prompts",
 	"skills":         "Agent skills",

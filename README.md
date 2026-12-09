@@ -41,6 +41,7 @@ Pylos is organized by rate of change. Slow-moving knowledge sits apart from fast
 | Investigations | `investigations/` | Structured debugging records for complex bugs, plus audit records with findings tables (`investigations/archive/`). |
 | Tickets | `tickets/` | Local work items: bugs, tasks, improvements, and chores (`tickets/archive/`). |
 | References | `references/` | External 3rd-party API and tool references (`references/archive/`). |
+| Runbooks | `runbooks/` | Operational procedures with machine-checkable gates (`runbooks/archive/`). |
 | Templates | `templates/` | Canonical schema templates for every document type. |
 | Protocols | `protocols/` | CLI-consumed protocol templates (`pylos protocol`, `pylos reflect`). |
 | Extensions | `extensions/` | Drop-in `pylos-ext-<name>` plugins for language or domain contract checks. |

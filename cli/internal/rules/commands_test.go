@@ -42,6 +42,71 @@ Plan body.
 	}
 }
 
+func TestCheckRunbookContract(t *testing.T) {
+	kb := t.TempDir()
+	proj := t.TempDir()
+	mustWrite(t, filepath.Join(proj, "justfile"), "ship:\n\t./scripts/ship.sh\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylos.yaml"), "version: 1\nprojects:\n  svc:\n    path: "+proj+"\n    ref: main\n")
+	rbPath := filepath.Join(kb, "runbooks/ship.md")
+	mustWrite(t, rbPath, `---
+title: "Ship"
+type: runbook
+status: active
+components: [svc]
+contract:
+  stable:
+    - kind: cli
+      id: "just ship"
+    - kind: cli
+      id: "just vanish"
+---
+
+# Ship
+
+Runbook body.
+`)
+	findings, err := CheckPlanContract(kb, "runbooks/ship.md", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(findings) != 1 || findings[0].RuleID != "PYLON003" {
+		t.Fatalf("expected 1 PYLON003 finding, got %+v", findings)
+	}
+}
+
+func TestCheckRunbookContractStrictStaysPlanOnly(t *testing.T) {
+	kb := t.TempDir()
+	proj := t.TempDir()
+	mustWrite(t, filepath.Join(proj, "main.go"), "package main\nfunc Run() {}\n")
+	mustWrite(t, filepath.Join(kb, "manifests/pylos.yaml"), "version: 1\nstrict_proofs: true\nprojects:\n  svc:\n    path: "+proj+"\n    ref: main\n")
+	mustWrite(t, filepath.Join(kb, "runbooks/ship.md"), `---
+title: "Ship"
+type: runbook
+status: active
+components: [svc]
+contract:
+  stable:
+    - kind: go-symbol
+      id: repo://svc/main.go::Run
+---
+
+# Ship
+
+Runbook body.
+`)
+	findings, err := CheckPlanContract(kb, "runbooks/ship.md", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The gate resolves; no plan-only evidence, slice, or scenario
+	// findings may leak onto a runbook.
+	for _, f := range findings {
+		if f.RuleID == "PYLON040" || f.RuleID == "PYLON045" || f.RuleID == "PYLON046" {
+			t.Fatalf("plan-only finding leaked onto a runbook: %+v", f)
+		}
+	}
+}
+
 func TestStalenessAndFix(t *testing.T) {
 	kb := t.TempDir()
 	mustWrite(t, filepath.Join(kb, "packages/old.md"), `---

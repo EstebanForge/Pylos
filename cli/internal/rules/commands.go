@@ -56,12 +56,12 @@ func CheckPlanContractWithOptions(kbRoot, planArg string, allowExternal bool) ([
 	rel = filepath.ToSlash(rel)
 	content := string(data)
 	var pf resolve.PlanFrontMatter
-	if !resolve.ParsePlanFrontMatter(content, &pf) || pf.Type != "plan" {
-		return nil, fmt.Errorf("%s is not a valid plan document", rel)
+	if !resolve.ParsePlanFrontMatter(content, &pf) || (pf.Type != "plan" && pf.Type != "runbook") {
+		return nil, fmt.Errorf("%s is not a valid plan or runbook document", rel)
 	}
 	findings := checkContracts(kbRoot, rel, content, cfg, allowExternal)
 	strict := cfg.StrictProofs
-	if strict {
+	if strict && pf.Type == "plan" {
 		findings = append(findings, checkPlanEvidenceAndFalsifiers(kbRoot, rel, pf, cfg, LintOptions{
 			HasCode:       true,
 			AllowExternal: allowExternal,

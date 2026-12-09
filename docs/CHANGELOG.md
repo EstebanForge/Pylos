@@ -3,12 +3,16 @@ title: "Pylos Changelog"
 type: meta
 status: active
 created: 2026-01-26
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 
 # Pylos Changelog
 
 Notable changes to the Pylos format and `pylos` CLI.
+
+## 2026-12-09
+
+- 1.2.7: Added the built-in `runbook` document type and the `runbooks/` zone. A runbook is an ordered operational procedure (release pipeline, CI bootstrap, migration) with machine-checkable gates: `contract.stable` entries bound to `components:` so a renamed command trips `PYLON003` before an execution does. New advisory `PYLON084` `runbook_no_gates` fires when a runbook carries no non-external gate. Lifecycle `active -> superseded | retired`, both terminal, archived under `runbooks/archive/`. `pylos new runbook <slug>` scaffolds from `templates/runbook.md`; `pylos contract` accepts runbooks (the strict-proof block stays plan-only); the vocabulary mirror and rules manifest carry the new entries.
 
 ## 2026-12-08
 

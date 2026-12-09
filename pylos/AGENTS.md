@@ -16,6 +16,7 @@ Pylos stores shared architectural context, domain knowledge, and decisions. Keep
 | `domain/` | Entity documents (`domain/entities/`) and machine state charts; the map the engine links and checks. |
 | `packages/` | Package manifests: what each component does, `depends_on:`, protected globs, exposes. |
 | `investigations/`, `proposals/`, `references/`, `tickets/`, `prompts/`, `skills/` | Working records and reusable material; each zone indexes itself in its `AGENTS.md`. An audit folder appears when the first audit lands. |
+| `runbooks/` | Operational procedures a human or agent executes end to end; each declares machine-checkable gates in `contract.stable`. Superseded and retired entries archive in `runbooks/archive/`. |
 | `templates/` | Scaffold sources for `pylos new` and `pylos import`. |
 | `protocols/` | Agent protocols rendered by `pylos protocol` (`agent`, `reflect`). |
 | `extensions/` | Local resolver extensions; `_`-prefixed subfolders are scratch. |

@@ -96,6 +96,7 @@ var Catalog = map[string]RuleSpec{
 	"PYLON081": {ID: "PYLON081", Name: "contract_assumptions_no_proof", Severity: "advisory", Description: "Contract entry declares assumptions: without a verified_by: or falsified_by: proof pointer.", FixHint: "Add verified_by: or falsified_by: to the contract entry, or remove assumptions:."},
 	"PYLON082": {ID: "PYLON082", Name: "contract_assumption_stale", Severity: "advisory", Description: "Contract assumption reference points to a removed or moved target.", FixHint: "Re-prove the claim or re-point the assumption."},
 	"PYLON083": {ID: "PYLON083", Name: "depends_on_cycle", Severity: "advisory", Description: "A declared depends_on cycle exists among package docs: no member can build or read before another.", FixHint: "Break the cycle: repoint or drop one depends_on entry, or split a package so the dependency order is total."},
+	"PYLON084": {ID: "PYLON084", Name: "runbook_no_gates", Severity: "advisory", Description: "A runbook carries no machine-checkable gate: nothing proves its commands still exist.", FixHint: "Add a contract.stable entry binding one command, for example kind: cli with components naming the project."},
 }
 
 // AllRules returns the sorted rule catalog.
