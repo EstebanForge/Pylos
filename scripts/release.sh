@@ -18,6 +18,7 @@ fi
 # Everything is bare semver: the tag, the asset names, the download
 # URLs. A v-form argument is accepted and forced to bare.
 tag="$bare"
+repo_root="$PWD"
 
 # The skeleton is built from HEAD and the tag points at a remote
 # commit, so only a pushed, clean tree may release.
@@ -130,7 +131,7 @@ stage="$(mktemp -d)"
 git archive --format=tar HEAD pylos \
 	| tar -x --strip-components=1 -C "$stage"
 cp "$product_manifest" "$stage/manifests/product.json"
-(cd "$stage" && zip -q -rX "../dist/pylos-kb-$tag.zip" .)
+(cd "$stage" && zip -q -rX "$repo_root/dist/pylos-kb-$tag.zip" .)
 rm -rf "$stage" "$product_manifest"
 
 (cd dist && { sha256sum pylos-* 2>/dev/null || shasum -a 256 pylos-*; } > checksums.txt)
