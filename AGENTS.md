@@ -29,8 +29,8 @@ The installable copy of Pylos, what users will see and use, lives at: `pylos/`
 - `pylos/` — the installable ledger payload: zones (`packages/ decisions/ quirks/ conventions/ plans/ tickets/ investigations/ proposals/ domain/ references/ runbooks/ prompts/ skills/ templates/ protocols/ extensions/`) plus `manifests/` and `pylos-docs/`. Releases archive this folder verbatim.
 - `pylos/manifests/` — `rules.json`, `packages.json`, `parity.json`, `ratchet.json`, `vocabulary.json`, `extensions.json`, `pylos.yaml` (+ `.example.*` twins). Generated files: never hand-edit.
 - `docs/` — source-repo manual: `USAGE.md` (canonical command dictionary, single source), `FEATURES.md`, `INSTALL.md`, `CHANGELOG.md`, `ROADMAP.md`, `SPINE.md`, `EXTENSIONS.md`, `INDEX.md`.
-- `scripts/` — `install.sh` (bootstrap a ledger; `--bin-only .` drops the binary into an existing dir), `release.sh` (the CI: gates, cross-build, pack, checksum, publish).
-- `dist/` — release artifacts. `examples/ledger/` — sample ledger. No CI workflows, no Makefile/Justfile: `scripts/release.sh` is the pipeline.
+- `scripts/` — `install.sh` (bootstrap a ledger; `--bin-only .` drops the binary into an existing dir), `release.sh` (the CI: gates, cross-build, sign, notarize, pack, checksum, publish), `sign-release.sh` + `notarize-release.sh` (the Developer ID signing and notary steps release.sh calls).
+- `dist/` — release artifacts. `examples/ledger/` — sample ledger. No CI workflows; a thin Justfile wraps the gates (`build`, `test`, `ci`, `release`), and `scripts/release.sh` stays the single release path.
 
 ## Working on Pylos the product
 
@@ -40,7 +40,7 @@ The installable copy of Pylos, what users will see and use, lives at: `pylos/`
 - Shipped work: add a `docs/CHANGELOG.md` entry in the same change; delete the item from `docs/ROADMAP.md` when it ships (never mark in place). `USAGE.md` is the command dictionary — a new or changed command updates it, and `FEATURES.md` points there, never duplicates it.
 - Ledger docs are dogfooded: they pass this repo's own lint. Write ASD-STE100 (short sentences), keep frontmatter typed per `manifests/vocabulary.json`, underscore-prefixed dirs are never linted/indexed.
 - Keep `internal/resolve/` dependency-light; language-specific resolvers go in `resolve/extension.go`, external ones as `pylos-ext-<name>` executables (protocol: `cli/docs/extension-protocol.md`).
-- Release: `scripts/release.sh [tag]` — bare semver, tag must equal `cli/internal/version`'s `Version`; requires a pushed, clean tree; gates gofmt + vet + tests + own-ledger lint + AppleDouble sweep; cross-builds linux/darwin (amd64+arm64) + windows, packs the `pylos/` skeleton, smokes the install, then creates the draft release and publishes it. `scripts/install.sh` is the distribution channel (curl-piped): each install places a self-contained `pylos` inside its ledger, and several ledgers per machine are the designed model — no package-manager formula.
+- Release: `just release [tag]` (wraps `scripts/release.sh [tag]`) — bare semver, tag must equal `cli/internal/version`'s `Version`; requires a pushed, clean tree; gates gofmt + vet + tests + own-ledger lint + AppleDouble sweep; Developer ID signs the darwin binaries and notarizes the universal zip (shared key folder `~/Dev/Sign-Keys-Certs/xyz-actitud/`, identifier `xyz.actitud.pylos`); cross-builds linux/darwin (amd64+arm64) + windows as zip assets, packs the `pylos/` skeleton, smokes the install, then creates the draft release and publishes it. `scripts/install.sh` is the distribution channel (curl-piped, needs unzip): each install places a self-contained `pylos` inside its ledger, and several ledgers per machine are the designed model — no package-manager formula.
 - Verify wire-level, not unit-only: gates green means `gate pre-commit` + `gate pre-push` exit 0 on the product ledger, not just package tests.
 
 ## Commits

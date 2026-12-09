@@ -70,7 +70,18 @@ for pair in $targets; do
 	pins+=("$os-$arch=$PWD/dist/$name/$exe")
 	cp pylos/LICENSE pylos/NOTICE "dist/$name/"
 	cp pylos/bin/THIRD_PARTY_NOTICES "dist/$name/bin/"
-	tar -czf "dist/pylos-$tag-$os-$arch.tar.gz" -C "dist/$name" bin LICENSE NOTICE
+done
+
+# Developer ID sign the darwin slices before anything packs them: the
+# installer zips, the product manifest pins, and the notarized universal
+# all bind to the signed bytes.
+DIST_DIR=dist ./scripts/sign-release.sh
+
+for pair in $targets; do
+	os=${pair%/*}
+	arch=${pair#*/}
+	name="pylos-$os-$arch"
+	(cd "dist/$name" && zip -q -rX "../pylos-$tag-$os-$arch.zip" bin LICENSE NOTICE)
 done
 
 # Smoke test the host platform's artifact: correct version, runs.
@@ -83,7 +94,7 @@ case "$(uname -s):$(uname -m)" in
 esac
 if [ -n "$host" ]; then
 	smoke="$(mktemp -d)"
-	tar -xzf "dist/pylos-$tag-$host.tar.gz" -C "$smoke"
+	unzip -q "dist/pylos-$tag-$host.zip" -d "$smoke"
 	got="$("$smoke/bin/pylos" --version)"
 	[ "$got" = "pylos $version" ] || { echo "smoke test failed: '$got'" >&2; exit 1; }
 	rm -rf "$smoke"
@@ -107,6 +118,10 @@ for p in "${pins[@]}"; do pin_args+=("--binary" "$p"); done
 	|| { echo "product manifest build failed; sweep before releasing" >&2; rm -f "$product_manifest"; exit 1; }
 for pair in $targets; do rm -rf "dist/pylos-${pair%/*}-${pair#*/}"; done
 
+# Universal darwin zip: the lipo-merged, re-signed fat binary submitted to
+# Apple notary and shipped as provenance next to the installer zips.
+DIST_DIR=dist VERSION="$tag" ./scripts/notarize-release.sh
+
 stage="$(mktemp -d)"
 # strip-components drops the pylos/ prefix: the tarball root is the
 # ledger itself, so install.sh's mv stage DEST lands the ledger at the
@@ -114,7 +129,7 @@ stage="$(mktemp -d)"
 git archive --format=tar HEAD pylos \
 	| tar -x --strip-components=1 -C "$stage"
 cp "$product_manifest" "$stage/manifests/product.json"
-COPYFILE_DISABLE=1 tar -cz -C "$stage" -f "dist/pylos-kb-$tag.tar.gz" .
+(cd "$stage" && zip -q -rX "../dist/pylos-kb-$tag.zip" .)
 rm -rf "$stage" "$product_manifest"
 
 (cd dist && { sha256sum pylos-* 2>/dev/null || shasum -a 256 pylos-*; } > checksums.txt)

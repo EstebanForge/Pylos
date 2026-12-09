@@ -96,6 +96,7 @@ main() {
 	# --- tools, up front ------------------------------------------------
 	command -v curl >/dev/null 2>&1 || command -v wget >/dev/null 2>&1 ||
 		die "need curl or wget to download"
+	command -v unzip >/dev/null 2>&1 || die "need unzip to extract release archives"
 	command -v sha256sum >/dev/null 2>&1 || command -v shasum >/dev/null 2>&1 ||
 		command -v openssl >/dev/null 2>&1 || die "need sha256sum, shasum, or openssl"
 	command -v ssh-keygen >/dev/null 2>&1 ||
@@ -176,8 +177,8 @@ main() {
 	fi
 
 	# --- download + verify, before touching the target ------------------
-	bin_asset="pylos-$VERSION-$os-$arch.tar.gz"
-	kb_asset="pylos-kb-$VERSION.tar.gz"
+	bin_asset="pylos-$VERSION-$os-$arch.zip"
+	kb_asset="pylos-kb-$VERSION.zip"
 	work="$(mktemp -d)"
 	trap 'rm -rf "$work"' EXIT
 
@@ -212,11 +213,11 @@ main() {
 		# Binary-only mode: an existing ledger gets the engine and its
 		# license files under bin/ and nothing else.
 		[ -d "$DEST" ] || die "--bin-only needs an existing directory; $DEST does not exist"
-		# The tarball carries a bin/ prefix plus root-level LICENSE
+		# The archive carries a bin/ prefix plus root-level LICENSE
 		# and NOTICE. Extract whole, then lay out: engine + license
 		# files flat under the target's bin/.
 		mkdir -p "$DEST/bin" "$work/extract"
-		tar -xzf "$work/$bin_asset" -C "$work/extract"
+		unzip -q "$work/$bin_asset" -d "$work/extract"
 		mv "$work/extract/bin/"* "$DEST/bin/"
 		for f in LICENSE NOTICE; do
 			[ -f "$work/extract/$f" ] && cp "$work/extract/$f" "$DEST/bin/$f"
@@ -233,8 +234,8 @@ main() {
 	fi
 
 	mkdir -p "$work/stage"
-	tar -xzf "$work/$bin_asset" -C "$work/stage"
-	tar -xzf "$work/$kb_asset" -C "$work/stage"
+	unzip -q "$work/$bin_asset" -d "$work/stage"
+	unzip -q "$work/$kb_asset" -d "$work/stage"
 	chmod +x "$work/stage/bin/pylos"
 
 	# --- target: fresh install or in-place update -----------------------
