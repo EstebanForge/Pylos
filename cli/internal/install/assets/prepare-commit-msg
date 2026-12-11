@@ -7,8 +7,19 @@ set -euo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 find_bin() {
-    local cand
-    for cand in "$DIR/bin/pylos" "$DIR/bin/pylos.exe" "$DIR/pylos/bin/pylos"; do
+    local cand os arch
+    os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+    arch="$(uname -m)"
+    case "$arch" in
+        x86_64 | amd64) arch="amd64" ;;
+        arm64 | aarch64) arch="arm64" ;;
+    esac
+    for cand in \
+        "$DIR/bin/pylos-$os-$arch" \
+        "$DIR/bin/pylos" \
+        "$DIR/bin/pylos.exe" \
+        "$DIR/pylos/bin/pylos-$os-$arch" \
+        "$DIR/pylos/bin/pylos"; do
         [[ -x "$cand" ]] && { printf '%s\n' "$cand"; return 0; }
     done
     command -v pylos 2>/dev/null

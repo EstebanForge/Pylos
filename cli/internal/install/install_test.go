@@ -4,6 +4,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -185,5 +186,35 @@ func TestEnsureGitignoreIdempotent(t *testing.T) {
 	data, _ = os.ReadFile(filepath.Join(dir, ".gitignore"))
 	if strings.Count(string(data), "_pylos/") != 1 || !strings.Contains(string(data), "pylos-backup/") {
 		t.Fatalf("append preserves existing lines and stays single:\n%s", data)
+	}
+}
+
+func TestHooksPreferPlatformBinary(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("bash hook test")
+	}
+	root := gitInit(t)
+	if err := os.MkdirAll(filepath.Join(root, "bin"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	// Stub bin/pylos (fallback) and bin/pylos-<os>-<arch> (preferred).
+	if err := os.WriteFile(filepath.Join(root, "bin", "pylos"), []byte("#!/bin/sh\necho fallback\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	plat := "pylos-" + runtime.GOOS + "-" + runtime.GOARCH
+	if err := os.WriteFile(filepath.Join(root, "bin", plat), []byte("#!/bin/sh\necho platform\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := EnsureHooks(root, false); err != nil {
+		t.Fatalf("EnsureHooks: %v", err)
+	}
+	for _, name := range []string{"pre-commit", "pre-push", "prepare-commit-msg"} {
+		out, err := exec.Command("bash", filepath.Join(root, ".githooks", name)).CombinedOutput()
+		if err != nil {
+			t.Fatalf("%s: %v: %s", name, err, out)
+		}
+		if strings.TrimSpace(string(out)) != "platform" {
+			t.Fatalf("%s picked %q, want %q", name, strings.TrimSpace(string(out)), "platform")
+		}
 	}
 }

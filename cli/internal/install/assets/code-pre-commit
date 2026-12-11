@@ -7,7 +7,14 @@
 
 set -euo pipefail
 
-BIN="__PYLON_ROOT__/bin/pylos"
+os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+arch="$(uname -m)"
+case "$arch" in
+    x86_64 | amd64) arch="amd64" ;;
+    arm64 | aarch64) arch="arm64" ;;
+esac
+BIN="__PYLON_ROOT__/bin/pylos-$os-$arch"
+[[ -x "$BIN" ]] || BIN="__PYLON_ROOT__/bin/pylos"
 if [[ ! -x "$BIN" ]]; then
     echo "pylos: code gate cannot run: $BIN missing (repair the ledger install, or drop the wiring: git config --local --unset core.hooksPath pylos.root)" >&2
     exit 2

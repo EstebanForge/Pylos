@@ -12,6 +12,7 @@ Notable changes to the Pylos format and `pylos` CLI.
 
 ## 2026-12-10
 
+- 1.2.10: Built-in git hook shims (`pre-commit`, `pre-push`, `prepare-commit-msg`, `code-pre-commit`) now detect `uname -s` and `uname -m` and prefer `bin/pylos-<os>-<arch>` before falling back to `bin/pylos`, matching multi-platform ledger layouts.
 - 1.2.9: Optimized `pylos` lint throughput, memory footprint, and local binary size. Added per-run `Registry` caching (`CacheWorktree`), atomic template key-set snapshots, single-pass body-line scanning, inverted-index `BM25Index`, shared parity corpus collection, and bounded parallel project walks for import boundaries and route parity. Stripped local builds in `Justfile` (`CGO_ENABLED=0 -trimpath -ldflags="-s -w"`, dropping `pylos/bin/pylos` from 9.9M to 6.8M) and added `go test -race ./...` to `just ci`.
 
 ## 2026-12-09
