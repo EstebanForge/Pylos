@@ -70,6 +70,14 @@ func TestSelfUpdateRefusesLedgerStateKeys(t *testing.T) {
 		// AGENTS.custom.md used to sit on this list as pure ledger
 		// state; it now ships as a create-once companion and its
 		// protection is the updater carve-out instead of the refusal.
+		// But the companion name grants nothing: only the shipped
+		// paths are companions, so a companion-shaped key anywhere
+		// else is still ledger state.
+		".git/AGENTS.custom.md",
+		"manifests/AGENTS.custom.md",
+		".githooks/AGENTS.custom.md",
+		"_pylos-backup/1.0.0/AGENTS.custom.md",
+		"a/b/AGENTS.custom.md",
 		"plans/mine.md",
 		"decisions/adr-0001.md",
 		"bin/pylos-linux-amd64",

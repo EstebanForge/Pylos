@@ -92,13 +92,21 @@ type ProductManifest struct {
 // ever write: the product layer exactly, never user state. The staged
 // manifest keys are release-controlled, so ownership is checked
 // against this spec rather than trusted from the manifest.
-// isUserCompanion reports whether rel is a shipped AGENTS.custom.md
-// at any path. Create-once: absent means install fresh, present means
-// the updater leaves it alone. Zone companions pass the growth shapes
-// like their guides; the fixed-path companions are exact files.
+// isUserCompanion reports whether rel names a companion the way every
+// shipped companion is shaped: the root one, or AGENTS.custom.md
+// directly inside a directory (zone, bin, extensions, templates,
+// protocols, or a new zone a release shipped). Deeper paths are never
+// companions. Create-once: absent means install fresh, present means
+// the updater leaves it alone. This predicate only ever sees staged
+// keys that already passed stagedKeyAcceptable, so the shape match
+// grants nothing to hostile paths.
 func isUserCompanion(rel string) bool {
 	rel = filepath.ToSlash(rel)
-	return rel == "AGENTS.custom.md" || strings.HasSuffix(rel, "/AGENTS.custom.md")
+	if rel == "AGENTS.custom.md" {
+		return true
+	}
+	parts := strings.Split(rel, "/")
+	return len(parts) == 2 && parts[1] == "AGENTS.custom.md"
 }
 
 func productOwnedPath(rel string) bool {
@@ -123,7 +131,7 @@ func productOwnedPath(rel string) bool {
 			return true
 		}
 	}
-	return isUserCompanion(rel) || rel == "manifests/product.json"
+	return rel == "manifests/product.json"
 }
 
 func sha256Hex(data []byte) string {

@@ -215,6 +215,7 @@ func TestSelfUpdateLegacyInstallNeverSilentlyOverwrites(t *testing.T) {
 	// backup; a non-guide product edit keeps the drift path.
 	writeProductTree(t, kb)
 	write(t, filepath.Join(kb, "AGENTS.md"), "# my own rules\n")
+	write(t, filepath.Join(kb, "plans", "AGENTS.custom.md"), "# my companion notes\n")
 	write(t, filepath.Join(kb, "templates", "manifesto.md"), "manifesto by the team\n")
 	buildStaged(t, staged, "1.1.0", nil)
 
@@ -227,6 +228,12 @@ func TestSelfUpdateLegacyInstallNeverSilentlyOverwrites(t *testing.T) {
 	}
 	if !slices.Contains(res.Drifted, "templates/manifesto.md") {
 		t.Fatalf("a legacy non-guide edit must drift, got Drifted = %v", res.Drifted)
+	}
+	if slices.Contains(res.Drifted, "plans/AGENTS.custom.md") || slices.Contains(res.Replaced, "plans/AGENTS.custom.md") {
+		t.Errorf("an existing companion must be untouched even in a legacy install, got Replaced=%v Drifted=%v", res.Replaced, res.Drifted)
+	}
+	if got := readInstalled(t, kb, "plans/AGENTS.custom.md"); got != "# my companion notes\n" {
+		t.Errorf("legacy companion = %q, want the user content untouched", got)
 	}
 	if readInstalled(t, kb, "templates/manifesto.md") != "manifesto by the team\n" {
 		t.Error("legacy drift must keep user content")

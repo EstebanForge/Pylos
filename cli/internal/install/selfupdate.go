@@ -132,18 +132,20 @@ func SelfUpdate(kbRoot, stagedDir string, force, dryRun bool) (UpdateResult, err
 	}
 
 	diskHash := func(rel string) (string, bool) {
-		// Stat first: a directory or an unreadable file at the claimed
-		// path is user state, not absence. The sentinel can never equal
-		// the empty string (unrecorded keys) or a sha256, so the
-		// classification falls through to drift instead of replace.
-		st, err := os.Stat(filepath.Join(kbRoot, filepath.FromSlash(rel)))
+		// Lstat, not Stat: a symlink at a claimed path is user state
+		// (the user pointed the name somewhere themselves), so it
+		// drift-keeps like a directory instead of being replaced
+		// through the link. The sentinel can never equal the empty
+		// string (unrecorded keys) or a sha256, so the classification
+		// falls through to drift instead of replace.
+		st, err := os.Lstat(filepath.Join(kbRoot, filepath.FromSlash(rel)))
 		if err != nil {
 			if os.IsNotExist(err) {
 				return "", false
 			}
 			return unreadableSentinel, true
 		}
-		if st.IsDir() {
+		if !st.Mode().IsRegular() {
 			return unreadableSentinel, true
 		}
 		data, err := os.ReadFile(filepath.Join(kbRoot, filepath.FromSlash(rel)))
@@ -206,6 +208,11 @@ func SelfUpdate(kbRoot, stagedDir string, force, dryRun bool) (UpdateResult, err
 	}
 	for _, rel := range oldNames {
 		if _, still := newM.Files[rel]; still {
+			continue
+		}
+		if isUserCompanion(rel) {
+			// Create-once holds for dropped zones too: a companion the
+			// release stops shipping stays on disk, never deleted.
 			continue
 		}
 		cur, exists := diskHash(rel)

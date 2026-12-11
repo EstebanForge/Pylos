@@ -190,3 +190,122 @@ func TestSelfUpdateNewZoneCompanionCreatedAndSurvivesRollback(t *testing.T) {
 		t.Errorf("companion = %q, want the user content intact", got)
 	}
 }
+
+// TestSelfUpdateSymlinkedGuideDrifts: a guide the user replaced with
+// a symlink is user state, not a stale guide. It drift-keeps like a
+// directory would; the update must never destroy the link.
+func TestSelfUpdateSymlinkedGuideDrifts(t *testing.T) {
+	kb, staged := t.TempDir(), t.TempDir()
+	buildInstalled(t, kb, "1.0.0")
+	write(t, filepath.Join(kb, "my-link-target.md"), "# target\n")
+	if err := os.Remove(filepath.Join(kb, "plans", "AGENTS.md")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(kb, "my-link-target.md"), filepath.Join(kb, "plans", "AGENTS.md")); err != nil {
+		t.Fatal(err)
+	}
+	buildStaged(t, staged, "1.1.0", func(dir string) {
+		write(t, filepath.Join(dir, "plans", "AGENTS.md"), "# shipped plans v2\n")
+	})
+
+	res, err := SelfUpdate(kb, staged, false, false)
+	if err != nil {
+		t.Fatalf("SelfUpdate: %v", err)
+	}
+	if !slices.Contains(res.Drifted, "plans/AGENTS.md") {
+		t.Fatalf("Drifted = %v; a symlinked guide must drift, not replace", res.Drifted)
+	}
+	st, err := os.Lstat(filepath.Join(kb, "plans", "AGENTS.md"))
+	if err != nil || st.Mode()&os.ModeSymlink == 0 {
+		t.Fatal("the symlink must survive the update")
+	}
+	if body, err := os.ReadFile(filepath.Join(kb, "plans", "AGENTS.md")); err != nil || string(body) != "# target\n" {
+		t.Errorf("the link target must be untouched, got %q (%v)", body, err)
+	}
+	if body, err := os.ReadFile(filepath.Join(kb, "plans", "AGENTS.md.pylos-new")); err != nil || string(body) != "# shipped plans v2\n" {
+		t.Errorf("the staged guide must land as .pylos-new, got %q (%v)", body, err)
+	}
+}
+
+// TestSelfUpdateCompanionEdgeCases: the create-once contract holds
+// for every shape a companion can take on disk, and for a release
+// that stops shipping it.
+func TestSelfUpdateCompanionEdgeCases(t *testing.T) {
+	t.Run("directory at the companion path is skipped", func(t *testing.T) {
+		kb, staged := t.TempDir(), t.TempDir()
+		buildInstalled(t, kb, "1.0.0")
+		if err := os.Remove(filepath.Join(kb, "plans", "AGENTS.custom.md")); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.MkdirAll(filepath.Join(kb, "plans", "AGENTS.custom.md"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		buildStaged(t, staged, "1.1.0", func(dir string) {
+			write(t, filepath.Join(dir, "AGENTS.md"), "# shipped rules v2\n")
+		})
+		res, err := SelfUpdate(kb, staged, false, false)
+		if err != nil {
+			t.Fatalf("SelfUpdate: %v", err)
+		}
+		for _, list := range [][]string{res.Replaced, res.Drifted} {
+			if slices.Contains(list, "plans/AGENTS.custom.md") {
+				t.Errorf("companion directory must appear in no write list, got Replaced=%v Drifted=%v", res.Replaced, res.Drifted)
+			}
+		}
+		if st, err := os.Stat(filepath.Join(kb, "plans", "AGENTS.custom.md")); err != nil || !st.IsDir() {
+			t.Error("the companion directory must survive untouched")
+		}
+	})
+
+	t.Run("force aborts on a directory at a guide path", func(t *testing.T) {
+		kb, staged := t.TempDir(), t.TempDir()
+		buildInstalled(t, kb, "1.0.0")
+		if err := os.Remove(filepath.Join(kb, "plans", "AGENTS.md")); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.MkdirAll(filepath.Join(kb, "plans", "AGENTS.md"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		buildStaged(t, staged, "1.1.0", nil)
+		if _, err := SelfUpdate(kb, staged, true, false); err == nil || !strings.Contains(err.Error(), "the path is a directory") {
+			t.Fatalf("force at a directory guide path must abort in pre-flight, got: %v", err)
+		}
+	})
+
+	t.Run("companion dropped from a release survives", func(t *testing.T) {
+		kb, staged := t.TempDir(), t.TempDir()
+		buildInstalled(t, kb, "1.0.0")
+		// Staged 1.1.0 without the plans companion: build the full tree,
+		// then drop the key from the release manifest so the installed
+		// copy looks dropped. Pristine on disk, so the removal loop
+		// would delete it if the create-once contract did not hold there
+		// too.
+		buildStaged(t, staged, "1.1.0", nil)
+		mpath := filepath.Join(staged, "manifests", "product.json")
+		var sm stagedManifest
+		if err := json.Unmarshal([]byte(readInstalled(t, staged, "manifests/product.json")), &sm); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Remove(filepath.Join(staged, "plans", "AGENTS.custom.md")); err != nil {
+			t.Fatal(err)
+		}
+		delete(sm.Files, "plans/AGENTS.custom.md")
+		data, err := json.Marshal(sm)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(mpath, data, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		res, err := SelfUpdate(kb, staged, false, false)
+		if err != nil {
+			t.Fatalf("SelfUpdate: %v", err)
+		}
+		if slices.Contains(res.Removed, "plans/AGENTS.custom.md") {
+			t.Error("a dropped companion must never be deleted")
+		}
+		if _, err := os.Stat(filepath.Join(kb, "plans", "AGENTS.custom.md")); err != nil {
+			t.Errorf("the dropped companion must stay on disk: %v", err)
+		}
+	})
+}

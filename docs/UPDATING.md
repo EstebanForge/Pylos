@@ -70,6 +70,8 @@ Every replaced file is backed up under `_pylos-backup/<old-version>/` before it 
 
 `AGENTS.custom.md` files sit beside every guide and work the other way: the update creates one when it is missing (a new zone ships, an init-seeded ledger gains its first companion) and never reads, rewrites, drifts, or backs up an existing one. Whatever you wrote there stays exactly as you wrote it.
 
+One lag to know: the binary that classifies the update is the one you run. A binary older than 1.5.0 predates the always-replace rule for guides, so a manual `old-binary self-update --from` drift-keeps an edited guide on the first hop and replaces it on the second. `scripts/install.sh` hands the staged release to the staged binary, which replaces immediately.
+
 ## 6. Review drift, then converge
 
 Exit code `4` means the update applied and some files carried your edits. That is the mechanism working, not a failure:
