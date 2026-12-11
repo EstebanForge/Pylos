@@ -126,13 +126,18 @@ main() {
 		# the pylons- asset prefix and the bin/pylos binary. Both shapes
 		# are accepted for the old side only.
 		local asset
-		asset="pylos-$prev-$host.tar.gz"
-		if ! gh release download "$prev" -p "$asset" -O "$work/prev.tar.gz" 2>/dev/null; then
-			asset="pylons-$prev-$host.tar.gz"
-			gh release download "$prev" -p "$asset" -O "$work/prev.tar.gz" 2>/dev/null \
-				|| { echo "release $prev has no $host asset; cannot run release parity" >&2; exit 1; }
+		asset="pylos-$prev-$host.zip"
+		if gh release download "$prev" -p "$asset" -O "$work/prev.zip" 2>/dev/null; then
+			unzip -q "$work/prev.zip" -d "$work"
+		else
+			asset="pylos-$prev-$host.tar.gz"
+			if ! gh release download "$prev" -p "$asset" -O "$work/prev.tar.gz" 2>/dev/null; then
+				asset="pylons-$prev-$host.tar.gz"
+				gh release download "$prev" -p "$asset" -O "$work/prev.tar.gz" 2>/dev/null \
+					|| { echo "release $prev has no $host asset; cannot run release parity" >&2; exit 1; }
+			fi
+			tar -xzf "$work/prev.tar.gz" -C "$work"
 		fi
-		tar -xzf "$work/prev.tar.gz" -C "$work"
 		old_bin="$work/bin/pylos"
 		if [ ! -f "$old_bin" ]; then
 			old_bin="$work/bin/pylos"
