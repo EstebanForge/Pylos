@@ -25,6 +25,17 @@ if [ -z "$doc_rule" ]; then
 	echo "release-parity-test: the ${ver} entry names no rule; documented-change cases skipped"
 fi
 
+# The not-named-rule fixtures must not assume any specific ID stays out
+# of the entry (a parity-mandated edit can name an extra rule); derive
+# the first two IDs the entry does not name.
+undoc1=""; undoc2=""
+for i in $(seq -w 1 99); do
+	c="PYLON0$i"
+	case "$entry" in *"$c"*) continue ;; esac
+	if [ -z "$undoc1" ]; then undoc1="$c"; else undoc2="$c"; break; fi
+done
+[ -n "$undoc2" ] || { echo "no two unnamed PYLON rules available for fixtures" >&2; exit 1; }
+
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
@@ -71,8 +82,8 @@ chmod +x "$tmp/old-pylon-era"
 } > "$tmp/old-skip-pylos"
 chmod +x "$tmp/old-skip-pylos"
 
-mkfake "$tmp/old-a" 0 "$(flat PYLON001 docs/a.md)"
-mkfake "$tmp/new-b" 0 "$(flat PYLON002 docs/b.md)"
+mkfake "$tmp/old-a" 0 "$(flat "$undoc1" docs/a.md)"
+mkfake "$tmp/new-b" 0 "$(flat "$undoc2" docs/b.md)"
 # doc_rule is named in the current version's CHANGELOG entry, so a
 # diff touching only it counts as documented.
 mkfake "$tmp/old-doc" 0 "$(flat "$doc_rule" decisions/old.md)"
@@ -125,7 +136,7 @@ fi
 	echo 'dir=""; prev=""'
 	echo 'for a in "$@"; do if [ "$prev" = "--pylos" ]; then dir="$a"; fi; prev="$a"; done'
 	echo 'if [ "$dir" = "pylos" ]; then'
-	echo "  printf '%s\\n' '$(flat2 "$doc_rule" docs/a.md PYLON001 docs/b.md)'"
+	echo "  printf '%s\\n' '$(flat2 "$doc_rule" docs/a.md "$undoc1" docs/b.md)'"
 	echo 'else'
 	echo "  printf '%s\\n' '$(flat "$doc_rule" docs/a.md)'"
 	echo 'fi'
