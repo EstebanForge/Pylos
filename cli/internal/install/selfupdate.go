@@ -92,7 +92,7 @@ func SelfUpdate(kbRoot, stagedDir string, force, dryRun bool) (UpdateResult, err
 		if unsafeManifestPath(rel) {
 			return res, fmt.Errorf("staged manifest has unsafe path %q", rel)
 		}
-		if !productOwnedPath(rel) {
+		if !stagedKeyAcceptable(rel) {
 			return res, fmt.Errorf("staged manifest key %q is outside the product layer", rel)
 		}
 	}
@@ -128,9 +128,23 @@ func SelfUpdate(kbRoot, stagedDir string, force, dryRun bool) (UpdateResult, err
 	}
 
 	diskHash := func(rel string) (string, bool) {
+		// Stat first: a directory or an unreadable file at the claimed
+		// path is user state, not absence. The sentinel can never equal
+		// the empty string (unrecorded keys) or a sha256, so the
+		// classification falls through to drift instead of replace.
+		st, err := os.Stat(filepath.Join(kbRoot, filepath.FromSlash(rel)))
+		if err != nil {
+			if os.IsNotExist(err) {
+				return "", false
+			}
+			return unreadableSentinel, true
+		}
+		if st.IsDir() {
+			return unreadableSentinel, true
+		}
 		data, err := os.ReadFile(filepath.Join(kbRoot, filepath.FromSlash(rel)))
 		if err != nil {
-			return "", false
+			return unreadableSentinel, true
 		}
 		return sha256Hex(data), true
 	}
@@ -151,7 +165,14 @@ func SelfUpdate(kbRoot, stagedDir string, force, dryRun bool) (UpdateResult, err
 			continue
 		}
 		if force {
-			res.Replaced = append(res.Replaced, rel)
+			// Force pushes known product paths past user edits. A path
+			// the binary does not know whose file already exists is
+			// user state; force must not clobber it.
+			if productOwnedPath(rel) {
+				res.Replaced = append(res.Replaced, rel)
+			} else {
+				res.Drifted = append(res.Drifted, rel)
+			}
 			continue
 		}
 		if newM.Files[rel] == oldM[rel] {
@@ -204,6 +225,25 @@ func SelfUpdate(kbRoot, stagedDir string, force, dryRun bool) (UpdateResult, err
 
 	if dryRun {
 		return res, nil
+	}
+
+	// Pre-flight: every replacement and drift target needs a writable
+	// file path. A directory sitting on a replacement target, or a
+	// regular file where a parent directory is needed, aborts here
+	// with the ledger untouched; without this the failure would land
+	// mid-apply, after the backup is persisted and replaced files are
+	// written. A directory at a drift target needs nothing: the
+	// .pylos-new copy writes beside it.
+	for _, rel := range res.Replaced {
+		if st, err := os.Stat(filepath.Join(kbRoot, filepath.FromSlash(rel))); err == nil && st.IsDir() {
+			return res, fmt.Errorf("cannot write %s: the path is a directory", rel)
+		}
+	}
+	for _, rel := range append(slices.Clone(res.Replaced), res.Drifted...) {
+		parent := filepath.Dir(filepath.Join(kbRoot, filepath.FromSlash(rel)))
+		if st, err := os.Stat(parent); err == nil && !st.IsDir() {
+			return res, fmt.Errorf("cannot create %s: %s is a regular file", rel, filepath.Dir(rel))
+		}
 	}
 
 	backupRoot := ""
@@ -392,7 +432,7 @@ func SelfUpdateRollback(kbRoot string, dryRun bool) (RollbackResult, error) {
 	res.BinaryPath = bm.BinaryPath
 
 	for _, rel := range slices.Sorted(maps.Keys(bm.BackedUp)) {
-		if unsafeManifestPath(rel) || (!productOwnedPath(rel) && rel != bm.BinaryPath) {
+		if unsafeManifestPath(rel) || (!stagedKeyAcceptable(rel) && rel != bm.BinaryPath) {
 			return res, fmt.Errorf("unsafe backup path %q", rel)
 		}
 		p := filepath.Join(backupRoot, filepath.FromSlash(rel))
@@ -414,7 +454,7 @@ func SelfUpdateRollback(kbRoot string, dryRun bool) (RollbackResult, error) {
 		}
 	}
 	for _, rel := range bm.Added {
-		if unsafeManifestPath(rel) || (!productOwnedPath(rel) && rel != bm.BinaryPath) {
+		if unsafeManifestPath(rel) || (!stagedKeyAcceptable(rel) && rel != bm.BinaryPath) {
 			return res, fmt.Errorf("unsafe added path %q", rel)
 		}
 		res.Removed = append(res.Removed, rel)
@@ -521,8 +561,9 @@ func atomicWrite(dst string, data []byte, mode os.FileMode) error {
 }
 
 // unsafeManifestPath reports a release-manifest key that must never
-// be joined onto the KB root: absolute paths, parent segments,
-// Windows drive forms, and backslashes can all escape the KB.
+// be joined onto the KB root: absolute paths, parent or current
+// segments, Windows drive forms, and backslashes can all escape or
+// dodge the shape rules.
 func unsafeManifestPath(rel string) bool {
 	if rel == "" || strings.Contains(rel, "\\") {
 		return true
@@ -532,9 +573,63 @@ func unsafeManifestPath(rel string) bool {
 		return true
 	}
 	for _, seg := range strings.Split(rel, "/") {
-		if seg == ".." || seg == "" {
+		if seg == "." || seg == ".." || seg == "" {
 			return true
 		}
 	}
 	return false
+}
+
+// shapeDeniedTops are top-level directories a shape-only match may
+// never write into. Ledger and updater infrastructure lives there.
+// The filename pin (AGENTS.md, .gitkeep) plus this set is what keeps
+// ledger state unclaimable; names are matched lower-cased so
+// case-insensitive filesystems cannot dodge the set.
+var shapeDeniedTops = map[string]bool{
+	"manifests":     true,
+	"bin":           true,
+	"extensions":    true,
+	"_pylos-backup": true,
+}
+
+// unreadableSentinel stands in for a hash diskHash could not take
+// (a directory, a permission wall). It is chosen to never equal the
+// empty string or any hex digest, so it can never match an
+// unrecorded key or a recorded release hash.
+const unreadableSentinel = "?unreadable"
+
+// stagedShapeAcceptable reports whether a key passes the growth
+// shapes alone: a zone guide or an archive keeper outside the
+// infrastructure tops. It knows nothing about the compiled layer,
+// which is what the release-side tripwire asserts against.
+func stagedShapeAcceptable(rel string) bool {
+	if unsafeManifestPath(rel) {
+		return false
+	}
+	parts := strings.Split(rel, "/")
+	top := strings.ToLower(parts[0])
+	if shapeDeniedTops[top] || strings.HasPrefix(top, ".") {
+		return false
+	}
+	if len(parts) == 2 && parts[1] == "AGENTS.md" {
+		return true
+	}
+	return len(parts) == 3 && parts[2] == ".gitkeep"
+}
+
+// stagedKeyAcceptable judges a staged manifest key: known product
+// paths stay on the fast path; unknown keys must pass the growth
+// shapes. Releases grow the layer (a new zone ships), so the running
+// binary cannot hold the full allowlist. A wrong structural match
+// still degrades to the drift backstop: an existing file with
+// foreign content is never replaced outside --force over known
+// paths, and an unrecorded file drift-keeps as .pylos-new.
+func stagedKeyAcceptable(rel string) bool {
+	if unsafeManifestPath(rel) {
+		return false
+	}
+	if productOwnedPath(rel) {
+		return true
+	}
+	return stagedShapeAcceptable(rel)
 }
