@@ -92,7 +92,7 @@ func CheckStaleness(kbRoot, pkgFilter string, fix bool, headTS int64) []report.F
 	today := now.Format("2006-01-02")
 	var findings []report.Finding
 	for _, e := range entries {
-		if e.IsDir() || !strings.HasSuffix(e.Name(), ".md") || e.Name() == "README.md" || e.Name() == "AGENTS.md" {
+		if e.IsDir() || !strings.HasSuffix(e.Name(), ".md") || exemptDocName(e.Name()) {
 			continue
 		}
 		p := filepath.Join(pkgDir, e.Name())
@@ -158,6 +158,13 @@ func hasHeading(content, heading string) bool {
 	return false
 }
 
+// exemptDocName names files that are folder guides and their
+// create-once companions, never zone documents: zone scanners skip
+// them wherever they walk a zone by filename.
+func exemptDocName(name string) bool {
+	return name == "README.md" || name == "AGENTS.md" || name == "AGENTS.custom.md"
+}
+
 // PlanReviewPath reports whether rel sits in a zone the plan
 // structure rules review: the commit gate selects staged files with
 // it, and lint runs ReviewPlan over the same zone set (proposals/ and
@@ -166,8 +173,7 @@ func PlanReviewPath(rel string) bool {
 	if !strings.HasSuffix(rel, ".md") {
 		return false
 	}
-	base := filepath.Base(rel)
-	if base == "README.md" || base == "AGENTS.md" {
+	if exemptDocName(filepath.Base(rel)) {
 		return false
 	}
 	return strings.HasPrefix(rel, "proposals/") || strings.HasPrefix(rel, "plans/proposals/")
@@ -179,8 +185,7 @@ func QuirkReviewPath(rel string) bool {
 	if !strings.HasSuffix(rel, ".md") {
 		return false
 	}
-	base := filepath.Base(rel)
-	if base == "README.md" || base == "AGENTS.md" {
+	if exemptDocName(filepath.Base(rel)) {
 		return false
 	}
 	return strings.HasPrefix(rel, "quirks/")
@@ -244,7 +249,7 @@ func ReviewPostmortem(kbRoot, quirkArg string, checkSources bool) []report.Findi
 		}
 		var junk []string
 		for _, e := range entries {
-			if e.IsDir() || !strings.HasSuffix(e.Name(), ".md") || e.Name() == "README.md" || e.Name() == "AGENTS.md" {
+			if e.IsDir() || !strings.HasSuffix(e.Name(), ".md") || exemptDocName(e.Name()) {
 				continue
 			}
 			if strings.HasPrefix(e.Name(), "._") {
@@ -355,7 +360,7 @@ func BuildPackagesManifest(kbRoot string) []PackageManifestEntry {
 		if filepath.Ext(d.Name()) != ".md" {
 			return nil
 		}
-		if d.Name() == "README.md" || d.Name() == "AGENTS.md" {
+		if exemptDocName(d.Name()) {
 			return nil
 		}
 		raw, err := os.ReadFile(p)

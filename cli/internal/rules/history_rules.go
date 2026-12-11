@@ -112,7 +112,7 @@ func isHistoryTrackedMarkdown(rel string) bool {
 		return false
 	}
 	base := filepath.Base(rel)
-	if base == "README.md" || base == "AGENTS.md" {
+	if exemptDocName(base) {
 		return false
 	}
 	for _, seg := range strings.Split(rel, "/") {

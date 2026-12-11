@@ -184,7 +184,7 @@ func checkOrphanDocs(kbRoot string, docs []corpusDoc) []report.Finding {
 	var out []report.Finding
 	for _, d := range docs {
 		base := filepath.Base(d.rel)
-		if base == "README.md" || base == "AGENTS.md" || strings.Contains(d.rel, "/archive/") {
+		if exemptDocName(base) || strings.Contains(d.rel, "/archive/") {
 			continue
 		}
 		if strings.HasPrefix(d.rel, "packages/") || strings.HasPrefix(d.rel, "conventions/") || strings.HasPrefix(d.rel, "domain/") {

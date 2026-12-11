@@ -41,7 +41,7 @@ func scanLifecycleRules(kbRoot string, docs []corpusDoc, cfg config.Config, hasC
 	for _, d := range docs {
 		rootZone, _, _ := strings.Cut(d.rel, "/")
 		base := filepath.Base(d.rel)
-		if base == "README.md" || base == "AGENTS.md" {
+		if exemptDocName(base) {
 			continue
 		}
 

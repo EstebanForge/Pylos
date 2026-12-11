@@ -42,13 +42,17 @@ func writeProductTree(t *testing.T, root string) {
 		"references/archive", "tickets/archive", "runbooks/archive", "stories/archive",
 	}
 	write(t, filepath.Join(root, "AGENTS.md"), "# guidelines\n")
+	write(t, filepath.Join(root, "AGENTS.custom.md"), "")
 	write(t, filepath.Join(root, "LICENSE"), "apache\n")
 	write(t, filepath.Join(root, "NOTICE"), "notice\n")
 	write(t, filepath.Join(root, "bin", "pylos"), "#!/bin/sh\necho test\n")
 	write(t, filepath.Join(root, "bin", "THIRD_PARTY_NOTICES"), "third party\n")
 	write(t, filepath.Join(root, "bin", "AGENTS.md"), "# bin guide\n")
+	write(t, filepath.Join(root, "bin", "AGENTS.custom.md"), "")
 	write(t, filepath.Join(root, "extensions", "AGENTS.md"), "# extensions guide\n")
+	write(t, filepath.Join(root, "extensions", "AGENTS.custom.md"), "")
 	write(t, filepath.Join(root, "protocols", "AGENTS.md"), "# protocols guide\n")
+	write(t, filepath.Join(root, "protocols", "AGENTS.custom.md"), "")
 	write(t, filepath.Join(root, "manifests", "rules.json"), "{}\n")
 	write(t, filepath.Join(root, "manifests", "vocabulary.json"), "{}\n")
 	write(t, filepath.Join(root, "manifests", "parity.json"), "{}\n")
@@ -58,11 +62,13 @@ func writeProductTree(t *testing.T, root string) {
 	write(t, filepath.Join(root, "protocols", "agent.md"), "agent\n")
 	write(t, filepath.Join(root, "protocols", "reflect.md"), "reflect\n")
 	write(t, filepath.Join(root, "templates", "plan.md"), "plan template\n")
+	write(t, filepath.Join(root, "templates", "AGENTS.custom.md"), "")
 	write(t, filepath.Join(root, "templates", "manifesto.md"), "manifesto\n")
 	write(t, filepath.Join(root, "pylos-docs", "adopting.md"), "adopting\n")
 	write(t, filepath.Join(root, "extensions", "_examples", "pylos-ext-js"), "plugin\n")
 	for _, zone := range zoneSeeds {
 		write(t, filepath.Join(root, zone, "AGENTS.md"), "# "+zone+"\n")
+		write(t, filepath.Join(root, zone, "AGENTS.custom.md"), "")
 	}
 	for _, k := range keepers {
 		write(t, filepath.Join(root, k, ".gitkeep"), "")
@@ -111,7 +117,10 @@ func TestRequiredTreeFilesGuard(t *testing.T) {
 func TestProductManifestIsTheAllowlist(t *testing.T) {
 	root := t.TempDir()
 	writeProductTree(t, root)
-	// User-layer decoys: present on disk, never in the manifest.
+	// User-layer decoys: present on disk, never in the manifest. The
+	// AGENTS.custom.md write stands in for a user who filled in the
+	// companion: spec-tracked, hashed as shipped, never rewritten by
+	// the updater.
 	write(t, filepath.Join(root, "manifests", "pylos.yaml"), "version: 1\n")
 	write(t, filepath.Join(root, "AGENTS.custom.md"), "feel free to edit\n")
 	write(t, filepath.Join(root, "plans", "mine.md"), "# mine\n")
@@ -124,13 +133,16 @@ func TestProductManifestIsTheAllowlist(t *testing.T) {
 	if m.Version != "9.9.9" {
 		t.Fatalf("Version = %q", m.Version)
 	}
-	for _, user := range []string{"manifests/pylos.yaml", "AGENTS.custom.md", "plans/mine.md", "manifests/baseline.json"} {
+	for _, user := range []string{"manifests/pylos.yaml", "plans/mine.md", "manifests/baseline.json"} {
 		if _, ok := m.Files[user]; ok {
 			t.Errorf("%s is user state and must not be in the manifest", user)
 		}
 	}
 	for _, want := range []string{
 		"AGENTS.md", "LICENSE", "NOTICE",
+		"AGENTS.custom.md", "bin/AGENTS.custom.md", "extensions/AGENTS.custom.md",
+		"plans/AGENTS.custom.md", "skills/AGENTS.custom.md",
+		"templates/AGENTS.custom.md", "protocols/AGENTS.custom.md",
 		"templates/plan.md",
 		"protocols/agent.md", "protocols/reflect.md",
 		"manifests/vocabulary.json", "manifests/parity.json",

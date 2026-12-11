@@ -277,7 +277,7 @@ func TestNewCoversEveryTemplate(t *testing.T) {
 	}
 	known := map[string]bool{}
 	for _, e := range entries {
-		if e.IsDir() || e.Name() == "AGENTS.md" {
+		if e.IsDir() || e.Name() == "AGENTS.md" || e.Name() == "AGENTS.custom.md" {
 			continue
 		}
 		known[strings.TrimSuffix(e.Name(), ".md")] = true

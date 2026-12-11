@@ -224,7 +224,7 @@ func packageComponents(kbRoot, pkgFilter string) ([]string, error) {
 	}
 	var components []string
 	for _, e := range entries {
-		if e.IsDir() || !strings.HasSuffix(e.Name(), ".md") || e.Name() == "README.md" || e.Name() == "AGENTS.md" {
+		if e.IsDir() || !strings.HasSuffix(e.Name(), ".md") || exemptDocName(e.Name()) {
 			continue
 		}
 		raw, err := os.ReadFile(filepath.Join(pkgDir, e.Name()))

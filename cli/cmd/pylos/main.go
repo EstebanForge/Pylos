@@ -1245,8 +1245,10 @@ func cmdInit(dir string) int {
 	}
 	seedFiles := map[string]string{
 		"AGENTS.md": "# Guidelines\n\nA pylos: the plain-text map of this platform. See `manifests/vocabulary.json`; the full manual lives in the Pylos source repository under docs/.\n",
-		// User-editable companion the shipped AGENTS.md points at; never product-owned, so first-time setup can edit it freely.
-		"AGENTS.custom.md": "# Your instructions\n\n<!-- Yours. Pylos never overwrites this file. Add project-specific instructions here and commit them. -->\n",
+		// Create-once companion the shipped AGENTS.md points at: placed
+		// empty when absent, then user domain — the updater never
+		// rewrites it.
+		"AGENTS.custom.md": "",
 	}
 	for _, dir := range scaffoldDirs {
 		zone, _, _ := strings.Cut(dir, "/")
@@ -1256,8 +1258,10 @@ func cmdInit(dir string) int {
 		}
 		title := strings.ToUpper(zone[:1]) + zone[1:]
 		seedFiles[zone+"/AGENTS.md"] = "---\ntitle: \"" + title + "\"\ntype: reference\nstatus: active\n---\n\n# " + title + "\n"
+		seedFiles[zone+"/AGENTS.custom.md"] = ""
 	}
 	seedFiles["conventions/AGENTS.md"] = "---\ntitle: \"Conventions\"\ntype: reference\nstatus: active\n---\n\n# Conventions\n"
+	seedFiles["conventions/AGENTS.custom.md"] = ""
 	for rel, body := range seedFiles {
 		dst := filepath.Join(dir, filepath.FromSlash(rel))
 		if _, err := os.Lstat(dst); os.IsNotExist(err) {

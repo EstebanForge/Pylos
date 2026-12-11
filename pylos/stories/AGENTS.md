@@ -17,3 +17,7 @@ This folder holds user-story sets: requested features written as stories with bu
 - Keep draft and published sets in this root folder. Move `superseded` sets to `archive/`.
 - Link a story set from the `plan` that implements it, and link domain terms in story text the same way other zones do.
 - Story ids are `feature.story`, for example 3.2. Acceptance criteria are checkboxes a QA pass can verify.
+
+This file ships with Pylos and is overwritten on update. Do not edit it. Put your own instructions in AGENTS.custom.md instead; Pylos never overwrites that file.
+
+Read the contents of @AGENTS.custom.md

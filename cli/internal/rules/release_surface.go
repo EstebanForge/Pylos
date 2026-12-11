@@ -429,7 +429,7 @@ func publicContractSurfaces(kbRoot string) map[string]map[string]string {
 			return nil
 		}
 		name := d.Name()
-		if name == "README.md" || name == "AGENTS.md" {
+		if exemptDocName(name) {
 			return nil
 		}
 		data, err := readManifest(path)

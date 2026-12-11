@@ -305,7 +305,7 @@ func harvestPackages(kbRoot string, cfg config.Config) []harvestPackage {
 	}
 	for _, e := range entries {
 		name := e.Name()
-		if e.IsDir() || !strings.HasSuffix(name, ".md") || name == "README.md" || name == "AGENTS.md" || strings.HasPrefix(name, "._") {
+		if e.IsDir() || !strings.HasSuffix(name, ".md") || exemptDocName(name) || strings.HasPrefix(name, "._") {
 			continue
 		}
 		data, err := os.ReadFile(filepath.Join(dir, name))

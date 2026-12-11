@@ -220,7 +220,7 @@ func quirkSourcesFor(kbRoot, alias, targetPath, branch string) []string {
 	}
 	var out []string
 	for _, e := range entries {
-		if e.IsDir() || !strings.HasSuffix(e.Name(), ".md") || e.Name() == "README.md" || e.Name() == "AGENTS.md" {
+		if e.IsDir() || !strings.HasSuffix(e.Name(), ".md") || exemptDocName(e.Name()) {
 			continue
 		}
 		data, err := readBounded(filepath.Join(quirkDir, e.Name()))

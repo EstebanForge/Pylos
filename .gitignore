@@ -1,6 +1,7 @@
 # Build artifact: cd cli && go build -o ../pylos/bin/pylos ./cmd/pylos
 pylos/bin/*
 !pylos/bin/AGENTS.md
+!pylos/bin/AGENTS.custom.md
 !pylos/bin/THIRD_PARTY_NOTICES
 
 # Go test leftovers

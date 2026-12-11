@@ -15,3 +15,7 @@ This folder holds active feature, refactor, chore, docs, and perf plans (`status
 - `in-progress` plans keep a live branch or `artifact:` trace (`PYLON027`).
 - When shipped or abandoned, set `status: shipped` (with `artifact:`) or `abandoned` and move to `archive/`.
 - Never place bug fixes here; route complex bugs to `../investigations/`.
+
+This file ships with Pylos and is overwritten on update. Do not edit it. Put your own instructions in AGENTS.custom.md instead; Pylos never overwrites that file.
+
+Read the contents of @AGENTS.custom.md

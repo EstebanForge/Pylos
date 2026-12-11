@@ -15,3 +15,7 @@ This folder holds operational procedures a human or agent executes end to end: r
 - A `superseded` or `retired` runbook moves into `runbooks/archive/` via `pylos status`. Superseded runbooks are archived, not deleted.
 - Prefer step bodies under ASD-STE100: short active-voice sentences, one gate per step.
 - Machine state lives in Preconditions; keep per-release flow and one-time setup apart.
+
+This file ships with Pylos and is overwritten on update. Do not edit it. Put your own instructions in AGENTS.custom.md instead; Pylos never overwrites that file.
+
+Read the contents of @AGENTS.custom.md

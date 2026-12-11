@@ -28,6 +28,12 @@ import (
 
 var productExactFiles = []string{
 	"AGENTS.md", "LICENSE", "NOTICE",
+	// Agents-guide companions ship out of the box and are created
+	// on-if-absent by the updater; once present they are user domain
+	// (see isUserCompanion in selfupdate.go).
+	"AGENTS.custom.md",
+	"bin/AGENTS.custom.md",
+	"extensions/AGENTS.custom.md",
 	"bin/AGENTS.md",
 	"bin/THIRD_PARTY_NOTICES",
 	"extensions/AGENTS.md",
@@ -86,6 +92,15 @@ type ProductManifest struct {
 // ever write: the product layer exactly, never user state. The staged
 // manifest keys are release-controlled, so ownership is checked
 // against this spec rather than trusted from the manifest.
+// isUserCompanion reports whether rel is a shipped AGENTS.custom.md
+// at any path. Create-once: absent means install fresh, present means
+// the updater leaves it alone. Zone companions pass the growth shapes
+// like their guides; the fixed-path companions are exact files.
+func isUserCompanion(rel string) bool {
+	rel = filepath.ToSlash(rel)
+	return rel == "AGENTS.custom.md" || strings.HasSuffix(rel, "/AGENTS.custom.md")
+}
+
 func productOwnedPath(rel string) bool {
 	rel = filepath.ToSlash(rel)
 	for _, p := range productExactFiles {
@@ -108,7 +123,7 @@ func productOwnedPath(rel string) bool {
 			return true
 		}
 	}
-	return rel == "manifests/product.json"
+	return isUserCompanion(rel) || rel == "manifests/product.json"
 }
 
 func sha256Hex(data []byte) string {
@@ -125,6 +140,7 @@ func BuildProductManifest(root, version string) (ProductManifest, error) {
 	wanted = append(wanted, productExactFiles...)
 	for _, zone := range docZones {
 		wanted = append(wanted, filepath.ToSlash(filepath.Join(zone, "AGENTS.md")))
+		wanted = append(wanted, filepath.ToSlash(filepath.Join(zone, "AGENTS.custom.md")))
 	}
 	for _, k := range productKeepers {
 		wanted = append(wanted, filepath.ToSlash(filepath.Join(k, ".gitkeep")))

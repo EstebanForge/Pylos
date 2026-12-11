@@ -99,3 +99,94 @@ func TestSelfUpdateAgentsGuidesDryRunClassifiesReplace(t *testing.T) {
 		t.Errorf("dry-run Drifted holds AGENTS.md")
 	}
 }
+
+// TestSelfUpdateCompanionIsCreateOnce: AGENTS.custom.md ships out of
+// the box, but from the moment it exists it is user domain. The
+// updater never rewrites, drifts, or backs up an existing companion,
+// whatever the release carries for it.
+func TestSelfUpdateCompanionIsCreateOnce(t *testing.T) {
+	kb, staged := t.TempDir(), t.TempDir()
+	buildInstalled(t, kb, "1.0.0")
+	userFill := "# my custom rules\n"
+	write(t, filepath.Join(kb, "AGENTS.custom.md"), userFill)
+	buildStaged(t, staged, "1.1.0", func(dir string) {
+		write(t, filepath.Join(dir, "AGENTS.md"), "# shipped rules v2\n")
+		// Upstream changed the companion too: still not a reason to
+		// touch the user's copy.
+		write(t, filepath.Join(dir, "AGENTS.custom.md"), "# companion v2\n")
+	})
+
+	res, err := SelfUpdate(kb, staged, false, false)
+	if err != nil {
+		t.Fatalf("SelfUpdate: %v", err)
+	}
+	for _, list := range [][]string{res.Replaced, res.Drifted} {
+		if slices.Contains(list, "AGENTS.custom.md") {
+			t.Errorf("an existing companion must appear in no write list, got Replaced=%v Drifted=%v", res.Replaced, res.Drifted)
+		}
+	}
+	if len(res.Drifted) != 0 {
+		t.Errorf("Drifted = %v; a filled companion must not report drift", res.Drifted)
+	}
+	if got := readInstalled(t, kb, "AGENTS.custom.md"); got != userFill {
+		t.Errorf("companion = %q, want the user content untouched", got)
+	}
+	if _, err := os.Lstat(filepath.Join(kb, "AGENTS.custom.md.pylos-new")); !os.IsNotExist(err) {
+		t.Error("the staged companion must not land as .pylos-new beside the user copy")
+	}
+	latest := strings.TrimSpace(readInstalled(t, kb, filepath.Join("_pylos-backup", "latest")))
+	var bm backupManifest
+	if err := json.Unmarshal([]byte(readInstalled(t, kb, filepath.Join("_pylos-backup", latest, "backup.json"))), &bm); err != nil {
+		t.Fatalf("backup.json: %v", err)
+	}
+	if _, backed := bm.BackedUp["AGENTS.custom.md"]; backed {
+		t.Error("the companion must not be backed up; the updater never read it")
+	}
+}
+
+// TestSelfUpdateNewZoneCompanionCreatedAndSurvivesRollback: a release
+// that ships a new zone lands its guide and its companion. Rollback
+// removes the added guide but never deletes the companion, whatever
+// the user wrote into it after the update.
+func TestSelfUpdateNewZoneCompanionCreatedAndSurvivesRollback(t *testing.T) {
+	kb, staged := t.TempDir(), t.TempDir()
+	buildInstalled(t, kb, "1.0.0")
+	guideSHA := stagedFile(t, staged, "newzone/AGENTS.md", "# newzone guide\n")
+	companionSHA := stagedFile(t, staged, "newzone/AGENTS.custom.md", "")
+	writeStagedManifest(t, staged, "1.1.0", map[string]string{
+		"newzone/AGENTS.md":        guideSHA,
+		"newzone/AGENTS.custom.md": companionSHA,
+	}, nil)
+
+	res, err := SelfUpdate(kb, staged, false, false)
+	if err != nil {
+		t.Fatalf("SelfUpdate: %v", err)
+	}
+	for _, rel := range []string{"newzone/AGENTS.md", "newzone/AGENTS.custom.md"} {
+		if !slices.Contains(res.Replaced, rel) {
+			t.Fatalf("Replaced missing %s (got %v)", rel, res.Replaced)
+		}
+	}
+	if got := readInstalled(t, kb, "newzone/AGENTS.custom.md"); got != "" {
+		t.Fatalf("new-zone companion = %q, want empty", got)
+	}
+
+	userFill := "my newzone notes\n"
+	write(t, filepath.Join(kb, "newzone", "AGENTS.custom.md"), userFill)
+	rolled, err := SelfUpdateRollback(kb, false)
+	if err != nil {
+		t.Fatalf("SelfUpdateRollback: %v", err)
+	}
+	if !slices.Contains(rolled.Removed, "newzone/AGENTS.md") {
+		t.Errorf("rollback Removed missing newzone/AGENTS.md (got %v)", rolled.Removed)
+	}
+	if slices.Contains(rolled.Removed, "newzone/AGENTS.custom.md") {
+		t.Error("rollback must never delete a companion")
+	}
+	if _, err := os.Stat(filepath.Join(kb, "newzone", "AGENTS.md")); !os.IsNotExist(err) {
+		t.Error("the added guide must be gone after rollback")
+	}
+	if got := readInstalled(t, kb, "newzone/AGENTS.custom.md"); got != userFill {
+		t.Errorf("companion = %q, want the user content intact", got)
+	}
+}

@@ -209,7 +209,7 @@ func machineParityFindings(kbRoot string, cfg config.Config, allowExternal bool,
 			continue
 		}
 		base := filepath.Base(d.rel)
-		if base == "README.md" || base == "AGENTS.md" {
+		if exemptDocName(base) {
 			continue
 		}
 		out = append(out, machineCodeFindings(kbRoot, d.rel, d.meta, cfg, allowExternal)...)

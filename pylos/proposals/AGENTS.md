@@ -14,3 +14,7 @@ This folder holds draft plans under review (`status: proposed`).
 - Name files `<type>-<slug>.md` where `<type>` is `feature`, `refactor`, `chore`, `docs`, or `perf` (`PYLON038`).
 - Never place bug fixes here; route complex bugs to `../investigations/`.
 - Once accepted, update `status: accepted` and move the file to `../plans/`.
+
+This file ships with Pylos and is overwritten on update. Do not edit it. Put your own instructions in AGENTS.custom.md instead; Pylos never overwrites that file.
+
+Read the contents of @AGENTS.custom.md

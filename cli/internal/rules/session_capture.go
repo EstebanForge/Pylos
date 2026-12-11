@@ -147,7 +147,7 @@ func captureSurfaces(kbRoot string) map[string][]captureSurface {
 				return nil
 			}
 			name := d.Name()
-			if name == "README.md" || name == "AGENTS.md" {
+			if exemptDocName(name) {
 				return nil
 			}
 			data, err := readManifest(path)

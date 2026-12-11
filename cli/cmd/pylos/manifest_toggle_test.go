@@ -156,17 +156,17 @@ func seedProductTree(t *testing.T, root string) {
 	if err := os.MkdirAll(filepath.Join(root, "manifests"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	for _, p := range []string{"manifests/pylos.yaml", "AGENTS.md", "LICENSE", "NOTICE", "bin/AGENTS.md", "extensions/AGENTS.md", "protocols/AGENTS.md", "bin/THIRD_PARTY_NOTICES",
+	for _, p := range []string{"manifests/pylos.yaml", "AGENTS.md", "AGENTS.custom.md", "LICENSE", "NOTICE", "bin/AGENTS.md", "bin/AGENTS.custom.md", "extensions/AGENTS.md", "extensions/AGENTS.custom.md", "protocols/AGENTS.md", "protocols/AGENTS.custom.md", "bin/THIRD_PARTY_NOTICES",
 		"manifests/rules.json", "manifests/vocabulary.json", "manifests/parity.json",
 		"manifests/extensions.example.json", "manifests/packages.example.json",
 		"manifests/pylos.example.yaml", "protocols/agent.md", "protocols/reflect.md",
 		"templates/plan.md", "extensions/_examples/pylos-ext-js",
 		"pylos-docs/adopting.md",
-		"packages/AGENTS.md", "proposals/AGENTS.md", "plans/AGENTS.md",
-		"decisions/AGENTS.md", "conventions/AGENTS.md", "quirks/AGENTS.md",
-		"domain/AGENTS.md", "investigations/AGENTS.md",
-		"references/AGENTS.md", "runbooks/AGENTS.md", "stories/AGENTS.md", "tickets/AGENTS.md",
-		"prompts/AGENTS.md", "skills/AGENTS.md",
+		"packages/AGENTS.md", "packages/AGENTS.custom.md", "proposals/AGENTS.md", "proposals/AGENTS.custom.md", "plans/AGENTS.md", "plans/AGENTS.custom.md",
+		"decisions/AGENTS.md", "decisions/AGENTS.custom.md", "conventions/AGENTS.md", "conventions/AGENTS.custom.md", "quirks/AGENTS.md", "quirks/AGENTS.custom.md",
+		"domain/AGENTS.md", "domain/AGENTS.custom.md", "investigations/AGENTS.md", "investigations/AGENTS.custom.md",
+		"references/AGENTS.md", "references/AGENTS.custom.md", "runbooks/AGENTS.md", "runbooks/AGENTS.custom.md", "stories/AGENTS.md", "stories/AGENTS.custom.md", "tickets/AGENTS.md", "tickets/AGENTS.custom.md",
+		"prompts/AGENTS.md", "prompts/AGENTS.custom.md", "skills/AGENTS.md", "skills/AGENTS.custom.md",
 		"packages/archive/.gitkeep", "plans/archive/.gitkeep", "plans/proposals/.gitkeep",
 		"decisions/proposals/.gitkeep", "decisions/archive/.gitkeep",
 		"conventions/proposals/.gitkeep", "conventions/archive/.gitkeep",

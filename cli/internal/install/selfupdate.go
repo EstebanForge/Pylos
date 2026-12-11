@@ -164,6 +164,14 @@ func SelfUpdate(kbRoot, stagedDir string, force, dryRun bool) (UpdateResult, err
 		if exists && cur == newM.Files[rel] {
 			continue
 		}
+		if isUserCompanion(rel) && exists {
+			// Create-once, then user domain: init and the installer
+			// place AGENTS.custom.md when it is absent; from that
+			// moment the updater never rewrites, drifts, or backs it
+			// up. A missing companion falls through to the fresh-add
+			// path below, so new zones land theirs.
+			continue
+		}
 		if isShippedAgentsGuide(rel) && exists && cur != unreadableSentinel {
 			// Product domain: the shipped guide lands at the real path
 			// every time. Drift-keeping here would strand the new
@@ -471,6 +479,12 @@ func SelfUpdateRollback(kbRoot string, dryRun bool) (RollbackResult, error) {
 		if unsafeManifestPath(rel) || (!stagedKeyAcceptable(rel) && rel != bm.BinaryPath) {
 			return res, fmt.Errorf("unsafe added path %q", rel)
 		}
+		if isUserCompanion(rel) {
+			// User domain from the moment it lands: a companion the
+			// update created and the user then filled must survive
+			// rollback with its content.
+			continue
+		}
 		res.Removed = append(res.Removed, rel)
 	}
 	slices.Sort(res.Removed)
@@ -641,7 +655,7 @@ func stagedShapeAcceptable(rel string) bool {
 	if shapeDeniedTops[top] || strings.HasPrefix(top, ".") {
 		return false
 	}
-	if len(parts) == 2 && parts[1] == "AGENTS.md" {
+	if len(parts) == 2 && (parts[1] == "AGENTS.md" || parts[1] == "AGENTS.custom.md") {
 		return true
 	}
 	return len(parts) == 3 && parts[2] == ".gitkeep"

@@ -328,7 +328,7 @@ func advisoryCounts(findings []report.Finding) map[string]int {
 // advisoryKey attributes a finding to its owning package or zone.
 func advisoryKey(file string) string {
 	rel := strings.TrimPrefix(filepath.ToSlash(file), "./")
-	if pkg, rest, ok := strings.Cut(rel, "/"); ok && pkg == "packages" && rest != "" && rest != "AGENTS.md" && rest != "README.md" && !strings.Contains(rest, "/") {
+	if pkg, rest, ok := strings.Cut(rel, "/"); ok && pkg == "packages" && rest != "" && !exemptDocName(rest) && !strings.Contains(rest, "/") {
 		return "package:" + strings.TrimSuffix(rest, ".md")
 	}
 	zone, _, _ := strings.Cut(rel, "/")

@@ -39,11 +39,14 @@ func TestSelfUpdateDriftExitsWithReviewCode(t *testing.T) {
 	write(staged, "templates/one.md", "# shipped edition\n")
 	write(staged, "bin/pylos", binBody)
 	write(staged, "AGENTS.md", "# ledger rules\n")
+	write(staged, "AGENTS.custom.md", "")
 	write(staged, "LICENSE", "Apache-2.0\n")
 	write(staged, "NOTICE", "NOTICE\n")
 	write(staged, "bin/AGENTS.md", "# bin\n")
+	write(staged, "bin/AGENTS.custom.md", "")
 	write(staged, "bin/THIRD_PARTY_NOTICES", "notices\n")
 	write(staged, "extensions/AGENTS.md", "# extensions\n")
+	write(staged, "extensions/AGENTS.custom.md", "")
 	write(staged, "manifests/rules.json", "{}\n")
 	write(staged, "manifests/vocabulary.json", "{}\n")
 	write(staged, "manifests/parity.json", "{}\n")
@@ -52,6 +55,7 @@ func TestSelfUpdateDriftExitsWithReviewCode(t *testing.T) {
 	write(staged, "manifests/pylos.example.yaml", "version: 1\n")
 	for _, zone := range []string{"packages", "proposals", "plans", "decisions", "conventions", "quirks", "domain", "investigations", "references", "runbooks", "stories", "tickets", "prompts", "skills"} {
 		write(staged, zone+"/AGENTS.md", "# "+zone+"\n")
+		write(staged, zone+"/AGENTS.custom.md", "")
 	}
 	for _, keeper := range []string{"packages/archive", "plans/archive", "plans/proposals", "decisions/proposals", "decisions/archive", "conventions/proposals", "conventions/archive", "quirks/archive", "domain/entities", "domain/archive", "investigations/archive", "references/archive", "runbooks/archive", "stories/archive", "tickets/archive"} {
 		write(staged, keeper+"/.gitkeep", "\n")

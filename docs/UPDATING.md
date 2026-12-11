@@ -68,6 +68,8 @@ The engine reads `manifests/product.json`: one hash per product file as the last
 
 Every replaced file is backed up under `_pylos-backup/<old-version>/` before it is overwritten. Same-version re-releases get `<old-version>-2`, `<old-version>-3`, and so on. The `pylos` binary swaps last. A `--dry-run` prints the plan and writes nothing.
 
+`AGENTS.custom.md` files sit beside every guide and work the other way: the update creates one when it is missing (a new zone ships, an init-seeded ledger gains its first companion) and never reads, rewrites, drifts, or backs up an existing one. Whatever you wrote there stays exactly as you wrote it.
+
 ## 6. Review drift, then converge
 
 Exit code `4` means the update applied and some files carried your edits. That is the mechanism working, not a failure:

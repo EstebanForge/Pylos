@@ -101,7 +101,7 @@ func ApplyStatus(kbRoot, docArg, newStatus, decisionPrefix string) (string, []re
 		return "", nil, err
 	}
 	rel = filepath.ToSlash(rel)
-	if base := filepath.Base(rel); base == "README.md" || base == "AGENTS.md" {
+	if base := filepath.Base(rel); exemptDocName(base) {
 		return "", nil, fmt.Errorf("%s is a zone entry guide, not a lifecycle document", rel)
 	}
 	if fi, err := os.Lstat(abs); err != nil {

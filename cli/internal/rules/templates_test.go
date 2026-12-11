@@ -11,7 +11,8 @@ import (
 
 // Every template ships to users as the schema for new documents; a YAML
 // typo here breaks every future copy. AGENTS.md is the folder how-to and
-// carries no frontmatter.
+// AGENTS.custom.md its create-once user companion; both carry no
+// frontmatter.
 func TestTemplateFrontmatterParses(t *testing.T) {
 	dir := filepath.Join(repoRoot(t), "pylos", "templates")
 	entries, err := os.ReadDir(dir)
@@ -19,7 +20,7 @@ func TestTemplateFrontmatterParses(t *testing.T) {
 		t.Skipf("templates/ not reachable from this checkout: %v", err)
 	}
 	for _, e := range entries {
-		if e.IsDir() || e.Name() == "AGENTS.md" || !strings.HasSuffix(e.Name(), ".md") {
+		if e.IsDir() || e.Name() == "AGENTS.md" || e.Name() == "AGENTS.custom.md" || !strings.HasSuffix(e.Name(), ".md") {
 			continue
 		}
 		raw, err := os.ReadFile(filepath.Join(dir, e.Name()))

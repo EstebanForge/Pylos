@@ -186,6 +186,11 @@ func Lint(kbRoot string, opts LintOptions) []report.Finding {
 		if !strings.Contains(rel, "/") || strings.HasPrefix(rel, "prompts/") || strings.HasPrefix(rel, "skills/") {
 			return nil
 		}
+		// Agents-guide companions are user domain: the ledger's
+		// document rules never police the user's free-form instructions.
+		if strings.HasSuffix(rel, "/AGENTS.custom.md") {
+			return nil
+		}
 
 		content, readErr := readBounded(p)
 		if readErr != nil {
@@ -787,7 +792,7 @@ func lintDocWithMeta(kbRoot, rel, content string, meta resolve.DocMeta, metaOK b
 
 	// Zone entry guides (AGENTS.md / README.md) are reference docs, not zone lifecycle items.
 	base := filepath.Base(rel)
-	if base == "README.md" || base == "AGENTS.md" {
+	if exemptDocName(base) {
 		return out
 	}
 

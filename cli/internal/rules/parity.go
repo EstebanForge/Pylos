@@ -72,7 +72,7 @@ func collectParityDocs(kbRoot string, cfg config.Config, subdirs ...string) []co
 				}
 			}
 			name := d.Name()
-			if name == "README.md" || name == "AGENTS.md" || filepath.Ext(name) != ".md" || strings.HasPrefix(name, "._") {
+			if exemptDocName(name) || filepath.Ext(name) != ".md" || strings.HasPrefix(name, "._") {
 				return nil
 			}
 			data, err := readBounded(p)
@@ -109,7 +109,7 @@ func parityStates(kbRoot string, cfg config.Config, allowExternal bool, docs []c
 			continue
 		}
 		base := filepath.Base(d.rel)
-		if base == "README.md" || base == "AGENTS.md" {
+		if exemptDocName(base) {
 			continue
 		}
 		out = append(out, checkEntityStates(kbRoot, d.rel, d.meta, cfg, allowExternal)...)
@@ -232,7 +232,7 @@ func parityRoutes(kbRoot string, cfg config.Config, docs []corpusDoc) []report.F
 			continue
 		}
 		base := filepath.Base(d.rel)
-		if base == "README.md" || base == "AGENTS.md" {
+		if exemptDocName(base) {
 			continue
 		}
 		if !strings.Contains(d.content, "exposes") {

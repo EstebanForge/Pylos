@@ -30,7 +30,7 @@ func quirkDocs(kbRoot string) []quirkDoc {
 	}
 	var out []quirkDoc
 	for _, e := range entries {
-		if e.IsDir() || !strings.HasSuffix(e.Name(), ".md") || e.Name() == "README.md" || e.Name() == "AGENTS.md" || strings.HasPrefix(e.Name(), "._") {
+		if e.IsDir() || !strings.HasSuffix(e.Name(), ".md") || exemptDocName(e.Name()) || strings.HasPrefix(e.Name(), "._") {
 			continue
 		}
 		data, err := readBounded(filepath.Join(quirkDir, e.Name()))

@@ -67,7 +67,9 @@ func TestSelfUpdateRefusesLedgerStateKeys(t *testing.T) {
 		"manifests/ratchet.json",
 		"manifests/extensions.json",
 		"manifests/packages.json",
-		"AGENTS.custom.md",
+		// AGENTS.custom.md used to sit on this list as pure ledger
+		// state; it now ships as a create-once companion and its
+		// protection is the updater carve-out instead of the refusal.
 		"plans/mine.md",
 		"decisions/adr-0001.md",
 		"bin/pylos-linux-amd64",

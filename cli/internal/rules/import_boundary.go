@@ -197,7 +197,7 @@ func collectPackages(kbRoot string, changedSet map[string]bool) []pkgDoc {
 	}
 	var out []pkgDoc
 	for _, e := range entries {
-		if e.IsDir() || !strings.HasSuffix(e.Name(), ".md") || e.Name() == "README.md" || e.Name() == "AGENTS.md" {
+		if e.IsDir() || !strings.HasSuffix(e.Name(), ".md") || exemptDocName(e.Name()) {
 			continue
 		}
 		rel := "packages/" + e.Name()
