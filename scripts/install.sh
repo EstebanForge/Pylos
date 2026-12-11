@@ -234,8 +234,12 @@ main() {
 	fi
 
 	mkdir -p "$work/stage"
-	unzip -q "$work/$bin_asset" -d "$work/stage"
+	# KB payload first, then the platform zip over it: both zips carry
+	# bin/pylos and bin/THIRD_PARTY_NOTICES, and the platform zip's
+	# binary is the one that matches the host, so it must win. Plain
+	# unzip prompts on overlap and dies headless.
 	unzip -q "$work/$kb_asset" -d "$work/stage"
+	unzip -qo "$work/$bin_asset" -d "$work/stage"
 	chmod +x "$work/stage/bin/pylos"
 
 	# --- target: fresh install or in-place update -----------------------
