@@ -166,7 +166,7 @@ The installer refuses to:
 - run a fresh install into `.`;
 - install a release whose signature or checksums fail verification.
 
-A directory that already holds a Pylos updates in place instead: the new binary runs `self-update`, your edits come back as `.pylos-new` copies for review, and user files are never touched. The procedure is `docs/UPDATING.md`.
+A directory that already holds a Pylos updates in place instead: the new binary runs `self-update`, your edits come back as `.pylos-new` copies for review, and user files are never touched. `AGENTS.md` files are product domain: updates overwrite them, and `AGENTS.custom.md` is where your edits live. The procedure is `docs/UPDATING.md`.
 
 Installer variants:
 

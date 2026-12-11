@@ -61,6 +61,7 @@ The engine reads `manifests/product.json`: one hash per product file as the last
 | State of the file on disk | Result |
 |---|---|
 | Unmodified since the last release (hash matches the record) | Replaced with the new shipped copy |
+| Agents guide (`AGENTS.md` at the root, in a shipped zone, or under `bin/` or `extensions/`) with any local edit | Always replaced with the new shipped copy; your edit is backed up first and PYLON086 points you at `AGENTS.custom.md` |
 | Edited by you, unchanged upstream | Kept as you wrote it |
 | Edited by you, changed upstream | Your edit stays; the new copy lands beside it as `<name>.pylos-new` |
 | Missing on disk | Installed fresh |

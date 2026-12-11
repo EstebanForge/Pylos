@@ -25,10 +25,14 @@ var windowsDriveRe = regexp.MustCompile(`^[A-Za-z]:`)
 // user-modified files are never overwritten (the staged copy lands
 // beside them as <file>.pylos-new unless force is set), and product
 // files dropped from the new release are deleted only when
-// unmodified. User-layer files are never touched. Every replaced or
-// removed file is backed up under _pylos-backup (the underscore
-// prefix keeps backups outside every walker), and the binary is
-// replaced last through an atomic rename.
+// unmodified. Agents guides (AGENTS.md at the root or inside a
+// zone, including bin/ and extensions/) are the one carve-out: they
+// are product domain, so the shipped copy always lands at the real
+// path and the pre-write backup keeps the user's edit recoverable.
+// User-layer files are never touched. Every replaced or removed
+// file is backed up under _pylos-backup (the underscore prefix
+// keeps backups outside every walker), and the binary is replaced
+// last through an atomic rename.
 type UpdateResult struct {
 	Version    string
 	Replaced   []string
@@ -158,6 +162,16 @@ func SelfUpdate(kbRoot, stagedDir string, force, dryRun bool) (UpdateResult, err
 		}
 		cur, exists := diskHash(rel)
 		if exists && cur == newM.Files[rel] {
+			continue
+		}
+		if isShippedAgentsGuide(rel) && exists && cur != unreadableSentinel {
+			// Product domain: the shipped guide lands at the real path
+			// every time. Drift-keeping here would strand the new
+			// guide as .pylos-new while a stale guide keeps the name;
+			// the pre-write backup preserves any user edit instead.
+			// A directory at the claimed path is not a guide: it stays
+			// user state and keeps the drift path below.
+			res.Replaced = append(res.Replaced, rel)
 			continue
 		}
 		if !exists || cur == oldM[rel] {
@@ -507,6 +521,22 @@ func SelfUpdateRollback(kbRoot string, dryRun bool) (RollbackResult, error) {
 	}
 	_ = os.Remove(filepath.Join(kbRoot, "_pylos-backup", "latest"))
 	return res, nil
+}
+
+// isShippedAgentsGuide reports whether rel names an agents guide a
+// release actually ships: the root guide, the bin/ and extensions/
+// guides, or a doc-zone guide. A guide-shaped path in any other
+// directory is user territory and keeps the drift path.
+func isShippedAgentsGuide(rel string) bool {
+	if rel == "AGENTS.md" || rel == "bin/AGENTS.md" || rel == "extensions/AGENTS.md" {
+		return true
+	}
+	for _, z := range docZones {
+		if rel == z+"/AGENTS.md" {
+			return true
+		}
+	}
+	return false
 }
 
 func oldVersionLabel(kbRoot string) string {

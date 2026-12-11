@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -109,23 +110,23 @@ func TestSelfUpdateReplacesUnmodifiedAndKeepsUserData(t *testing.T) {
 func TestSelfUpdateDriftWritesNewBesideAndForceOverwrites(t *testing.T) {
 	kb, staged := t.TempDir(), t.TempDir()
 	buildInstalled(t, kb, "1.0.0")
-	write(t, filepath.Join(kb, "AGENTS.md"), "# my own rules\n")
+	write(t, filepath.Join(kb, "templates", "manifesto.md"), "manifesto by the team\n")
 	buildStaged(t, staged, "1.1.0", func(dir string) {
-		write(t, filepath.Join(dir, "AGENTS.md"), "# shipped rules\n")
+		write(t, filepath.Join(dir, "templates", "manifesto.md"), "manifesto v2\n")
 	})
 
 	res, err := SelfUpdate(kb, staged, false, false)
 	if err != nil {
 		t.Fatalf("SelfUpdate: %v", err)
 	}
-	if len(res.Drifted) != 1 || res.Drifted[0] != "AGENTS.md" {
-		t.Fatalf("Drifted = %v, want AGENTS.md", res.Drifted)
+	if len(res.Drifted) != 1 || res.Drifted[0] != "templates/manifesto.md" {
+		t.Fatalf("Drifted = %v, want templates/manifesto.md", res.Drifted)
 	}
-	if readInstalled(t, kb, "AGENTS.md") != "# my own rules\n" {
+	if readInstalled(t, kb, "templates/manifesto.md") != "manifesto by the team\n" {
 		t.Error("a drifted file must keep the user content")
 	}
-	if readInstalled(t, kb, "AGENTS.md.pylos-new") != "# shipped rules\n" {
-		t.Error("the staged copy must land as AGENTS.md.pylos-new")
+	if readInstalled(t, kb, "templates/manifesto.md.pylos-new") != "manifesto v2\n" {
+		t.Error("the staged copy must land as manifesto.md.pylos-new")
 	}
 
 	res2, err := SelfUpdate(kb, staged, true, false)
@@ -135,7 +136,7 @@ func TestSelfUpdateDriftWritesNewBesideAndForceOverwrites(t *testing.T) {
 	if len(res2.Drifted) != 0 {
 		t.Fatalf("forced Drifted = %v, want empty", res2.Drifted)
 	}
-	if readInstalled(t, kb, "AGENTS.md") != "# shipped rules\n" {
+	if readInstalled(t, kb, "templates/manifesto.md") != "manifesto v2\n" {
 		t.Error("force must replace the drifted file")
 	}
 }
@@ -209,21 +210,36 @@ func TestSelfUpdateFailsClosedOnStagedMismatch(t *testing.T) {
 
 func TestSelfUpdateLegacyInstallNeverSilentlyOverwrites(t *testing.T) {
 	kb, staged := t.TempDir(), t.TempDir()
-	// No manifests/product.json: a pre-manifest install. The user has
-	// edited a product file, and the identical rest must be skipped.
+	// No manifests/product.json: a pre-manifest install. Agents guides
+	// are product domain, so the user's guide edit is replaced with a
+	// backup; a non-guide product edit keeps the drift path.
 	writeProductTree(t, kb)
 	write(t, filepath.Join(kb, "AGENTS.md"), "# my own rules\n")
+	write(t, filepath.Join(kb, "templates", "manifesto.md"), "manifesto by the team\n")
 	buildStaged(t, staged, "1.1.0", nil)
 
 	res, err := SelfUpdate(kb, staged, false, false)
 	if err != nil {
 		t.Fatalf("SelfUpdate legacy: %v", err)
 	}
-	if len(res.Drifted) != 1 || res.Drifted[0] != "AGENTS.md" {
-		t.Fatalf("Drifted = %v; a legacy edit must be treated as drift", res.Drifted)
+	if !slices.Contains(res.Replaced, "AGENTS.md") || slices.Contains(res.Drifted, "AGENTS.md") {
+		t.Fatalf("agents guides always replace; Replaced = %v, Drifted = %v", res.Replaced, res.Drifted)
 	}
-	if readInstalled(t, kb, "AGENTS.md") != "# my own rules\n" {
+	if !slices.Contains(res.Drifted, "templates/manifesto.md") {
+		t.Fatalf("a legacy non-guide edit must drift, got Drifted = %v", res.Drifted)
+	}
+	if readInstalled(t, kb, "templates/manifesto.md") != "manifesto by the team\n" {
 		t.Error("legacy drift must keep user content")
+	}
+	// The replaced guide's user edit sits in the backup manifest, so
+	// nothing was overwritten silently.
+	latest := strings.TrimSpace(readInstalled(t, kb, filepath.Join("_pylos-backup", "latest")))
+	var bm backupManifest
+	if err := json.Unmarshal([]byte(readInstalled(t, kb, filepath.Join("_pylos-backup", latest, "backup.json"))), &bm); err != nil {
+		t.Fatalf("backup.json: %v", err)
+	}
+	if bm.BackedUp["AGENTS.md"] != sha256Hex([]byte("# my own rules\n")) {
+		t.Errorf("the user's guide edit must be recoverable from the backup")
 	}
 }
 
@@ -548,10 +564,12 @@ func TestSelfUpdateIdenticalBinaryIsNotAnUpdate(t *testing.T) {
 
 func TestSelfUpdateLegacyFreshAddsAnnounceNoBackups(t *testing.T) {
 	kb, staged := t.TempDir(), t.TempDir()
-	// A pre-manifest ledger whose product layer is empty apart from a
-	// user edit: every staged file installs fresh, nothing pre-exists
-	// to back up, and the missing old manifest backs up nothing.
-	write(t, filepath.Join(kb, "AGENTS.md"), "# my own rules\n")
+	// A pre-manifest ledger whose only pre-existing product file is a
+	// user-edited non-guide file: the edit drifts (the user copy stays
+	// at the real path, no backup taken), and every other staged file
+	// installs fresh as an add. AGENTS.md, the one file that would
+	// back up a pre-existing edit, does not pre-exist here.
+	write(t, filepath.Join(kb, "templates", "manifesto.md"), "manifesto by the team\n")
 	buildStaged(t, staged, "1.1.0", nil)
 
 	res, err := SelfUpdate(kb, staged, false, false)

@@ -4,9 +4,13 @@
 package rules
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"io"
 	"io/fs"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -235,6 +239,7 @@ func Lint(kbRoot string, opts LintOptions) []report.Finding {
 	}
 	findings = append(findings, scanMachineDeclarations(docs)...)
 	findings = append(findings, scanSecrets(rawDocs)...)
+	findings = append(findings, scanAgentsGuideDrift(kbRoot)...)
 	if opts.HasCode {
 		findings = append(findings, lintImportBoundaries(kbRoot, cfg, changedSet)...)
 	}
@@ -720,6 +725,43 @@ func archiveToZone(kbRoot, rel, rootZone string) string {
 		}
 	}
 	return ""
+}
+
+// scanAgentsGuideDrift compares the ledger's agents guides against
+// the hashes recorded in manifests/product.json. A guide that differs
+// from the shipped release content is drift against the product
+// layer: updates replace it, so the edit should move to
+// AGENTS.custom.md. A missing manifest cannot judge anything (source
+// checkouts and pre-manifest installs stay silent); a corrupt one is
+// the updater's loud failure, not this pass's.
+func scanAgentsGuideDrift(kbRoot string) []report.Finding {
+	raw, err := os.ReadFile(filepath.Join(kbRoot, "manifests", "product.json"))
+	if err != nil {
+		return nil
+	}
+	var manifest struct {
+		Files map[string]string `json:"files"`
+	}
+	if json.Unmarshal(raw, &manifest) != nil {
+		return nil
+	}
+	var findings []report.Finding
+	for _, rel := range slices.Sorted(maps.Keys(manifest.Files)) {
+		if rel != "AGENTS.md" && !strings.HasSuffix(rel, "/AGENTS.md") {
+			continue
+		}
+		data, err := os.ReadFile(filepath.Join(kbRoot, filepath.FromSlash(rel)))
+		if err != nil {
+			continue
+		}
+		sum := sha256.Sum256(data)
+		if hex.EncodeToString(sum[:]) == manifest.Files[rel] {
+			continue
+		}
+		findings = append(findings, advisoryFinding("PYLON086", rel, 1,
+			"differs from the shipped release content; updates overwrite this file"))
+	}
+	return findings
 }
 
 func lintDoc(kbRoot, rel, content string, cfg config.Config, opts LintOptions) []report.Finding {

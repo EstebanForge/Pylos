@@ -243,7 +243,10 @@ main() {
 		# An installed pylos: hand the staged release to the NEW binary.
 		# self-update never touches user files; it three-ways every
 		# product file, backs up what it replaces under _pylos-backup,
-		# and leaves your edits as .pylos-new copies for review.
+		# and leaves your edits as .pylos-new copies for review. The
+		# one carve-out: AGENTS.md files are product domain, so a guide
+		# you edited is replaced anyway (backup keeps your version);
+		# pylos lint flags such edits and points at AGENTS.custom.md.
 		log "existing pylos at $DEST; updating in place"
 		update_exit=0
 		"$work/stage/bin/pylos" self-update --from "$work/stage" --pylos "$DEST" || update_exit=$?
@@ -254,8 +257,10 @@ main() {
 				;;
 			4)
 				# Drift is the three-way mechanism working: your edits
-				# were kept and the new copies sit beside them.
+				# were kept and the new copies sit beside them. AGENTS.md
+				# guides never drift: their old copies are in _pylos-backup.
 				log "update applied with kept edits; review the .pylos-new copies, merge or remove each, then run: cd $q2 && ./bin/pylos lint"
+				log "edited AGENTS.md files were overwritten; your versions are under _pylos-backup/ and the edits belong in AGENTS.custom.md"
 				log "if advisory counts shifted, run ./bin/pylos review ratchet --update; remove _pylos-backup/ once clean"
 				;;
 			*)
