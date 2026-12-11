@@ -1245,6 +1245,8 @@ func cmdInit(dir string) int {
 	}
 	seedFiles := map[string]string{
 		"AGENTS.md": "# Guidelines\n\nA pylos: the plain-text map of this platform. See `manifests/vocabulary.json`; the full manual lives in the Pylos source repository under docs/.\n",
+		// User-editable companion the shipped AGENTS.md points at; never product-owned, so first-time setup can edit it freely.
+		"AGENTS.custom.md": "# Your instructions\n\n<!-- Yours. Pylos never overwrites this file. Add project-specific instructions here and commit them. -->\n",
 	}
 	for _, dir := range scaffoldDirs {
 		zone, _, _ := strings.Cut(dir, "/")

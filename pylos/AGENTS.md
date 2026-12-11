@@ -97,4 +97,6 @@ Pylos documents reference files with URI schemes, never machine paths.
 
 0 clean or advisory-only, 1 blocking findings, 2 usage error, 3 no ledger root.
 
-Read the contents of @AGENTS.pylos.md
+This file ships with Pylos and is overwritten on update. Do not edit it. Put your own instructions in AGENTS.custom.md instead; Pylos never overwrites that file.
+
+Read the contents of @AGENTS.custom.md

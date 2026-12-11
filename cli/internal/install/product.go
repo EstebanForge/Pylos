@@ -20,7 +20,7 @@ import (
 // update. Everything else in an installed pylos is user state and
 // the updater never touches it: zone documents, manifests/pylos.yaml
 // and the generated manifests users own (baseline, ratchet, packages),
-// AGENTS.project.md, user extensions, .git, .githooks content.
+// AGENTS.custom.md, user extensions, .git, .githooks content.
 //
 // The manifest is an allowlist built from this spec, never from a
 // tree walk, so a stray dogfood file can never ride into a release

@@ -67,7 +67,7 @@ func TestSelfUpdateRefusesLedgerStateKeys(t *testing.T) {
 		"manifests/ratchet.json",
 		"manifests/extensions.json",
 		"manifests/packages.json",
-		"AGENTS.project.md",
+		"AGENTS.custom.md",
 		"plans/mine.md",
 		"decisions/adr-0001.md",
 		"bin/pylos-linux-amd64",

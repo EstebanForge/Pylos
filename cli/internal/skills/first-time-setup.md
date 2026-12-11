@@ -68,9 +68,9 @@ Fix actionable `FORCED` findings first. If migrated documents carry accepted leg
 
 **Done when:** `./bin/pylos lint` exits 0.
 
-## 6. Customize `AGENTS.pylos.md` and wire hooks
+## 6. Customize `AGENTS.custom.md` and wire hooks
 
-1. Update `AGENTS.pylos.md` with project-specific zones, URI prefixes, and local conventions.
+1. Update `AGENTS.custom.md` with project-specific zones, URI prefixes, and local conventions.
 2. Wire parent workspace guidance and code-repo pre-commit gates:
 
 ```bash

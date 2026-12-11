@@ -27,5 +27,5 @@ That command works even before a ledger exists. For daily ledger work after setu
 3. Regenerate manifests: run `./bin/pylos manifest rules`, `./bin/pylos manifest packages`, and `./bin/pylos manifest vocabulary`.
 4. Populate `packages/<name>.md` manifests and migrate any existing docs into their target zones using `repo://<alias>/<path>` and `pylos://<path>` links.
 5. Fix actionable `FORCED` findings, absorb accepted legacy debt once with `./bin/pylos lint --update-baseline`, and lock the advisory ratchet with `./bin/pylos review ratchet --update`.
-6. Update `AGENTS.pylos.md`, run `./bin/pylos install --agents` to add the parent workspace pointer, and run `./bin/pylos install --project <alias>` for each registered repository.
+6. Update `AGENTS.custom.md`, run `./bin/pylos install --agents` to add the parent workspace pointer, and run `./bin/pylos install --project <alias>` for each registered repository.
 7. Verify with `./bin/pylos doctor`, `./bin/pylos brief`, and `./bin/pylos lint` (exit 0).

@@ -113,7 +113,7 @@ func TestProductManifestIsTheAllowlist(t *testing.T) {
 	writeProductTree(t, root)
 	// User-layer decoys: present on disk, never in the manifest.
 	write(t, filepath.Join(root, "manifests", "pylos.yaml"), "version: 1\n")
-	write(t, filepath.Join(root, "AGENTS.project.md"), "feel free to edit\n")
+	write(t, filepath.Join(root, "AGENTS.custom.md"), "feel free to edit\n")
 	write(t, filepath.Join(root, "plans", "mine.md"), "# mine\n")
 	write(t, filepath.Join(root, "manifests", "baseline.json"), "{}\n")
 
@@ -124,7 +124,7 @@ func TestProductManifestIsTheAllowlist(t *testing.T) {
 	if m.Version != "9.9.9" {
 		t.Fatalf("Version = %q", m.Version)
 	}
-	for _, user := range []string{"manifests/pylos.yaml", "AGENTS.project.md", "plans/mine.md", "manifests/baseline.json"} {
+	for _, user := range []string{"manifests/pylos.yaml", "AGENTS.custom.md", "plans/mine.md", "manifests/baseline.json"} {
 		if _, ok := m.Files[user]; ok {
 			t.Errorf("%s is user state and must not be in the manifest", user)
 		}
