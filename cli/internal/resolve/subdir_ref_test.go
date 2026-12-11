@@ -64,11 +64,12 @@ func TestSubdirectoryProjectResolvesFromRef(t *testing.T) {
 	if !StatProjectFile(crate, ref, "lib.rs") {
 		t.Fatal("StatProjectFile must see a subdirectory project file in the ref")
 	}
-	v := resolveFile(crate, ref, KindFile, "repo://x/lib.rs")
+	reg := NewRegistry(nil, "")
+	v := reg.resolveFile(crate, ref, KindFile, "repo://x/lib.rs")
 	if !v.Resolved {
 		t.Fatalf("file contract = %+v, want resolved from the ref", v)
 	}
-	v = resolveGlob(crate, ref, KindGlob, "repo://x/*.rs")
+	v = reg.resolveGlob(crate, ref, KindGlob, "repo://x/*.rs")
 	if !v.Resolved {
 		t.Fatalf("glob contract = %+v, want resolved from the ref", v)
 	}

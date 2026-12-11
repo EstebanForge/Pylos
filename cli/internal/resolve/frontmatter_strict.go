@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
+	"sync/atomic"
 
 	"gopkg.in/yaml.v3"
 )
@@ -38,7 +40,60 @@ var TemplateKeys = map[string][]string{
 // this once per run. A template typo therefore legalizes a key
 // silently — accepted: the alternative is an engine release for every
 // ledger-local workflow key.
-var extraTypeKeys = map[string][]string{}
+type keyCacheSnapshot struct {
+	known map[string]map[string]bool
+	union map[string]bool
+}
+
+var (
+	extraTypeKeysMu sync.Mutex
+	extraTypeKeys   = map[string][]string{}
+	keyCache        atomic.Pointer[keyCacheSnapshot]
+)
+
+func init() {
+	extraTypeKeysMu.Lock()
+	snap := buildKeyCacheSnapshot()
+	extraTypeKeysMu.Unlock()
+	keyCache.Store(snap)
+}
+
+// buildKeyCacheSnapshot constructs an immutable key-set snapshot; caller holds extraTypeKeysMu.
+func buildKeyCacheSnapshot() *keyCacheSnapshot {
+	union := unionKeysLocked()
+	for _, k := range engineReadKeys {
+		union[k] = true
+	}
+
+	cache := make(map[string]map[string]bool, len(TemplateKeys)+len(extraTypeKeys))
+	for docType, typeKeys := range TemplateKeys {
+		set := make(map[string]bool, len(typeKeys)+len(extraTypeKeys[docType])+len(engineReadKeys))
+		for _, k := range typeKeys {
+			set[k] = true
+		}
+		for _, k := range extraTypeKeys[docType] {
+			set[k] = true
+		}
+		for _, k := range engineReadKeys {
+			set[k] = true
+		}
+		cache[docType] = set
+	}
+	for docType, extra := range extraTypeKeys {
+		if _, ok := cache[docType]; ok {
+			continue
+		}
+		set := make(map[string]bool, len(union)+len(extra))
+		for k := range union {
+			set[k] = true
+		}
+		for _, k := range extra {
+			set[k] = true
+		}
+		cache[docType] = set
+	}
+	return &keyCacheSnapshot{known: cache, union: union}
+}
 
 // LoadLedgerTemplates unions the frontmatter keys declared by
 // <root>/templates/*.md into the known-key sets: a template's keys
@@ -47,36 +102,40 @@ var extraTypeKeys = map[string][]string{}
 // the registry returned by TemplateKeyRegistry stays built-in only so
 // generated manifests keep mirroring the engine schema.
 func LoadLedgerTemplates(root string) error {
-	extraTypeKeys = map[string][]string{}
+	nextExtra := map[string][]string{}
 	paths, err := filepath.Glob(filepath.Join(root, "templates", "*.md"))
-	if err != nil || len(paths) == 0 {
-		return err
-	}
-	for _, p := range paths {
-		raw, err := os.ReadFile(p)
-		if err != nil {
-			continue
-		}
-		front := ExtractFrontMatter(string(raw))
-		if front == "" {
-			continue
-		}
-		var node yaml.Node
-		if yaml.Unmarshal([]byte(front), &node) != nil || len(node.Content) == 0 || node.Content[0].Kind != yaml.MappingNode {
-			continue
-		}
-		doc := node.Content[0]
-		docType := scalarValue(doc, "type")
-		if docType == "" {
-			continue
-		}
-		for _, k := range mappingKeys(doc) {
-			if !slices.Contains(extraTypeKeys[docType], k) {
-				extraTypeKeys[docType] = append(extraTypeKeys[docType], k)
+	if err == nil {
+		for _, p := range paths {
+			raw, err := os.ReadFile(p)
+			if err != nil {
+				continue
+			}
+			front := ExtractFrontMatter(string(raw))
+			if front == "" {
+				continue
+			}
+			var node yaml.Node
+			if yaml.Unmarshal([]byte(front), &node) != nil || len(node.Content) == 0 || node.Content[0].Kind != yaml.MappingNode {
+				continue
+			}
+			doc := node.Content[0]
+			docType := scalarValue(doc, "type")
+			if docType == "" {
+				continue
+			}
+			for _, k := range mappingKeys(doc) {
+				if !slices.Contains(nextExtra[docType], k) {
+					nextExtra[docType] = append(nextExtra[docType], k)
+				}
 			}
 		}
 	}
-	return nil
+	extraTypeKeysMu.Lock()
+	extraTypeKeys = nextExtra
+	snap := buildKeyCacheSnapshot()
+	extraTypeKeysMu.Unlock()
+	keyCache.Store(snap)
+	return err
 }
 
 // TemplateKeyRegistry returns a copy of the per-type frontmatter key
@@ -101,6 +160,12 @@ var closedScenarioKeys = []string{"given", "when", "expect", "covers"}
 // Documents with an unrecognized type fall back to it so a new type
 // does not mass-fire unknown-key advisories.
 func UnionKeys() map[string]bool {
+	extraTypeKeysMu.Lock()
+	defer extraTypeKeysMu.Unlock()
+	return unionKeysLocked()
+}
+
+func unionKeysLocked() map[string]bool {
 	out := map[string]bool{}
 	for _, keys := range TemplateKeys {
 		for _, k := range keys {
@@ -121,26 +186,11 @@ func UnionKeys() map[string]bool {
 var engineReadKeys = []string{"links", "supersedes"}
 
 func knownKeySet(docType string) map[string]bool {
-	out := make(map[string]bool, len(engineReadKeys)+8)
-	if typeKeys, ok := TemplateKeys[docType]; ok {
-		for _, k := range typeKeys {
-			out[k] = true
-		}
-	} else {
-		// A custom or legacy doc type falls back to the union of
-		// known keys: only keys unknown everywhere are advisory, so
-		// an unrecognized type cannot mass-fire on title or type.
-		for k := range UnionKeys() {
-			out[k] = true
-		}
+	snap := keyCache.Load()
+	if set, ok := snap.known[docType]; ok {
+		return set
 	}
-	for _, k := range extraTypeKeys[docType] {
-		out[k] = true
-	}
-	for _, k := range engineReadKeys {
-		out[k] = true
-	}
-	return out
+	return snap.union
 }
 
 // strictFrontMatter parses frontmatter node-first. Anchors, aliases,

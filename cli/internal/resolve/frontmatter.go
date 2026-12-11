@@ -142,6 +142,9 @@ type PackageFrontMatter struct {
 // detection works on Windows checkouts (autocrlf) too.
 func normalizeDoc(content string) string {
 	content = strings.TrimPrefix(content, "\uFEFF")
+	if !strings.ContainsRune(content, '\r') {
+		return content
+	}
 	return strings.ReplaceAll(content, "\r\n", "\n")
 }
 

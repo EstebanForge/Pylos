@@ -202,38 +202,18 @@ func nonEmptyList(list []string) []string {
 // side: the states set check through the shipped set-check rules and
 // the triple comparison through the transition extractors. Runs on
 // every lint that can read the project source.
-func machineParityFindings(kbRoot string, cfg config.Config, allowExternal bool) []report.Finding {
+func machineParityFindings(kbRoot string, cfg config.Config, allowExternal bool, docs []corpusDoc) []report.Finding {
 	var out []report.Finding
-	_ = filepath.WalkDir(filepath.Join(kbRoot, "domain"), func(p string, d os.DirEntry, err error) error {
-		if err != nil {
-			return nil
+	for _, d := range docs {
+		if !strings.HasPrefix(d.rel, "domain/") || d.meta.Type != "domain-entity" {
+			continue
 		}
-		if d.IsDir() {
-			if strings.HasPrefix(d.Name(), "_") {
-				return filepath.SkipDir
-			}
-			return nil
+		base := filepath.Base(d.rel)
+		if base == "README.md" || base == "AGENTS.md" {
+			continue
 		}
-		name := d.Name()
-		if name == "README.md" || name == "AGENTS.md" || filepath.Ext(name) != ".md" || strings.HasPrefix(name, "._") {
-			return nil
-		}
-		data, err := readBounded(p)
-		if err != nil {
-			return nil
-		}
-		var meta resolve.DocMeta
-		if !resolve.ParseDocMeta(string(data), &meta) || meta.Type != "domain-entity" {
-			return nil
-		}
-		rel, err := filepath.Rel(kbRoot, p)
-		if err != nil {
-			return nil
-		}
-		rel = filepath.ToSlash(rel)
-		out = append(out, machineCodeFindings(kbRoot, rel, meta, cfg, allowExternal)...)
-		return nil
-	})
+		out = append(out, machineCodeFindings(kbRoot, d.rel, d.meta, cfg, allowExternal)...)
+	}
 	return out
 }
 

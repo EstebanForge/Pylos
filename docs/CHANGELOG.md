@@ -3,12 +3,16 @@ title: "Pylos Changelog"
 type: meta
 status: active
 created: 2026-01-26
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 
 # Pylos Changelog
 
 Notable changes to the Pylos format and `pylos` CLI.
+
+## 2026-12-10
+
+- 1.2.9: Optimized `pylos` lint throughput, memory footprint, and local binary size. Added per-run `Registry` caching (`CacheWorktree`), atomic template key-set snapshots, single-pass body-line scanning, inverted-index `BM25Index`, shared parity corpus collection, and bounded parallel project walks for import boundaries and route parity. Stripped local builds in `Justfile` (`CGO_ENABLED=0 -trimpath -ldflags="-s -w"`, dropping `pylos/bin/pylos` from 9.9M to 6.8M) and added `go test -race ./...` to `just ci`.
 
 ## 2026-12-09
 

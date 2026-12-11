@@ -3,18 +3,16 @@ default:
 
 # Build the engine binary to pylos/bin/pylos
 build:
-    go build -C cli -o ../pylos/bin/pylos ./cmd/pylos
+    CGO_ENABLED=0 go build -C cli -trimpath -ldflags="-s -w" -o ../pylos/bin/pylos ./cmd/pylos
 
 # Run all engine tests (builds the binary first: cmd tests exec it)
-test:
-    go build -C cli -o ../pylos/bin/pylos ./cmd/pylos
+test: build
     cd cli && go test ./...
 
 # Local CI gate: gofmt, vet, tests, own-ledger lint
-ci:
+ci: build
     test -z "$(gofmt -l cli)"
-    go build -C cli -o ../pylos/bin/pylos ./cmd/pylos
-    cd cli && go vet ./... && go test ./...
+    cd cli && go vet ./... && go test -race ./...
     ./pylos/bin/pylos lint --pylos pylos
 
 # Full release pipeline: gates, cross-build, sign, notarize, pack, publish

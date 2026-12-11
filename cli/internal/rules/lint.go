@@ -14,6 +14,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"unicode"
 
 	"github.com/estebanforge/pylos/cli/internal/config"
@@ -32,6 +33,9 @@ type LintOptions struct {
 	// windows stay silent instead of judging against the wall clock.
 	HeadTS       int64
 	StrictProofs bool
+	// Config optionally supplies a preloaded config for kbRoot; callers
+	// reusing LintOptions across ledgers must leave it nil.
+	Config *config.Config
 }
 
 var (
@@ -78,14 +82,30 @@ func Lint(kbRoot string, opts LintOptions) []report.Finding {
 	// Every PYLON064 surface (lint, both gates) flows through here, so
 	// the ledger's own templates extend the key registry once per run.
 	_ = resolve.LoadLedgerTemplates(kbRoot)
-	cfg, err := config.Load(kbRoot)
+	var cfg config.Config
+	if opts.Config != nil {
+		cfg = *opts.Config
+	} else {
+		var err error
+		cfg, err = config.Load(kbRoot)
+		if err != nil {
+			return []report.Finding{{
+				RuleID:   "PYLON001",
+				Severity: report.SeverityError,
+				Grade:    report.GradeForced,
+				File:     "manifests/pylos.yaml",
+				Message:  "invalid manifests/pylos.yaml: " + err.Error(),
+			}}
+		}
+	}
+	decisionNameRe, err := regexp.Compile(`^` + regexp.QuoteMeta(cfg.DecisionPrefixOrDefault()) + `\d{4}-.+\.md$`)
 	if err != nil {
 		return []report.Finding{{
 			RuleID:   "PYLON001",
 			Severity: report.SeverityError,
 			Grade:    report.GradeForced,
 			File:     "manifests/pylos.yaml",
-			Message:  "invalid manifests/pylos.yaml: " + err.Error(),
+			Message:  "invalid decision_prefix in manifests/pylos.yaml: " + err.Error(),
 		}}
 	}
 
@@ -108,6 +128,10 @@ func Lint(kbRoot string, opts LintOptions) []report.Finding {
 	var docs []corpusDoc
 	var rawDocs []corpusDoc
 	var junk []string
+	var regPool *registryPool
+	if opts.HasCode {
+		regPool = newRegistryPool(filepath.Join(kbRoot, "extensions"), opts.AllowExternal)
+	}
 	_ = filepath.WalkDir(kbRoot, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
 			rel, relErr := filepath.Rel(kbRoot, p)
@@ -176,12 +200,13 @@ func Lint(kbRoot string, opts LintOptions) []report.Finding {
 				}
 			}
 		}
-		findings = append(findings, lintDoc(kbRoot, rel, content, cfg, opts)...)
+		var meta resolve.DocMeta
+		metaOK := resolve.ParseDocMeta(content, &meta)
+		findings = append(findings, lintDocWithMeta(kbRoot, rel, content, meta, metaOK, cfg, opts, regPool, decisionNameRe)...)
 		// Raw content rides along even when frontmatter fails strict
 		// parsing: the secret scan reads bodies, not metadata.
 		rawDocs = append(rawDocs, corpusDoc{rel: rel, content: content})
-		var meta resolve.DocMeta
-		if resolve.ParseDocMeta(content, &meta) {
+		if metaOK {
 			docs = append(docs, corpusDoc{rel: rel, content: content, meta: meta})
 		}
 		return nil
@@ -214,10 +239,14 @@ func Lint(kbRoot string, opts LintOptions) []report.Finding {
 		findings = append(findings, lintImportBoundaries(kbRoot, cfg, changedSet)...)
 	}
 	if opts.HasCode {
-		findings = append(findings, scanMachineFormalProofs(kbRoot, cfg, docs, opts.AllowExternal)...)
+		findings = append(findings, scanMachineFormalProofsWithPool(kbRoot, cfg, docs, opts.AllowExternal, regPool)...)
 	}
 	if opts.HasCode {
-		findings = append(findings, lintParity(kbRoot, cfg, opts.AllowExternal)...)
+		if !opts.ChangedOnly {
+			findings = append(findings, lintParityWithDocs(kbRoot, cfg, opts.AllowExternal, docs)...)
+		} else {
+			findings = append(findings, lintParity(kbRoot, cfg, opts.AllowExternal)...)
+		}
 	}
 	if opts.StrictProofs || cfg.StrictProofs {
 		findings = append(findings, scanMachineStrictProofs(docs)...)
@@ -252,9 +281,60 @@ func scanMachineStrictProofs(docs []corpusDoc) []report.Finding {
 	return out
 }
 
+type registryKey struct {
+	extDir        string
+	ref           string
+	exts          string
+	allowExternal bool
+}
+
+type registryPool struct {
+	mu            sync.Mutex
+	extDir        string
+	allowExternal bool
+	m             map[registryKey]*resolve.Registry
+}
+
+func newRegistryPool(extDir string, allowExternal bool) *registryPool {
+	return &registryPool{
+		extDir:        extDir,
+		allowExternal: allowExternal,
+		m:             make(map[registryKey]*resolve.Registry),
+	}
+}
+
+func (p *registryPool) get(exts []string, ref string) *resolve.Registry {
+	key := registryKey{
+		extDir:        p.extDir,
+		ref:           ref,
+		exts:          strings.Join(exts, ","),
+		allowExternal: p.allowExternal,
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if reg, ok := p.m[key]; ok {
+		return reg
+	}
+	reg := resolve.NewRegistryWithOptions(resolve.RegistryOptions{
+		Extensions:    exts,
+		ExtDir:        p.extDir,
+		Ref:           ref,
+		AllowExternal: p.allowExternal,
+		CacheWorktree: true,
+	})
+	p.m[key] = reg
+	return reg
+}
+
 func scanMachineFormalProofs(kbRoot string, cfg config.Config, docs []corpusDoc, allowExternal bool) []report.Finding {
+	return scanMachineFormalProofsWithPool(kbRoot, cfg, docs, allowExternal, newRegistryPool(filepath.Join(kbRoot, "extensions"), allowExternal))
+}
+
+func scanMachineFormalProofsWithPool(kbRoot string, cfg config.Config, docs []corpusDoc, allowExternal bool, pool *registryPool) []report.Finding {
+	if pool == nil {
+		pool = newRegistryPool(filepath.Join(kbRoot, "extensions"), allowExternal)
+	}
 	var out []report.Finding
-	extDir := filepath.Join(kbRoot, "extensions")
 	for _, d := range docs {
 		if d.meta.Type != "domain-entity" || len(d.meta.Machines) == 0 {
 			continue
@@ -278,12 +358,7 @@ func scanMachineFormalProofs(kbRoot string, cfg config.Config, docs []corpusDoc,
 							"machine "+m.Machine+": "+field.name+" target did not resolve: "+ref))
 						continue
 					}
-					reg := resolve.NewRegistryWithOptions(resolve.RegistryOptions{
-						Extensions:    exts,
-						ExtDir:        extDir,
-						Ref:           baseRef,
-						AllowExternal: allowExternal,
-					})
+					reg := pool.get(exts, baseRef)
 					if v := reg.Resolve(projRoot, kind, ref); !v.Resolved {
 						out = append(out, errFinding("PYLON035", d.rel, 1,
 							"machine "+m.Machine+": "+field.name+" target did not resolve: "+ref))
@@ -648,9 +723,14 @@ func archiveToZone(kbRoot, rel, rootZone string) string {
 }
 
 func lintDoc(kbRoot, rel, content string, cfg config.Config, opts LintOptions) []report.Finding {
-	var out []report.Finding
 	var meta resolve.DocMeta
-	if !resolve.ParseDocMeta(content, &meta) || strings.TrimSpace(meta.Title) == "" || strings.TrimSpace(meta.Type) == "" {
+	metaOK := resolve.ParseDocMeta(content, &meta)
+	return lintDocWithMeta(kbRoot, rel, content, meta, metaOK, cfg, opts, nil, nil)
+}
+
+func lintDocWithMeta(kbRoot, rel, content string, meta resolve.DocMeta, metaOK bool, cfg config.Config, opts LintOptions, pool *registryPool, decisionNameRe *regexp.Regexp) []report.Finding {
+	var out []report.Finding
+	if !metaOK || strings.TrimSpace(meta.Title) == "" || strings.TrimSpace(meta.Type) == "" {
 		msg := "missing or invalid frontmatter (requires title and type)"
 		if len(meta.ParseErrors) > 0 {
 			msg = "invalid frontmatter: " + meta.ParseErrors[0]
@@ -684,7 +764,10 @@ func lintDoc(kbRoot, rel, content string, cfg config.Config, opts LintOptions) [
 
 	if rootZone == "decisions" && meta.Status == "accepted" {
 		prefix := cfg.DecisionPrefixOrDefault()
-		nameRe := regexp.MustCompile(`^` + prefix + `\d{4}-.+\.md$`)
+		nameRe := decisionNameRe
+		if nameRe == nil {
+			nameRe = regexp.MustCompile(`^` + prefix + `\d{4}-.+\.md$`)
+		}
 		if !nameRe.MatchString(filepath.Base(rel)) {
 			out = append(out, errFinding("PYLON010", rel, 1, "accepted decision must be named "+prefix+"NNNN-slug.md"))
 		}
@@ -711,12 +794,10 @@ func lintDoc(kbRoot, rel, content string, cfg config.Config, opts LintOptions) [
 	}
 
 	body := resolve.WithoutFrontMatter(content)
-	out = append(out, checkMarkdownLinks(cfg.Schemes, kbRoot, rel, body)...)
-	out = append(out, checkMachinePaths(rel, body)...)
-	out = append(out, checkSTE100(rel, body)...)
+	out = append(out, checkBodyLines(cfg.Schemes, kbRoot, rel, body)...)
 
 	if opts.HasCode {
-		out = append(out, checkContracts(kbRoot, rel, content, cfg, opts.AllowExternal)...)
+		out = append(out, checkContractsWithPool(kbRoot, rel, content, meta.Type, cfg, opts.AllowExternal, pool)...)
 	}
 	return out
 }
@@ -791,11 +872,32 @@ func statusMatchesFolder(rootZone, rel, status string) bool {
 	}
 }
 
+func checkBodyLines(schemes []string, kbRoot, rel, body string) []report.Finding {
+	return checkBodyLinesWithFlags(schemes, kbRoot, rel, body, true, true, true)
+}
+
 func checkMarkdownLinks(schemes []string, kbRoot, rel, body string) []report.Finding {
-	var out []report.Finding
-	dir := filepath.Dir(filepath.Join(kbRoot, filepath.FromSlash(rel)))
+	return checkBodyLinesWithFlags(schemes, kbRoot, rel, body, true, false, false)
+}
+
+func checkMachinePaths(rel, body string) []report.Finding {
+	return checkBodyLinesWithFlags(nil, "", rel, body, false, true, false)
+}
+
+func checkSTE100(rel, body string) []report.Finding {
+	return checkBodyLinesWithFlags(nil, "", rel, body, false, false, true)
+}
+
+func checkBodyLinesWithFlags(schemes []string, kbRoot, rel, body string, doLinks, doPaths, doSTE bool) []report.Finding {
+	var linksOut, pathsOut, steOut []report.Finding
+	var dir string
+	if doLinks {
+		dir = filepath.Dir(filepath.Join(kbRoot, filepath.FromSlash(rel)))
+	}
 	inFence := false
-	for idx, line := range strings.Split(body, "\n") {
+	for idx, rest, hasMore := 0, body, true; hasMore; idx++ {
+		var line string
+		line, rest, hasMore = strings.Cut(rest, "\n")
 		trim := strings.TrimSpace(line)
 		if strings.HasPrefix(trim, "```") {
 			inFence = !inFence
@@ -804,39 +906,95 @@ func checkMarkdownLinks(schemes []string, kbRoot, rel, body string) []report.Fin
 		if inFence {
 			continue
 		}
-		for _, m := range mdLinkRe.FindAllStringSubmatch(line, -1) {
-			target := m[1]
-			if strings.HasPrefix(target, "http://") || strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "mailto:") {
-				continue
+		if doLinks && strings.Contains(line, "](") {
+			for _, m := range mdLinkRe.FindAllStringSubmatch(line, -1) {
+				target := m[1]
+				if strings.HasPrefix(target, "http://") || strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "mailto:") {
+					continue
+				}
+				if scheme, uriRest, ok := strings.Cut(target, "://"); ok {
+					if !slices.Contains(schemes, scheme) && scheme != "pylos" {
+						continue
+					}
+					// The ledger's own scheme is engine-owned: the path
+					// must be well formed AND the document must exist under
+					// the ledger root, so renamed entities break loudly
+					// instead of rotting silently. Extra declared schemes
+					// stay grammar-only: their resolution semantics are
+					// the ledger's, not the engine's.
+					if !wellFormedURIPath(uriRest) {
+						linksOut = append(linksOut, errFinding("PYLON012", rel, idx+1, "malformed "+scheme+" link: "+target))
+						continue
+					}
+					if scheme != "pylos" {
+						continue
+					}
+					if _, err := os.Stat(filepath.Join(kbRoot, filepath.FromSlash(uriRest))); err != nil {
+						linksOut = append(linksOut, errFinding("PYLON012", rel, idx+1, "broken pylos:// link: "+target))
+					}
+					continue
+				}
+				resolved := filepath.Clean(filepath.Join(dir, filepath.FromSlash(target)))
+				if _, err := os.Stat(resolved); err != nil {
+					linksOut = append(linksOut, errFinding("PYLON012", rel, idx+1, "broken internal link: "+target))
+				}
 			}
-			if scheme, rest, ok := strings.Cut(target, "://"); ok {
-				if !slices.Contains(schemes, scheme) && scheme != "pylos" {
-					continue
-				}
-				// The ledger's own scheme is engine-owned: the path
-				// must be well formed AND the document must exist under
-				// the ledger root, so renamed entities break loudly
-				// instead of rotting silently. Extra declared schemes
-				// stay grammar-only: their resolution semantics are
-				// the ledger's, not the engine's.
-				if !wellFormedURIPath(rest) {
-					out = append(out, errFinding("PYLON012", rel, idx+1, "malformed "+scheme+" link: "+target))
-					continue
-				}
-				if scheme != "pylos" {
-					continue
-				}
-				if _, err := os.Stat(filepath.Join(kbRoot, filepath.FromSlash(rest))); err != nil {
-					out = append(out, errFinding("PYLON012", rel, idx+1, "broken pylos:// link: "+target))
-				}
-				continue
+		}
+		if doPaths && (strings.ContainsRune(line, '/') || strings.ContainsRune(line, '\\')) {
+			stripped := line
+			if strings.ContainsRune(line, '`') {
+				stripped = inlineCodeRe.ReplaceAllString(line, " ")
 			}
-			resolved := filepath.Clean(filepath.Join(dir, filepath.FromSlash(target)))
-			if _, err := os.Stat(resolved); err != nil {
-				out = append(out, errFinding("PYLON012", rel, idx+1, "broken internal link: "+target))
+			if m := machinePathRe.FindStringSubmatch(stripped); len(m) > 1 {
+				pathsOut = append(pathsOut, errFinding("PYLON033", rel, idx+1, "raw machine path "+m[1]+" (use repo:// or pylos://)"))
+			}
+		}
+		if doSTE && trim != "" && !strings.HasPrefix(trim, "#") && !strings.HasPrefix(trim, "|") && !strings.HasPrefix(trim, "<!--") {
+			limit := 25
+			if isProceduralLine(trim) {
+				limit = 20
+			}
+			cleaned := trim
+			if strings.Contains(cleaned, "<!--") {
+				cleaned = strings.TrimSpace(htmlCommentRe.ReplaceAllString(cleaned, " "))
+			}
+			if strings.ContainsRune(cleaned, '`') {
+				cleaned = inlineCodeRe.ReplaceAllString(cleaned, "code")
+			}
+			if strings.ContainsRune(cleaned, '=') {
+				cleaned = sizingTailRe.ReplaceAllString(cleaned, "")
+			}
+			for sentRest, sentMore := cleaned, true; sentMore; {
+				var sentence string
+				sentence, sentRest, sentMore = strings.Cut(sentRest, ". ")
+				words := nonSymbolTokens(sentence)
+				if len(words) > limit {
+					// The preview keeps raw tokens so the message, and
+					// therefore every baseline key built from it, stays
+					// stable across counter changes.
+					head := strings.Fields(sentence)
+					if len(head) > 8 {
+						head = head[:8]
+					}
+					steOut = append(steOut, advisoryFinding("PYLON006", rel, idx+1, "sentence exceeds "+strconv.Itoa(limit)+" words under ASD-STE100: "+strings.Join(head, " ")))
+					break
+				}
 			}
 		}
 	}
+	if len(pathsOut) == 0 && len(steOut) == 0 {
+		return linksOut
+	}
+	if len(linksOut) == 0 && len(steOut) == 0 {
+		return pathsOut
+	}
+	if len(linksOut) == 0 && len(pathsOut) == 0 {
+		return steOut
+	}
+	out := make([]report.Finding, 0, len(linksOut)+len(pathsOut)+len(steOut))
+	out = append(out, linksOut...)
+	out = append(out, pathsOut...)
+	out = append(out, steOut...)
 	return out
 }
 
@@ -852,26 +1010,6 @@ func wellFormedURIPath(rest string) bool {
 		}
 	}
 	return true
-}
-
-func checkMachinePaths(rel, body string) []report.Finding {
-	var out []report.Finding
-	inFence := false
-	for idx, line := range strings.Split(body, "\n") {
-		trim := strings.TrimSpace(line)
-		if strings.HasPrefix(trim, "```") {
-			inFence = !inFence
-			continue
-		}
-		if inFence {
-			continue
-		}
-		stripped := inlineCodeRe.ReplaceAllString(line, " ")
-		if m := machinePathRe.FindStringSubmatch(stripped); len(m) > 1 {
-			out = append(out, errFinding("PYLON033", rel, idx+1, "raw machine path "+m[1]+" (use repo:// or pylos://)"))
-		}
-	}
-	return out
 }
 
 // sizingTailRe matches the structured effort annotation ledgers append
@@ -901,41 +1039,6 @@ func nonSymbolTokens(sentence string) []string {
 	return kept
 }
 
-func checkSTE100(rel, body string) []report.Finding {
-	var out []report.Finding
-	inFence := false
-	for idx, line := range strings.Split(body, "\n") {
-		trim := strings.TrimSpace(line)
-		if strings.HasPrefix(trim, "```") {
-			inFence = !inFence
-			continue
-		}
-		if inFence || trim == "" || strings.HasPrefix(trim, "#") || strings.HasPrefix(trim, "|") || strings.HasPrefix(trim, "<!--") {
-			continue
-		}
-		limit := 25
-		if isProceduralLine(trim) {
-			limit = 20
-		}
-		cleaned := sizingTailRe.ReplaceAllString(inlineCodeRe.ReplaceAllString(strings.TrimSpace(htmlCommentRe.ReplaceAllString(trim, " ")), "code"), "")
-		for _, sentence := range strings.Split(cleaned, ". ") {
-			words := nonSymbolTokens(sentence)
-			if len(words) > limit {
-				// The preview keeps raw tokens so the message, and
-				// therefore every baseline key built from it, stays
-				// stable across counter changes.
-				head := strings.Fields(sentence)
-				if len(head) > 8 {
-					head = head[:8]
-				}
-				out = append(out, advisoryFinding("PYLON006", rel, idx+1, "sentence exceeds "+strconv.Itoa(limit)+" words under ASD-STE100: "+strings.Join(head, " ")))
-				break
-			}
-		}
-	}
-	return out
-}
-
 func isProceduralLine(trim string) bool {
 	if strings.HasPrefix(trim, "- ") || strings.HasPrefix(trim, "* ") {
 		return true
@@ -953,65 +1056,65 @@ func isProceduralLine(trim string) bool {
 }
 
 func checkContracts(kbRoot, rel, content string, cfg config.Config, allowExternal bool) []report.Finding {
-	var out []report.Finding
-	extDir := filepath.Join(kbRoot, "extensions")
+	return checkContractsWithPool(kbRoot, rel, content, "", cfg, allowExternal, nil)
+}
 
-	var pf resolve.PlanFrontMatter
-	if resolve.ParsePlanFrontMatter(content, &pf) && len(pf.Contract.Stable) > 0 {
-		for _, entry := range pf.Contract.Stable {
-			if isBoolTrue(entry["external"]) {
-				continue
-			}
-			kindStr, _ := entry["kind"].(string)
-			idStr, _ := entry["id"].(string)
-			projAlias, projRoot, exts, ref, reason := resolveProjectTarget(kbRoot, idStr, pf.Components, cfg)
-			if projRoot == "" {
-				if reason != "" {
-					out = append(out, errFinding("PYLON003", rel, 1, "unresolved contract "+kindStr+" "+idStr+": "+reason))
+func checkContractsWithPool(kbRoot, rel, content, docType string, cfg config.Config, allowExternal bool, pool *registryPool) []report.Finding {
+	if pool == nil {
+		pool = newRegistryPool(filepath.Join(kbRoot, "extensions"), allowExternal)
+	}
+	var out []report.Finding
+
+	if docType != "package" && strings.Contains(content, "contract") {
+		var pf resolve.PlanFrontMatter
+		if resolve.ParsePlanFrontMatter(content, &pf) && len(pf.Contract.Stable) > 0 {
+			for _, entry := range pf.Contract.Stable {
+				if isBoolTrue(entry["external"]) {
+					continue
 				}
-				continue
-			}
-			_ = projAlias
-			reg := resolve.NewRegistryWithOptions(resolve.RegistryOptions{
-				Extensions:    exts,
-				ExtDir:        extDir,
-				Ref:           ref,
-				AllowExternal: allowExternal,
-			})
-			v := reg.Resolve(projRoot, resolve.Kind(kindStr), idStr)
-			if !v.Resolved {
-				out = append(out, errFinding("PYLON003", rel, 1, "unresolved contract "+kindStr+" "+idStr+": "+v.Detail))
+				kindStr, _ := entry["kind"].(string)
+				idStr, _ := entry["id"].(string)
+				projAlias, projRoot, exts, ref, reason := resolveProjectTarget(kbRoot, idStr, pf.Components, cfg)
+				if projRoot == "" {
+					if reason != "" {
+						out = append(out, errFinding("PYLON003", rel, 1, "unresolved contract "+kindStr+" "+idStr+": "+reason))
+					}
+					continue
+				}
+				_ = projAlias
+				reg := pool.get(exts, ref)
+				v := reg.Resolve(projRoot, resolve.Kind(kindStr), idStr)
+				if !v.Resolved {
+					out = append(out, errFinding("PYLON003", rel, 1, "unresolved contract "+kindStr+" "+idStr+": "+v.Detail))
+				}
 			}
 		}
 	}
 
-	var pkg resolve.PackageFrontMatter
-	if resolve.ParsePackageFrontMatter(content, &pkg) && pkg.Type == "package" && len(pkg.Exposes) > 0 {
-		for _, entry := range pkg.Exposes {
-			if isBoolTrue(entry["pending"]) || isBoolTrue(entry["external"]) {
-				continue
-			}
-			kindStr, _ := entry["kind"].(string)
-			idStr, _ := entry["id"].(string)
-			_, projRoot, exts, ref, reason := resolveProjectTarget(kbRoot, idStr, []string{pkg.Package}, cfg)
-			if projRoot == "" {
-				if reason != "" {
-					out = append(out, errFinding("PYLON003", rel, 1, "unresolved exposes "+kindStr+" "+idStr+": "+reason))
+	if (docType == "" || docType == "package") && strings.Contains(content, "exposes:") {
+		var pkg resolve.PackageFrontMatter
+		if resolve.ParsePackageFrontMatter(content, &pkg) && pkg.Type == "package" && len(pkg.Exposes) > 0 {
+			for _, entry := range pkg.Exposes {
+				if isBoolTrue(entry["pending"]) || isBoolTrue(entry["external"]) {
+					continue
 				}
-				continue
-			}
-			if pkg.Ref != "" {
-				ref = pkg.Ref
-			}
-			reg := resolve.NewRegistryWithOptions(resolve.RegistryOptions{
-				Extensions:    exts,
-				ExtDir:        extDir,
-				Ref:           ref,
-				AllowExternal: allowExternal,
-			})
-			v := reg.Resolve(projRoot, resolve.Kind(kindStr), idStr)
-			if !v.Resolved {
-				out = append(out, errFinding("PYLON003", rel, 1, "unresolved exposes "+kindStr+" "+idStr+": "+v.Detail))
+				kindStr, _ := entry["kind"].(string)
+				idStr, _ := entry["id"].(string)
+				_, projRoot, exts, ref, reason := resolveProjectTarget(kbRoot, idStr, []string{pkg.Package}, cfg)
+				if projRoot == "" {
+					if reason != "" {
+						out = append(out, errFinding("PYLON003", rel, 1, "unresolved exposes "+kindStr+" "+idStr+": "+reason))
+					}
+					continue
+				}
+				if pkg.Ref != "" {
+					ref = pkg.Ref
+				}
+				reg := pool.get(exts, ref)
+				v := reg.Resolve(projRoot, resolve.Kind(kindStr), idStr)
+				if !v.Resolved {
+					out = append(out, errFinding("PYLON003", rel, 1, "unresolved exposes "+kindStr+" "+idStr+": "+v.Detail))
+				}
 			}
 		}
 	}

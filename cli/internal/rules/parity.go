@@ -9,8 +9,10 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"slices"
 	"strings"
+	"sync"
 
 	"github.com/estebanforge/pylos/cli/internal/config"
 	"github.com/estebanforge/pylos/cli/internal/report"
@@ -33,10 +35,60 @@ const (
 // source must mention the route path somewhere (a registration can
 // carry method or framework specifics, so this check is advisory).
 func lintParity(kbRoot string, cfg config.Config, allowExternal bool) []report.Finding {
-	findings := parityStates(kbRoot, cfg, allowExternal)
-	findings = append(findings, parityRoutes(kbRoot, cfg)...)
-	findings = append(findings, machineParityFindings(kbRoot, cfg, allowExternal)...)
+	return lintParityWithDocs(kbRoot, cfg, allowExternal, collectParityDocs(kbRoot, cfg, "domain", "packages"))
+}
+
+func lintParityWithDocs(kbRoot string, cfg config.Config, allowExternal bool, docs []corpusDoc) []report.Finding {
+	findings := parityStates(kbRoot, cfg, allowExternal, docs)
+	findings = append(findings, parityRoutes(kbRoot, cfg, docs)...)
+	findings = append(findings, machineParityFindings(kbRoot, cfg, allowExternal, docs)...)
 	return findings
+}
+
+func collectParityDocs(kbRoot string, cfg config.Config, subdirs ...string) []corpusDoc {
+	var docs []corpusDoc
+	for _, sub := range subdirs {
+		_ = filepath.WalkDir(filepath.Join(kbRoot, sub), func(p string, d os.DirEntry, err error) error {
+			if err != nil {
+				return nil
+			}
+			rel, relErr := filepath.Rel(kbRoot, p)
+			if relErr != nil {
+				return nil
+			}
+			rel = filepath.ToSlash(rel)
+			if d.IsDir() {
+				if strings.HasPrefix(d.Name(), "_") || isNestedLedgerDir(kbRoot, p) {
+					return filepath.SkipDir
+				}
+				return nil
+			}
+			if !d.Type().IsRegular() {
+				return nil
+			}
+			for _, pat := range cfg.Exclude {
+				if resolve.MatchGlob(pat, rel) {
+					return nil
+				}
+			}
+			name := d.Name()
+			if name == "README.md" || name == "AGENTS.md" || filepath.Ext(name) != ".md" || strings.HasPrefix(name, "._") {
+				return nil
+			}
+			data, err := readBounded(p)
+			if err != nil {
+				return nil
+			}
+			content := string(data)
+			var meta resolve.DocMeta
+			if !resolve.ParseDocMeta(content, &meta) {
+				return nil
+			}
+			docs = append(docs, corpusDoc{rel: rel, content: content, meta: meta})
+			return nil
+		})
+	}
+	return docs
 }
 
 // parityCase is one enum member: its identifier, its literal backing
@@ -48,40 +100,20 @@ type parityCase struct {
 	valued bool
 }
 
-// parityStates walks domain/ entities and checks the declared state
-// sets against the enums the symbol pointers name.
-func parityStates(kbRoot string, cfg config.Config, allowExternal bool) []report.Finding {
+// parityStates checks domain/ entities' declared state sets against
+// the enums the symbol pointers name.
+func parityStates(kbRoot string, cfg config.Config, allowExternal bool, docs []corpusDoc) []report.Finding {
 	var out []report.Finding
-	_ = filepath.WalkDir(filepath.Join(kbRoot, "domain"), func(p string, d os.DirEntry, err error) error {
-		if err != nil {
-			return nil
+	for _, d := range docs {
+		if !strings.HasPrefix(d.rel, "domain/") || d.meta.Type != "domain-entity" {
+			continue
 		}
-		if d.IsDir() {
-			if strings.HasPrefix(d.Name(), "_") {
-				return filepath.SkipDir
-			}
-			return nil
+		base := filepath.Base(d.rel)
+		if base == "README.md" || base == "AGENTS.md" {
+			continue
 		}
-		name := d.Name()
-		if name == "README.md" || name == "AGENTS.md" || filepath.Ext(name) != ".md" || strings.HasPrefix(name, "._") {
-			return nil
-		}
-		data, err := readBounded(p)
-		if err != nil {
-			return nil
-		}
-		var meta resolve.DocMeta
-		if !resolve.ParseDocMeta(string(data), &meta) || meta.Type != "domain-entity" {
-			return nil
-		}
-		rel, err := filepath.Rel(kbRoot, p)
-		if err != nil {
-			return nil
-		}
-		rel = filepath.ToSlash(rel)
-		out = append(out, checkEntityStates(kbRoot, rel, meta, cfg, allowExternal)...)
-		return nil
-	})
+		out = append(out, checkEntityStates(kbRoot, d.rel, d.meta, cfg, allowExternal)...)
+	}
 	return out
 }
 
@@ -193,40 +225,23 @@ func compareStates(rel string, states resolve.StringOrList, cases []parityCase) 
 
 // parityRoutes checks each active package's route exposes against the
 // project source: the declared path literal must appear somewhere.
-func parityRoutes(kbRoot string, cfg config.Config) []report.Finding {
-	routes := map[string][]routeDecl{} // alias -> declared routes with their anchor doc
-	_ = filepath.WalkDir(filepath.Join(kbRoot, "packages"), func(p string, d os.DirEntry, err error) error {
-		if err != nil {
-			return nil
+func parityRoutes(kbRoot string, cfg config.Config, docs []corpusDoc) []report.Finding {
+	routes := map[string][]routeDecl{}
+	for _, d := range docs {
+		if !strings.HasPrefix(d.rel, "packages/") || d.meta.Type != "package" || d.meta.Status == "deprecated" || d.meta.Status == "retired" {
+			continue
 		}
-		if d.IsDir() {
-			if strings.HasPrefix(d.Name(), "_") {
-				return filepath.SkipDir
-			}
-			return nil
+		base := filepath.Base(d.rel)
+		if base == "README.md" || base == "AGENTS.md" {
+			continue
 		}
-		name := d.Name()
-		if name == "README.md" || name == "AGENTS.md" || filepath.Ext(name) != ".md" || strings.HasPrefix(name, "._") {
-			return nil
-		}
-		data, err := readBounded(p)
-		if err != nil {
-			return nil
-		}
-		content := string(data)
-		var meta resolve.DocMeta
-		if !resolve.ParseDocMeta(content, &meta) || meta.Type != "package" || meta.Status == "deprecated" || meta.Status == "retired" {
-			return nil
+		if !strings.Contains(d.content, "exposes") {
+			continue
 		}
 		var pkg resolve.PackageFrontMatter
-		if !resolve.ParsePackageFrontMatter(content, &pkg) {
-			return nil
+		if !resolve.ParsePackageFrontMatter(d.content, &pkg) {
+			continue
 		}
-		rel, err := filepath.Rel(kbRoot, p)
-		if err != nil {
-			return nil
-		}
-		rel = filepath.ToSlash(rel)
 		for _, entry := range pkg.Exposes {
 			kindStr, _ := entry["kind"].(string)
 			if kindOr(kindStr) != "route" {
@@ -237,18 +252,26 @@ func parityRoutes(kbRoot string, cfg config.Config) []report.Finding {
 			if !ok || u.Scheme != "repo" || u.Path == "" {
 				continue
 			}
-			routes[u.Alias] = append(routes[u.Alias], routeDecl{path: uriSurfacePath(u.Path), doc: rel})
+			routes[u.Alias] = append(routes[u.Alias], routeDecl{path: uriSurfacePath(u.Path), doc: d.rel})
 		}
+	}
+	return evalParityRoutes(kbRoot, cfg, routes)
+}
+
+func evalParityRoutes(kbRoot string, cfg config.Config, routes map[string][]routeDecl) []report.Finding {
+	aliases := slices.Sorted(maps.Keys(routes))
+	if len(aliases) == 0 {
 		return nil
-	})
-	var out []report.Finding
-	for _, alias := range slices.Sorted(maps.Keys(routes)) {
+	}
+	perAlias := make([][]report.Finding, len(aliases))
+	evalOne := func(idx int) {
+		alias := aliases[idx]
 		root := cfg.ProjectPath(kbRoot, alias)
 		if root == "" {
 			for _, r := range routes[alias] {
-				out = append(out, parityNotEvaluated(r.doc, fmt.Sprintf("project %q is not registered", alias)))
+				perAlias[idx] = append(perAlias[idx], parityNotEvaluated(r.doc, fmt.Sprintf("project %q is not registered", alias)))
 			}
-			continue
+			return
 		}
 		// One walk over deduped paths; a path shared by two packages
 		// costs one scan, not two.
@@ -261,10 +284,35 @@ func parityRoutes(kbRoot string, cfg config.Config) []report.Finding {
 		found := scanRoutePaths(root, paths)
 		for _, r := range routes[alias] {
 			if !found[r.path] {
-				out = append(out, advisoryFinding(parityRouteID, r.doc, 1,
+				perAlias[idx] = append(perAlias[idx], advisoryFinding(parityRouteID, r.doc, 1,
 					fmt.Sprintf("PARITY_ROUTE_MISMATCH: no source line in %s mentions the declared route path %s (dynamic registration is out of the extractor's reach)", alias, r.path)))
 			}
 		}
+	}
+	if len(aliases) == 1 {
+		evalOne(0)
+		return perAlias[0]
+	}
+	workers := min(len(aliases), max(1, runtime.GOMAXPROCS(0)))
+	ch := make(chan int, len(aliases))
+	for i := range aliases {
+		ch <- i
+	}
+	close(ch)
+	var wg sync.WaitGroup
+	wg.Add(workers)
+	for range workers {
+		go func() {
+			defer wg.Done()
+			for idx := range ch {
+				evalOne(idx)
+			}
+		}()
+	}
+	wg.Wait()
+	var out []report.Finding
+	for _, f := range perAlias {
+		out = append(out, f...)
 	}
 	return out
 }

@@ -58,3 +58,31 @@ func TestDecisionPrefixConfiguredRejectsOtherShapes(t *testing.T) {
 		t.Fatal("D0001 must fail when the ledger configures prefix A")
 	}
 }
+
+func TestRegression_PYLON010_DecisionPrefixRegexMeta(t *testing.T) {
+	fs := Lint(decisionKB(t, "decision_prefix: \"DEC(\"\n", "DEC(0001-ok.md"), LintOptions{})
+	for _, f := range fs {
+		if f.RuleID == "PYLON010" {
+			t.Fatalf("unexpected PYLON010 for literal prefix: %+v", f)
+		}
+	}
+}
+
+func TestParallelLintRace(t *testing.T) {
+	kb1 := decisionKB(t, "decision_prefix: A\n", "A0001-one.md")
+	kb2 := decisionKB(t, "decision_prefix: B\n", "B0001-two.md")
+	done := make(chan struct{}, 4)
+	for range 2 {
+		go func() {
+			defer func() { done <- struct{}{} }()
+			_ = Lint(kb1, LintOptions{})
+		}()
+		go func() {
+			defer func() { done <- struct{}{} }()
+			_ = Lint(kb2, LintOptions{})
+		}()
+	}
+	for range 4 {
+		<-done
+	}
+}

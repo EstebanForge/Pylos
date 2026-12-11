@@ -4,16 +4,19 @@
 package resolve
 
 import (
+	"bytes"
 	"context"
 	"io"
 	"io/fs"
 	"maps"
 	"os"
 	"os/exec"
+	"path"
 	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -49,6 +52,23 @@ type RegistryOptions struct {
 	ExtDir        string
 	Ref           string
 	AllowExternal bool
+	CacheWorktree bool
+}
+
+type rootRefKey struct {
+	root string
+	ref  string
+}
+
+type rootRefRelKey struct {
+	root string
+	ref  string
+	rel  string
+}
+
+type cachedFile struct {
+	data []byte
+	ok   bool
 }
 
 // Registry dispatches core kinds and opt-in drop-in extensions.
@@ -57,7 +77,16 @@ type Registry struct {
 	extDir            string
 	ref               string
 	allowExternal     bool
+	cacheWorktree     bool
 	kinds             map[Kind]Resolver
+
+	mu        sync.RWMutex
+	hasGit    map[string]bool
+	refErrs   map[rootRefKey]string
+	files     map[rootRefRelKey]cachedFile
+	stats     map[rootRefRelKey]bool
+	lsTree    map[rootRefKey][]string
+	grepCache map[rootRefRelKey]string
 }
 
 // CoreKindDoc names a built-in contract kind and documents the id
@@ -113,17 +142,24 @@ func NewRegistryWithOptions(opts RegistryOptions) *Registry {
 		extDir:            opts.ExtDir,
 		ref:               opts.Ref,
 		allowExternal:     opts.AllowExternal,
-		kinds: map[Kind]Resolver{
-			KindFile:   resolveFile,
-			KindGlob:   resolveGlob,
-			KindSymbol: resolveSymbol,
-			KindRoute:  resolveRoute,
-			KindCLI:    resolveCLI,
-			KindEvent:  resolveEvent,
-			KindSchema: resolveSchema,
-			KindTLA:    resolveTLA,
-			KindLean:   resolveLean,
-		},
+		cacheWorktree:     opts.CacheWorktree,
+		hasGit:            make(map[string]bool),
+		refErrs:           make(map[rootRefKey]string),
+		files:             make(map[rootRefRelKey]cachedFile),
+		stats:             make(map[rootRefRelKey]bool),
+		lsTree:            make(map[rootRefKey][]string),
+		grepCache:         make(map[rootRefRelKey]string),
+	}
+	r.kinds = map[Kind]Resolver{
+		KindFile:   r.resolveFile,
+		KindGlob:   r.resolveGlob,
+		KindSymbol: r.resolveSymbol,
+		KindRoute:  r.resolveRoute,
+		KindCLI:    r.resolveCLI,
+		KindEvent:  r.resolveEvent,
+		KindSchema: r.resolveSchema,
+		KindTLA:    r.resolveTLA,
+		KindLean:   r.resolveLean,
 	}
 	for _, name := range opts.Extensions {
 		if ext, ok := builtinExtensions[name]; ok {
@@ -135,7 +171,7 @@ func NewRegistryWithOptions(opts RegistryOptions) *Registry {
 
 // Resolve resolves kind+id against projectRoot.
 func (r *Registry) Resolve(projectRoot string, kind Kind, id string) Verdict {
-	if msg := refErr(projectRoot, r.ref); msg != "" {
+	if msg := r.refErr(projectRoot, r.ref); msg != "" {
 		return Verdict{Kind: kind, ID: id, Resolved: false, Detail: msg}
 	}
 	if fn, ok := r.kinds[kind]; ok {
@@ -145,6 +181,165 @@ func (r *Registry) Resolve(projectRoot string, kind Kind, id string) Verdict {
 		return v
 	}
 	return Verdict{Kind: kind, ID: id, Resolved: false, Detail: "unknown or disabled contract kind"}
+}
+
+func (r *Registry) hasGitRepo(root string) bool {
+	r.mu.RLock()
+	v, ok := r.hasGit[root]
+	r.mu.RUnlock()
+	if ok {
+		return v
+	}
+	v = hasGitRepo(root)
+	r.mu.Lock()
+	r.hasGit[root] = v
+	r.mu.Unlock()
+	return v
+}
+
+func (r *Registry) refErr(root, ref string) string {
+	if ref == "" {
+		return ""
+	}
+	key := rootRefKey{root: root, ref: ref}
+	r.mu.RLock()
+	msg, ok := r.refErrs[key]
+	r.mu.RUnlock()
+	if ok {
+		return msg
+	}
+	if strings.HasPrefix(ref, "-") {
+		msg = "invalid ref " + ref
+	} else if r.hasGitRepo(root) {
+		if _, err := GitRun(root, nil, "rev-parse", "--verify", "--quiet", ref+"^{commit}"); err != nil {
+			msg = "configured ref " + ref + " not resolvable"
+		}
+	}
+	r.mu.Lock()
+	r.refErrs[key] = msg
+	r.mu.Unlock()
+	return msg
+}
+
+func (r *Registry) refExists(root, ref string) bool {
+	return ref != "" && r.refErr(root, ref) == ""
+}
+
+func (r *Registry) readProjectFile(root, ref, rel string) ([]byte, bool) {
+	if !isSafeRelPath(rel) {
+		return nil, false
+	}
+	useCache := ref != "" || r.cacheWorktree
+	key := rootRefRelKey{root: root, ref: ref, rel: rel}
+	if useCache {
+		r.mu.RLock()
+		cf, ok := r.files[key]
+		r.mu.RUnlock()
+		if ok {
+			return cf.data, cf.ok
+		}
+	}
+	var data []byte
+	var found bool
+	if ref != "" && r.hasGitRepo(root) && r.refExists(root, ref) {
+		out, err := GitRun(root, nil, "show", ref+":./"+rel)
+		if err == nil {
+			data, found = out, true
+		}
+	} else {
+		data, found = readWorktreeFile(root, rel)
+	}
+	if useCache {
+		r.mu.Lock()
+		r.files[key] = cachedFile{data: data, ok: found}
+		r.mu.Unlock()
+	}
+	return data, found
+}
+
+func (r *Registry) statProjectFile(root, ref, rel string) bool {
+	if !isSafeRelPath(rel) {
+		return false
+	}
+	useCache := ref != "" || r.cacheWorktree
+	key := rootRefRelKey{root: root, ref: ref, rel: rel}
+	if useCache {
+		r.mu.RLock()
+		if cf, ok := r.files[key]; ok {
+			r.mu.RUnlock()
+			return cf.ok
+		}
+		v, ok := r.stats[key]
+		r.mu.RUnlock()
+		if ok {
+			return v
+		}
+	}
+	var v bool
+	if ref != "" && r.hasGitRepo(root) && r.refExists(root, ref) {
+		out, err := GitRun(root, nil, "cat-file", "-t", ref+":./"+rel)
+		v = err == nil && strings.TrimSpace(string(out)) == "blob"
+	} else {
+		v = statWorktreeFile(root, rel)
+	}
+	if useCache {
+		r.mu.Lock()
+		r.stats[key] = v
+		r.mu.Unlock()
+	}
+	return v
+}
+
+func (r *Registry) lsTreeFiles(root, ref string) ([]string, bool) {
+	key := rootRefKey{root: root, ref: ref}
+	r.mu.RLock()
+	cached, ok := r.lsTree[key]
+	r.mu.RUnlock()
+	if ok {
+		return cached, true
+	}
+	out, err := GitRun(root, nil, "ls-tree", "-r", "--name-only", "-z", ref)
+	if err != nil {
+		return nil, false
+	}
+	prefix := gitToplevelPrefix(root)
+	parts := strings.Split(string(out), "\x00")
+	files := make([]string, 0, len(parts))
+	for _, line := range parts {
+		line = strings.TrimSpace(line)
+		if line != "" {
+			files = append(files, strings.TrimPrefix(line, prefix))
+		}
+	}
+	r.mu.Lock()
+	r.lsTree[key] = files
+	r.mu.Unlock()
+	return files, true
+}
+
+func (r *Registry) grepTarget(root, ref, needle string) string {
+	useCache := ref != "" || r.cacheWorktree
+	key := rootRefRelKey{root: root, ref: ref, rel: needle}
+	if useCache {
+		r.mu.RLock()
+		cached, ok := r.grepCache[key]
+		r.mu.RUnlock()
+		if ok {
+			return cached
+		}
+	}
+	var match string
+	if ref != "" && r.hasGitRepo(root) {
+		match = grepGitTarget(root, ref, needle)
+	} else {
+		match = grepProject(root, needle)
+	}
+	if useCache {
+		r.mu.Lock()
+		r.grepCache[key] = match
+		r.mu.Unlock()
+	}
+	return match
 }
 
 // SupportsKind reports whether kind is handled by core or an enabled built-in extension.
@@ -187,6 +382,19 @@ func MatchGlob(pattern, target string) bool {
 	target = filepath.ToSlash(strings.TrimPrefix(filepath.Clean(target), "/"))
 	if pattern == "" || pattern == "." {
 		return false
+	}
+	if !strings.Contains(pattern, "**") && !strings.Contains(pattern, "[") {
+		if !strings.ContainsAny(pattern, "*?\\") {
+			return pattern == target
+		}
+		ok, err := path.Match(pattern, target)
+		return err == nil && ok
+	}
+	if strings.HasSuffix(pattern, "/**") && len(pattern) > 3 {
+		prefix := pattern[:len(pattern)-2] // includes trailing "/"
+		if !strings.Contains(prefix, "**") && !strings.ContainsAny(prefix, "*?[\\") {
+			return strings.HasPrefix(target, prefix) && len(target) > len(prefix)
+		}
 	}
 	patSegs := strings.Split(pattern, "/")
 	tgtSegs := strings.Split(target, "/")
@@ -299,6 +507,10 @@ func ReadProjectFile(root, ref, rel string) ([]byte, bool) {
 			return out, true
 		}
 	}
+	return readWorktreeFile(root, rel)
+}
+
+func readWorktreeFile(root, rel string) ([]byte, bool) {
 	target, ok := SafeJoin(root, rel)
 	if !ok {
 		return nil, false
@@ -328,6 +540,10 @@ func StatProjectFile(root, ref, rel string) bool {
 		out, err := GitRun(root, nil, "cat-file", "-t", ref+":./"+rel)
 		return err == nil && strings.TrimSpace(string(out)) == "blob"
 	}
+	return statWorktreeFile(root, rel)
+}
+
+func statWorktreeFile(root, rel string) bool {
 	target, ok := SafeJoin(root, rel)
 	if !ok {
 		return false
@@ -374,27 +590,24 @@ func refExists(root, ref string) bool {
 	return ref != "" && refErr(root, ref) == ""
 }
 
-func resolveFile(projectRoot, ref string, kind Kind, id string) Verdict {
+func (r *Registry) resolveFile(projectRoot, ref string, kind Kind, id string) Verdict {
 	rel, ok := stripRepoPrefix(id)
-	if !ok || !StatProjectFile(projectRoot, ref, rel) {
+	if !ok || !r.statProjectFile(projectRoot, ref, rel) {
 		return Verdict{Kind: kind, ID: id, Resolved: false, Detail: "file not found"}
 	}
 	return Verdict{Kind: kind, ID: id, Resolved: true, Detail: rel}
 }
 
-func resolveGlob(projectRoot, ref string, kind Kind, id string) Verdict {
+func (r *Registry) resolveGlob(projectRoot, ref string, kind Kind, id string) Verdict {
 	relPat, ok := stripRepoPrefix(id)
 	if !ok {
 		return Verdict{Kind: kind, ID: id, Resolved: false, Detail: "invalid glob path"}
 	}
-	if ref != "" && hasGitRepo(projectRoot) && refExists(projectRoot, ref) {
-		out, err := GitRun(projectRoot, nil, "ls-tree", "-r", "--name-only", "-z", ref)
-		if err == nil {
-			prefix := gitToplevelPrefix(projectRoot)
-			for _, line := range strings.Split(string(out), "\x00") {
-				line = strings.TrimSpace(line)
-				if line != "" && MatchGlob(relPat, strings.TrimPrefix(line, prefix)) {
-					return Verdict{Kind: kind, ID: id, Resolved: true, Detail: strings.TrimPrefix(line, prefix)}
+	if ref != "" && r.hasGitRepo(projectRoot) && r.refExists(projectRoot, ref) {
+		if files, ok := r.lsTreeFiles(projectRoot, ref); ok {
+			for _, f := range files {
+				if MatchGlob(relPat, f) {
+					return Verdict{Kind: kind, ID: id, Resolved: true, Detail: f}
 				}
 			}
 			return Verdict{Kind: kind, ID: id, Resolved: false, Detail: "glob matched zero files"}
@@ -430,7 +643,7 @@ func resolveGlob(projectRoot, ref string, kind Kind, id string) Verdict {
 	return Verdict{Kind: kind, ID: id, Resolved: false, Detail: "glob matched zero files"}
 }
 
-func resolveSymbol(projectRoot, ref string, kind Kind, id string) Verdict {
+func (r *Registry) resolveSymbol(projectRoot, ref string, kind Kind, id string) Verdict {
 	filePart, sym, ok := strings.Cut(id, "::")
 	if !ok || filePart == "" || sym == "" {
 		return Verdict{Kind: kind, ID: id, Resolved: false, Detail: "expected <file>::<symbol>"}
@@ -439,7 +652,7 @@ func resolveSymbol(projectRoot, ref string, kind Kind, id string) Verdict {
 	if !ok {
 		return Verdict{Kind: kind, ID: id, Resolved: false, Detail: "invalid file path"}
 	}
-	data, ok := ReadProjectFile(projectRoot, ref, rel)
+	data, ok := r.readProjectFile(projectRoot, ref, rel)
 	if !ok {
 		return Verdict{Kind: kind, ID: id, Resolved: false, Detail: "file not found"}
 	}
@@ -457,12 +670,26 @@ func containsSymbol(data []byte, sym string) bool {
 		// empty pattern would match every byte boundary
 		return false
 	}
-	pattern := regexp.QuoteMeta(sym)
-	if isWordByte(sym[0]) && isWordByte(sym[len(sym)-1]) {
-		pattern = `\b` + pattern + `\b`
+	needle := []byte(sym)
+	needBoundaries := isWordByte(sym[0]) && isWordByte(sym[len(sym)-1])
+	if !needBoundaries {
+		return bytes.Contains(data, needle)
 	}
-	re, err := regexp.Compile(pattern)
-	return err == nil && re.Match(data)
+	n := len(needle)
+	for off := 0; off <= len(data)-n; {
+		idx := bytes.Index(data[off:], needle)
+		if idx < 0 {
+			return false
+		}
+		pos := off + idx
+		leftOK := pos == 0 || !isWordByte(data[pos-1])
+		rightOK := pos+n == len(data) || !isWordByte(data[pos+n])
+		if leftOK && rightOK {
+			return true
+		}
+		off = pos + 1
+	}
+	return false
 }
 
 // SymbolPresent reports the word-boundary match the symbol resolver
@@ -470,19 +697,19 @@ func containsSymbol(data []byte, sym string) bool {
 // that proves the present.
 func SymbolPresent(data []byte, sym string) bool { return containsSymbol(data, sym) }
 
-func resolveTLA(projectRoot, ref string, kind Kind, id string) Verdict {
-	return resolveFormalRef(projectRoot, ref, kind, id, ".tla", func(sym string) string {
+func (r *Registry) resolveTLA(projectRoot, ref string, kind Kind, id string) Verdict {
+	return r.resolveFormalRef(projectRoot, ref, kind, id, ".tla", func(sym string) string {
 		return `(?m)^[ \t]*(?:(?:THEOREM|LEMMA|COROLLARY)[ \t]+)?` + regexp.QuoteMeta(sym) + `[ \t]*(?:\([^)]*\))?[ \t]*==`
 	})
 }
 
-func resolveLean(projectRoot, ref string, kind Kind, id string) Verdict {
-	return resolveFormalRef(projectRoot, ref, kind, id, ".lean", func(sym string) string {
+func (r *Registry) resolveLean(projectRoot, ref string, kind Kind, id string) Verdict {
+	return r.resolveFormalRef(projectRoot, ref, kind, id, ".lean", func(sym string) string {
 		return `(?m)^[ \t]*(?:@\[[^\]]+\][ \t]*)*(?:(?:private|protected|noncomputable|partial|unsafe)[ \t]+)*(?:theorem|lemma|def|abbrev|inductive|structure|axiom|opaque|class)[ \t]+` + regexp.QuoteMeta(sym) + `\b`
 	})
 }
 
-func resolveFormalRef(projectRoot, ref string, kind Kind, id, wantExt string, patternFn func(string) string) Verdict {
+func (r *Registry) resolveFormalRef(projectRoot, ref string, kind Kind, id, wantExt string, patternFn func(string) string) Verdict {
 	filePart, sym, ok := strings.Cut(id, "::")
 	if !ok || filePart == "" || sym == "" {
 		return Verdict{Kind: kind, ID: id, Resolved: false, Detail: "expected <file>::<name>"}
@@ -494,9 +721,12 @@ func resolveFormalRef(projectRoot, ref string, kind Kind, id, wantExt string, pa
 	if !strings.HasSuffix(strings.ToLower(rel), wantExt) {
 		return Verdict{Kind: kind, ID: id, Resolved: false, Detail: "expected " + wantExt + " file"}
 	}
-	data, ok := ReadProjectFile(projectRoot, ref, rel)
+	data, ok := r.readProjectFile(projectRoot, ref, rel)
 	if !ok {
 		return Verdict{Kind: kind, ID: id, Resolved: false, Detail: "file not found"}
+	}
+	if !bytes.Contains(data, []byte(sym)) {
+		return Verdict{Kind: kind, ID: id, Resolved: false, Detail: "formal symbol not found in file"}
 	}
 	re, err := regexp.Compile(patternFn(sym))
 	if err != nil || !re.Match(data) {
@@ -509,13 +739,13 @@ func isWordByte(b byte) bool {
 	return b == '_' || (b >= '0' && b <= '9') || (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z')
 }
 
-func resolveRoute(projectRoot, ref string, kind Kind, id string) Verdict {
+func (r *Registry) resolveRoute(projectRoot, ref string, kind Kind, id string) Verdict {
 	parts := strings.Fields(id)
 	if len(parts) < 2 {
 		return Verdict{Kind: kind, ID: id, Resolved: false, Detail: "expected METHOD /path"}
 	}
 	path := parts[1]
-	if match := grepTarget(projectRoot, ref, path); match != "" {
+	if match := r.grepTarget(projectRoot, ref, path); match != "" {
 		return Verdict{Kind: kind, ID: id, Resolved: true, Detail: match}
 	}
 	// WordPress registers routes as register_rest_route($namespace, '/path'):
@@ -526,10 +756,10 @@ func resolveRoute(projectRoot, ref string, kind Kind, id string) Verdict {
 	segs := strings.Split(strings.TrimPrefix(path, "/"), "/")
 	if len(segs) > 2 {
 		ns := segs[0] + "/" + segs[1]
-		if grepTarget(projectRoot, ref, ns) != "" {
+		if r.grepTarget(projectRoot, ref, ns) != "" {
 			for i := 1; i <= 2; i++ {
 				candidate := "/" + strings.Join(segs[i:], "/")
-				if match := grepTarget(projectRoot, ref, candidate); match != "" {
+				if match := r.grepTarget(projectRoot, ref, candidate); match != "" {
 					return Verdict{Kind: kind, ID: id, Resolved: true, Detail: match}
 				}
 			}
@@ -545,32 +775,32 @@ func resolveRoute(projectRoot, ref string, kind Kind, id string) Verdict {
 	return Verdict{Kind: kind, ID: id, Resolved: false, Detail: "route path not found"}
 }
 
-func resolveCLI(projectRoot, ref string, kind Kind, id string) Verdict {
+func (r *Registry) resolveCLI(projectRoot, ref string, kind Kind, id string) Verdict {
 	fields := strings.Fields(id)
 	if len(fields) == 0 {
 		return Verdict{Kind: kind, ID: id, Resolved: false, Detail: "empty cli command"}
 	}
-	if match := grepTarget(projectRoot, ref, fields[len(fields)-1]); match != "" {
+	if match := r.grepTarget(projectRoot, ref, fields[len(fields)-1]); match != "" {
 		return Verdict{Kind: kind, ID: id, Resolved: true, Detail: match}
 	}
 	return Verdict{Kind: kind, ID: id, Resolved: false, Detail: "cli command not found"}
 }
 
-func resolveEvent(projectRoot, ref string, kind Kind, id string) Verdict {
+func (r *Registry) resolveEvent(projectRoot, ref string, kind Kind, id string) Verdict {
 	if id == "" {
 		return Verdict{Kind: kind, ID: id, Resolved: false, Detail: "empty event name"}
 	}
-	if match := grepTarget(projectRoot, ref, id); match != "" {
+	if match := r.grepTarget(projectRoot, ref, id); match != "" {
 		return Verdict{Kind: kind, ID: id, Resolved: true, Detail: match}
 	}
 	return Verdict{Kind: kind, ID: id, Resolved: false, Detail: "event not found"}
 }
 
-func resolveSchema(projectRoot, ref string, kind Kind, id string) Verdict {
+func (r *Registry) resolveSchema(projectRoot, ref string, kind Kind, id string) Verdict {
 	if id == "" {
 		return Verdict{Kind: kind, ID: id, Resolved: false, Detail: "empty schema name"}
 	}
-	if match := grepTarget(projectRoot, ref, id); match != "" {
+	if match := r.grepTarget(projectRoot, ref, id); match != "" {
 		return Verdict{Kind: kind, ID: id, Resolved: true, Detail: match}
 	}
 	return Verdict{Kind: kind, ID: id, Resolved: false, Detail: "schema not found"}
@@ -645,8 +875,15 @@ func grepTargetRegex(root, ref string, exts map[string]bool, pattern string) str
 			return nil
 		}
 		matched := false
-		for _, line := range strings.Split(string(data), "\n") {
-			if lineRe.MatchString(line) {
+		for rest := data; len(rest) > 0; {
+			line := rest
+			if nl := bytes.IndexByte(rest, '\n'); nl >= 0 {
+				line = rest[:nl]
+				rest = rest[nl+1:]
+			} else {
+				rest = nil
+			}
+			if lineRe.Match(line) {
 				matched = true
 				break
 			}
@@ -735,24 +972,28 @@ func ResolveExisting(path string) string {
 
 func grepTarget(root, ref, needle string) string {
 	if ref != "" && hasGitRepo(root) {
-		out, err := GitRun(root, nil, "grep", "-I", "--fixed-strings", "-m", "1",
-			"-e", needle, ref, "--",
-			":(glob,exclude)**/vendor/**", ":(glob,exclude)**/node_modules/**",
-			":(glob,exclude)**/target/**", ":(glob,exclude)**/_*/**")
-		if err != nil {
-			return ""
-		}
-		// Output lines look like <ref>:<path>:<line>:<text>.
-		line := strings.TrimSpace(string(out))
-		if idx := strings.Index(line, ref+":"); idx >= 0 {
-			rest := line[idx+len(ref)+1:]
-			if end := strings.IndexByte(rest, ':'); end > 0 {
-				return rest[:end]
-			}
-		}
-		return ""
+		return grepGitTarget(root, ref, needle)
 	}
 	return grepProject(root, needle)
+}
+
+func grepGitTarget(root, ref, needle string) string {
+	out, err := GitRun(root, nil, "grep", "-I", "--fixed-strings", "-m", "1",
+		"-e", needle, ref, "--",
+		":(glob,exclude)**/vendor/**", ":(glob,exclude)**/node_modules/**",
+		":(glob,exclude)**/target/**", ":(glob,exclude)**/_*/**")
+	if err != nil {
+		return ""
+	}
+	// Output lines look like <ref>:<path>:<line>:<text>.
+	line := strings.TrimSpace(string(out))
+	if idx := strings.Index(line, ref+":"); idx >= 0 {
+		rest := line[idx+len(ref)+1:]
+		if end := strings.IndexByte(rest, ':'); end > 0 {
+			return rest[:end]
+		}
+	}
+	return ""
 }
 
 func stripRepoPrefix(raw string) (string, bool) {
@@ -775,6 +1016,7 @@ func grepProject(root, needle string) string {
 		return ""
 	}
 	root = EvalRoot(root)
+	needleBytes := []byte(needle)
 	var found string
 	_ = filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
@@ -804,7 +1046,7 @@ func grepProject(root, needle string) string {
 		if err != nil || closeErr != nil {
 			return nil
 		}
-		if strings.Contains(string(data), needle) {
+		if bytes.Contains(data, needleBytes) {
 			rel, relErr := filepath.Rel(root, p)
 			if relErr != nil {
 				found = p

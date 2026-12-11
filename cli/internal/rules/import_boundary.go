@@ -11,9 +11,11 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/estebanforge/pylos/cli/internal/config"
 	"github.com/estebanforge/pylos/cli/internal/report"
@@ -75,13 +77,45 @@ func lintImportBoundaries(kbRoot string, cfg config.Config, changedSet map[strin
 
 	// One walk per component alias, regardless of how many packages
 	// claim it.
-	edgesByAlias := map[string][]importEdge{}
-	for _, alias := range slices.Sorted(maps.Keys(owners)) {
-		root := cfg.ProjectPath(kbRoot, alias)
-		if root == "" {
-			continue
+	aliases := slices.Sorted(maps.Keys(owners))
+	edgesByAlias := make(map[string][]importEdge, len(aliases))
+	if len(aliases) <= 1 {
+		for _, alias := range aliases {
+			root := cfg.ProjectPath(kbRoot, alias)
+			if root == "" {
+				continue
+			}
+			edgesByAlias[alias] = scanImports(root, alias, ident, enabledLanguages(cfg, alias), otherRoots)
 		}
-		edgesByAlias[alias] = scanImports(root, alias, ident, enabledLanguages(cfg, alias), otherRoots)
+	} else {
+		results := make([][]importEdge, len(aliases))
+		workers := min(len(aliases), max(1, runtime.GOMAXPROCS(0)))
+		ch := make(chan int, len(aliases))
+		for i := range aliases {
+			ch <- i
+		}
+		close(ch)
+		var wg sync.WaitGroup
+		wg.Add(workers)
+		for range workers {
+			go func() {
+				defer wg.Done()
+				for idx := range ch {
+					alias := aliases[idx]
+					root := cfg.ProjectPath(kbRoot, alias)
+					if root == "" {
+						continue
+					}
+					results[idx] = scanImports(root, alias, ident, enabledLanguages(cfg, alias), otherRoots)
+				}
+			}()
+		}
+		wg.Wait()
+		for i, alias := range aliases {
+			if results[i] != nil {
+				edgesByAlias[alias] = results[i]
+			}
+		}
 	}
 
 	pkgByName := map[string]pkgDoc{}

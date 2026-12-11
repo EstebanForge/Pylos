@@ -27,6 +27,7 @@ func TestMatchGlobTrailingDoubleStar(t *testing.T) {
 		{"x/**/y", "x/m/y", true},
 		{"a/b/**", "a/b", false},
 		{"cmd/**", "cmd/app.go", true},
+		{"a[^x]b", "a/b", false},
 	}
 	for _, tc := range cases {
 		t.Run(tc.pat+"|"+tc.tgt, func(t *testing.T) {

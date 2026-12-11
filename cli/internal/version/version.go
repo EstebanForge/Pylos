@@ -6,4 +6,4 @@ package version
 
 // Version is the release version; scripts/release.sh refuses to
 // publish a tag that does not match it.
-const Version = "1.2.8"
+const Version = "1.2.9"

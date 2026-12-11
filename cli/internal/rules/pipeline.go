@@ -45,12 +45,17 @@ type CheckResult struct {
 // reviews, baseline filtering, and remediation through one shared pipeline.
 func Evaluate(kbRoot string, req CheckRequest) CheckResult {
 	var exclude []string
+	var loadedCfg *config.Config
 	if cfg, err := config.Load(kbRoot); err == nil {
 		exclude = cfg.Exclude
+		loadedCfg = &cfg
 	}
 
 	var lintFindings []report.Finding
 	lintOpts := req.Lint
+	if lintOpts.Config == nil && loadedCfg != nil {
+		lintOpts.Config = loadedCfg
+	}
 	if req.Scope == ScopeStagedIndex {
 		lintOpts.ChangedOnly = true
 	}
