@@ -65,7 +65,7 @@ type closedValueSet struct {
 
 // statusZoneOrder fixes the mirror's zone emission order; maps would
 // otherwise marshal alphabetically and churn the file on regen.
-var statusZoneOrder = []string{"proposals", "plans", "conventions", "decisions", "investigations", "packages", "references", "runbooks", "quirks", "domain", "tickets"}
+var statusZoneOrder = []string{"proposals", "plans", "conventions", "decisions", "investigations", "packages", "references", "runbooks", "stories", "quirks", "domain", "tickets"}
 
 // statusTransitions declares allowed status changes within each zone.
 var statusTransitions = map[string]map[string][]string{
@@ -112,6 +112,11 @@ var statusTransitions = map[string]map[string][]string{
 		"active":     {"superseded", "retired"},
 		"superseded": {},
 		"retired":    {},
+	},
+	"stories": {
+		"draft":      {"published", "superseded"},
+		"published":  {"superseded"},
+		"superseded": {},
 	},
 	"quirks": {
 		"active": {},

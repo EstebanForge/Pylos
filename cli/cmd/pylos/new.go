@@ -43,6 +43,7 @@ var newDocTypes = []newDocType{
 	{typ: "quirk", template: "quirk", dir: "quirks", status: "active"},
 	{typ: "reference", template: "reference", dir: "references", status: "active"},
 	{typ: "runbook", template: "runbook", dir: "runbooks", status: "active"},
+	{typ: "stories", template: "story-set", dir: "stories", status: "draft"},
 	{typ: "ticket", template: "ticket", dir: "tickets", status: "open"},
 	{typ: "user-guide", template: "user-guide", dir: "user-guides", status: "active"},
 }

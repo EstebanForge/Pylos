@@ -165,7 +165,7 @@ func seedProductTree(t *testing.T, root string) {
 		"packages/AGENTS.md", "proposals/AGENTS.md", "plans/AGENTS.md",
 		"decisions/AGENTS.md", "conventions/AGENTS.md", "quirks/AGENTS.md",
 		"domain/AGENTS.md", "investigations/AGENTS.md",
-		"references/AGENTS.md", "runbooks/AGENTS.md", "tickets/AGENTS.md",
+		"references/AGENTS.md", "runbooks/AGENTS.md", "stories/AGENTS.md", "tickets/AGENTS.md",
 		"prompts/AGENTS.md", "skills/AGENTS.md",
 		"packages/archive/.gitkeep", "plans/archive/.gitkeep", "plans/proposals/.gitkeep",
 		"decisions/proposals/.gitkeep", "decisions/archive/.gitkeep",
@@ -173,7 +173,7 @@ func seedProductTree(t *testing.T, root string) {
 		"quirks/archive/.gitkeep",
 		"domain/entities/.gitkeep", "domain/archive/.gitkeep",
 		"investigations/archive/.gitkeep",
-		"references/archive/.gitkeep", "runbooks/archive/.gitkeep", "tickets/archive/.gitkeep"} {
+		"references/archive/.gitkeep", "runbooks/archive/.gitkeep", "stories/archive/.gitkeep", "tickets/archive/.gitkeep"} {
 		full := filepath.Join(root, filepath.FromSlash(p))
 		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
 			t.Fatal(err)

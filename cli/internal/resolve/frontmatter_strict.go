@@ -29,6 +29,7 @@ var TemplateKeys = map[string][]string{
 	"quirk":         {"title", "type", "status", "created", "updated", "owners", "description", "package", "sources", "contracts", "guard", "guardrail", "verified_by", "links", "ai_authored_contributed", "volume_pressure", "tags"},
 	"reference":     {"title", "type", "status", "created", "updated", "owners", "package", "sources", "migrated_from", "description", "tags"},
 	"runbook":       {"title", "type", "status", "created", "updated", "owners", "ticket", "applies_to", "artifact", "components", "description", "tags", "contract"},
+	"stories":       {"title", "type", "status", "created", "updated", "owners", "source", "source_version", "source_updated", "ticket", "artifact", "components", "links", "asana", "description", "tags"},
 	"ticket":        {"title", "type", "kind", "status", "priority", "created", "updated", "owners", "components", "plan", "description", "tags"},
 	"user-guide":    {"title", "type", "status", "created", "updated", "owners", "package", "persona", "description", "tags"},
 	"configuration": {"title", "type", "status", "created", "updated", "owners", "package", "persona", "description", "tags"},

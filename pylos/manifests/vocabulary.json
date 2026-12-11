@@ -48,6 +48,11 @@
       "superseded",
       "retired"
     ],
+    "stories": [
+      "draft",
+      "published",
+      "superseded"
+    ],
     "quirks": [
       "active"
     ],
@@ -156,6 +161,16 @@
       ],
       "superseded": [],
       "retired": []
+    },
+    "stories": {
+      "draft": [
+        "published",
+        "superseded"
+      ],
+      "published": [
+        "superseded"
+      ],
+      "superseded": []
     },
     "quirks": {
       "active": []
@@ -404,6 +419,24 @@
       "description",
       "tags",
       "contract"
+    ],
+    "stories": [
+      "title",
+      "type",
+      "status",
+      "created",
+      "updated",
+      "owners",
+      "source",
+      "source_version",
+      "source_updated",
+      "ticket",
+      "artifact",
+      "components",
+      "links",
+      "asana",
+      "description",
+      "tags"
     ],
     "ticket": [
       "title",

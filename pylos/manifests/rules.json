@@ -544,5 +544,12 @@
     "severity": "advisory",
     "description": "A runbook carries no machine-checkable gate: nothing proves its commands still exist.",
     "fix_hint": "Add a contract.stable entry binding one command, for example kind: cli with components naming the project."
+  },
+  {
+    "id": "PYLON085",
+    "name": "story_provenance",
+    "severity": "advisory",
+    "description": "A story set names no source record: without source, source_version, and source_updated the set cannot be checked against its origin when the origin moves.",
+    "fix_hint": "Set source to the upstream document URL or path, source_version to its published version, and source_updated to its last-updated date."
   }
 ]

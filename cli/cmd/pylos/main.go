@@ -1139,7 +1139,7 @@ func renderFindings(findings []report.Finding, format report.Format) int {
 	return 0
 }
 
-var scaffoldDirs = []string{"packages", "packages/archive", "proposals", "plans/archive", "decisions/proposals", "decisions/archive", "plans/proposals", "conventions", "conventions/proposals", "conventions/archive", "quirks/archive", "domain/entities", "domain/archive", "investigations/archive", "references/archive", "runbooks", "runbooks/archive", "tickets/archive", "prompts", "skills", "templates", "manifests", "protocols", "extensions"}
+var scaffoldDirs = []string{"packages", "packages/archive", "proposals", "plans/archive", "decisions/proposals", "decisions/archive", "plans/proposals", "conventions", "conventions/proposals", "conventions/archive", "quirks/archive", "domain/entities", "domain/archive", "investigations/archive", "references/archive", "runbooks", "runbooks/archive", "stories", "stories/archive", "tickets/archive", "prompts", "skills", "templates", "manifests", "protocols", "extensions"}
 
 // productLayerForInit names the ledger beside the binary, the copy
 // source for the product surface a fresh ledger needs. Tests stub it.

@@ -44,7 +44,7 @@ var productExactFiles = []string{
 var docZones = []string{
 	"packages", "proposals", "plans", "decisions", "conventions",
 	"quirks", "domain", "investigations",
-	"references", "runbooks", "tickets", "prompts", "skills",
+	"references", "runbooks", "stories", "tickets", "prompts", "skills",
 }
 
 var productKeepers = []string{
@@ -54,7 +54,7 @@ var productKeepers = []string{
 	"quirks/archive",
 	"domain/entities", "domain/archive",
 	"investigations/archive",
-	"references/archive", "runbooks/archive", "tickets/archive",
+	"references/archive", "runbooks/archive", "stories/archive", "tickets/archive",
 }
 
 // productTrees ship whole directories: every regular file inside, so

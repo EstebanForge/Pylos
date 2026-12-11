@@ -793,6 +793,23 @@ func lintDocWithMeta(kbRoot, rel, content string, meta resolve.DocMeta, metaOK b
 		}
 	}
 
+	if meta.Type == "stories" {
+		var missing []string
+		if strings.TrimSpace(meta.Source) == "" {
+			missing = append(missing, "source")
+		}
+		if strings.TrimSpace(meta.SourceVersion) == "" {
+			missing = append(missing, "source_version")
+		}
+		if strings.TrimSpace(meta.SourceUpdated) == "" {
+			missing = append(missing, "source_updated")
+		}
+		if len(missing) > 0 {
+			out = append(out, advisoryFinding("PYLON085", rel, 1,
+				"story set carries no complete provenance: missing "+strings.Join(missing, ", ")))
+		}
+	}
+
 	body := resolve.WithoutFrontMatter(content)
 	out = append(out, checkBodyLines(cfg.Schemes, kbRoot, rel, body)...)
 
@@ -811,6 +828,7 @@ var allowedStatuses = map[string][]string{
 	"packages":       {"active", "deprecated", "retired"},
 	"references":     {"active", "superseded", "retired"},
 	"runbooks":       {"active", "superseded", "retired"},
+	"stories":        {"draft", "published", "superseded"},
 	"quirks":         {"active"},
 	"domain":         {"proposed", "accepted", "changed"},
 	"tickets":        {"open", "in-progress", "blocked", "done", "wontfix"},
@@ -867,6 +885,11 @@ func statusMatchesFolder(rootZone, rel, status string) bool {
 			return inArchive
 		}
 		return !inArchive
+	case "stories":
+		if status == "superseded" {
+			return inArchive
+		}
+		return !inArchive && !inProposals
 	default:
 		return true
 	}

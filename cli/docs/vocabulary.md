@@ -29,6 +29,7 @@ The `status:` field records where a document sits in its lifecycle. Allowed valu
 | `packages/` | `active`, `deprecated`, `retired` |
 | `references/` | `active`, `superseded`, `retired` |
 | `runbooks/` | `active`, `superseded`, `retired` |
+| `stories/` | `draft`, `published`, `superseded` |
 | `quirks/` | `active` |
 | `domain/entities/` | `proposed`, `accepted`, `changed` |
 | `tickets/` | `open`, `in-progress`, `blocked`, `done`, `wontfix` |

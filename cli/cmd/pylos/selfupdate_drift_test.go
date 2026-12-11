@@ -50,10 +50,10 @@ func TestSelfUpdateDriftExitsWithReviewCode(t *testing.T) {
 	write(staged, "manifests/extensions.example.json", "{}\n")
 	write(staged, "manifests/packages.example.json", "{}\n")
 	write(staged, "manifests/pylos.example.yaml", "version: 1\n")
-	for _, zone := range []string{"packages", "proposals", "plans", "decisions", "conventions", "quirks", "domain", "investigations", "references", "runbooks", "tickets", "prompts", "skills"} {
+	for _, zone := range []string{"packages", "proposals", "plans", "decisions", "conventions", "quirks", "domain", "investigations", "references", "runbooks", "stories", "tickets", "prompts", "skills"} {
 		write(staged, zone+"/AGENTS.md", "# "+zone+"\n")
 	}
-	for _, keeper := range []string{"packages/archive", "plans/archive", "plans/proposals", "decisions/proposals", "decisions/archive", "conventions/proposals", "conventions/archive", "quirks/archive", "domain/entities", "domain/archive", "investigations/archive", "references/archive", "runbooks/archive", "tickets/archive"} {
+	for _, keeper := range []string{"packages/archive", "plans/archive", "plans/proposals", "decisions/proposals", "decisions/archive", "conventions/proposals", "conventions/archive", "quirks/archive", "domain/entities", "domain/archive", "investigations/archive", "references/archive", "runbooks/archive", "stories/archive", "tickets/archive"} {
 		write(staged, keeper+"/.gitkeep", "\n")
 	}
 	write(staged, "extensions/_examples/example.sh", "#!/bin/sh\n")

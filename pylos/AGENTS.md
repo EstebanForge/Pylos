@@ -17,6 +17,7 @@ Pylos stores shared architectural context, domain knowledge, and decisions. Keep
 | `packages/` | Package manifests: what each component does, `depends_on:`, protected globs, exposes. |
 | `investigations/`, `proposals/`, `references/`, `tickets/`, `prompts/`, `skills/` | Working records and reusable material; each zone indexes itself in its `AGENTS.md`. An audit folder appears when the first audit lands. |
 | `runbooks/` | Operational procedures a human or agent executes end to end; each declares machine-checkable gates in `contract.stable`. Superseded and retired entries archive in `runbooks/archive/`. |
+| `stories/` | User-story sets: requested features as stories with buildable acceptance criteria, each mirroring a named upstream source (`source:`, `source_version:`, `source_updated:`; PYLON085). Superseded sets archive in `stories/archive/`. |
 | `templates/` | Scaffold sources for `pylos new` and `pylos import`. |
 | `protocols/` | Agent protocols rendered by `pylos protocol` (`agent`, `reflect`). |
 | `extensions/` | Local resolver extensions; `_`-prefixed subfolders are scratch. |

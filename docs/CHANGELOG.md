@@ -3,12 +3,16 @@ title: "Pylos Changelog"
 type: meta
 status: active
 created: 2026-01-26
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 # Pylos Changelog
 
 Notable changes to the Pylos format and `pylos` CLI.
+
+## 2026-12-11
+
+- 1.3.0: Added the built-in `stories` document type and the `stories/` zone. A story set records requested features as user stories with buildable acceptance criteria, mirrored from a named upstream source: `source`, `source_version`, and `source_updated` frontmatter feed the new advisory `PYLON085` `story_provenance`, so a set always states what it reflects and when that source last moved. Lifecycle `draft -> published -> superseded`, with `superseded` archived under `stories/archive/`. `pylos new stories <slug>` scaffolds from `templates/story-set.md`; the vocabulary mirror and rules manifest carry the new entries.
 
 ## 2026-12-10
 

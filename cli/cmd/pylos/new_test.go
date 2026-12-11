@@ -146,6 +146,24 @@ func TestNewRunbookLandsInRunbooks(t *testing.T) {
 	}
 }
 
+func TestNewStoriesLandsInStories(t *testing.T) {
+	kb := newSandboxKB(t)
+	out, ec := runNew(t, kb, "stories", "roster-management-block")
+	if ec != 0 {
+		t.Fatalf("stories creation failed: %s", out)
+	}
+	path := filepath.Join(kb, "stories", "roster-management-block.md")
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("a story set must land in stories/: %v", err)
+	}
+	for _, want := range []string{"type: stories", "status: draft", "source:", "source_version:", "source_updated:"} {
+		if !strings.Contains(string(raw), want) {
+			t.Fatalf("born story set must carry %q, got:\n%s", want, raw)
+		}
+	}
+}
+
 func TestNewRefusesOverwrite(t *testing.T) {
 	kb := newSandboxKB(t)
 	if _, ec := runNew(t, kb, "quirk", "dup"); ec != 0 {

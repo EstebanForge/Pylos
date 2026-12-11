@@ -16,7 +16,7 @@ func TestInitSeedsZoneAgentGuides(t *testing.T) {
 	for _, zone := range []string{
 		"packages", "proposals", "plans", "decisions", "quirks",
 		"domain", "investigations", "references", "tickets",
-		"prompts", "skills", "conventions", "runbooks",
+		"prompts", "skills", "conventions", "runbooks", "stories",
 	} {
 		if _, err := os.Stat(filepath.Join(dir, zone, "AGENTS.md")); err != nil {
 			t.Errorf("%s/AGENTS.md missing: %v", zone, err)

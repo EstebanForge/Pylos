@@ -390,6 +390,7 @@ The cards above cover the systems with commands and grades. The rest of the ledg
 | `references/` | Third-party API docs and external hooks the platform relies on. | Developers and agents extending integrations |
 | `prompts/` | Shared raw agent prompts, reusable across the platform. | Agents and their operators |
 | `skills/` | Reusable team skills for agent environments. | Agents |
+| `stories/` | User-story sets with buildable acceptance criteria, each mirroring a named upstream source; PYLON085 asks for the provenance triple. | Product owners, developers, QA |
 | `protocols/` | Shipped agent protocols the CLI renders (`pylos protocol`, `pylos reflect`). | Agents and their operators |
 | `extensions/` | External `pylos-ext-<name>` plugins; `_examples/` holds a runnable parity plugin. | Developers enabling code extraction |
 | `pylos-docs/` | Reference pages that travel with the ledger: the adoption guide, the parity language spec, and the `pylos.yaml` schema. | Everyone |

@@ -64,8 +64,14 @@ type DocMeta struct {
 	Reaudit    string       `yaml:"reaudit"`
 	Guard      string       `yaml:"guard"`
 	Sources    []string     `yaml:"sources"`
-	Ticket     []any        `yaml:"ticket"`
-	Avoid      StringOrList `yaml:"avoid"`
+	// Story-set provenance: the external source a stories doc mirrors,
+	// its published version, and that source's last-updated date.
+	// PYLON085 asks for all three on type stories.
+	Source        string       `yaml:"source"`
+	SourceVersion string       `yaml:"source_version"`
+	SourceUpdated string       `yaml:"source_updated"`
+	Ticket        []any        `yaml:"ticket"`
+	Avoid         StringOrList `yaml:"avoid"`
 	// Parse artifacts, never user data: Unknown holds top-level keys
 	// this doc type's parser does not know (the unknown-key advisory),
 	// ParseErrors holds strict-decode failures with line numbers.
