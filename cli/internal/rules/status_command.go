@@ -65,7 +65,7 @@ func StatusTargetPath(rootZone, rel, status string) string {
 // may proceed.
 func statusTransitionBlockers(rootZone, rel string, meta resolve.DocMeta, content, newStatus, decisionPrefix string) []report.Finding {
 	nameRe := regexp.MustCompile(`^` + regexp.QuoteMeta(decisionPrefix) + `\d{4}-.+\.md$`)
-	return statusEvidenceFindings(rootZone, rel, meta, content, newStatus, decisionPrefix, nameRe)
+	return statusEvidenceFindings(rootZone, rel, StatusTargetPath(rootZone, rel, newStatus), meta, content, newStatus, decisionPrefix, nameRe)
 }
 
 // ApplyStatus moves a doc to a new status: it validates the status

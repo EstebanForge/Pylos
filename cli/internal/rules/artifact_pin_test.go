@@ -40,12 +40,17 @@ func pinLedger(t *testing.T) (string, string) {
 
 func pinPlan(t *testing.T, kb, name, artifact string) {
 	t.Helper()
+	pinPlanStatus(t, kb, name, artifact, "shipped")
+}
+
+func pinPlanStatus(t *testing.T, kb, name, artifact, status string) {
+	t.Helper()
 	dir := filepath.Join(kb, "plans", "archive")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}
 	mustWrite(t, filepath.Join(dir, name),
-		"---\ntitle: P\ntype: plan\nstatus: shipped\ncreated: 2026-12-13\nupdated: 2026-12-13\nowners: [o]\nartifact: "+artifact+"\nlinks: []\ndescription: d\ntags: [d]\n---\n\n# P\n")
+		"---\ntitle: P\ntype: plan\nstatus: "+status+"\ncreated: 2026-12-13\nupdated: 2026-12-13\nowners: [o]\nartifact: "+artifact+"\nlinks: []\ndescription: d\ntags: [d]\n---\n\n# P\n")
 }
 
 func hasPinFinding(kb string) bool {
@@ -61,13 +66,19 @@ func hasPinFinding(kb string) bool {
 // shape drift turns every unresolved pin into a gate-stopping error.
 func assertPinAdvisory(t *testing.T, kb string) {
 	t.Helper()
+	var pin *report.Finding
 	for _, f := range Lint(kb, LintOptions{}) {
 		if f.RuleID == "PYLON087" {
-			if f.Severity != report.SeverityAdvisory || f.Grade != report.GradeAdvisory {
-				t.Fatalf("PYLON087 must stay advisory, got severity %s grade %s", f.Severity, f.Grade)
-			}
-			return
+			ff := f
+			pin = &ff
+			break
 		}
+	}
+	if pin == nil {
+		t.Fatal("expected a PYLON087 finding to grade-check")
+	}
+	if pin.Severity != report.SeverityAdvisory || pin.Grade != report.GradeAdvisory {
+		t.Fatalf("PYLON087 must stay advisory, got severity %s grade %s", pin.Severity, pin.Grade)
 	}
 }
 
@@ -78,6 +89,57 @@ func TestPYLON087_FiresOnUnresolvablePin(t *testing.T) {
 		t.Fatal("expected PYLON087 on a commit-shaped pin that does not resolve")
 	}
 	assertPinAdvisory(t, kb)
+}
+
+// Boundary and shape table: the rule fires only on 7-40 char tokens
+// carrying at least one hex letter; all-digit tokens are dates and
+// ticket IDs far more often than the astronomically rare all-digit SHA.
+func TestPYLON087_PinShapeBoundaries(t *testing.T) {
+	cases := []struct {
+		pin   string
+		fires bool
+	}{
+		{"abc1234", true}, // 7 chars, letter: shortest pin
+		{"abc1234567890123456789012345678901234567", true}, // 40 chars
+		{"abc123", false}, // 6 chars: too short
+		{"abc12345678901234567890123456789012345678", false}, // 41 chars: too long
+		{"20261213", false},  // all digits: a date, not a SHA
+		{"20261213ab", true}, // digits plus letters
+	}
+	for _, tc := range cases {
+		kb, _ := pinLedger(t)
+		pinPlan(t, kb, "feature-shape.md", tc.pin)
+		if got := hasPinFinding(kb); got != tc.fires {
+			t.Errorf("pin %q: fires=%v, want %v", tc.pin, got, tc.fires)
+		}
+	}
+}
+
+// The same dead pin across two plans reports once per plan, and the
+// memoized resolution runs git only once per pin.
+func TestPYLON087_MemoizesDeadPinAcrossPlans(t *testing.T) {
+	kb, _ := pinLedger(t)
+	pinPlan(t, kb, "feature-one.md", "deadbeef0")
+	pinPlan(t, kb, "feature-two.md", "deadbeef0")
+	findings := 0
+	for _, f := range Lint(kb, LintOptions{}) {
+		if f.RuleID == "PYLON087" {
+			findings++
+		}
+	}
+	if findings != 2 {
+		t.Fatalf("expected one finding per plan, got %d", findings)
+	}
+}
+
+// A non-shipped plan claims nothing landed, so a dead pin is none of
+// the rule's business.
+func TestPYLON087_SkipsNonShippedPlans(t *testing.T) {
+	kb, _ := pinLedger(t)
+	pinPlanStatus(t, kb, "feature-wip.md", "deadbeef0", "in-progress")
+	if hasPinFinding(kb) {
+		t.Fatal("in-progress plan with a dead pin must not fire")
+	}
 }
 
 func TestPYLON087_RealSHAAndNonHexPass(t *testing.T) {

@@ -48,11 +48,13 @@ func ratchetBaselinePath(kbRoot string) string {
 
 // clockDrivenRules drift without any edit: package staleness
 // (PYLON015), audit reaudit dates (PYLON026), plan branches (PYLON027),
-// cross-repo import edges (PYLON043), and persisted-state write scans
-// (PYLON059), which move with sibling repos the ratchet baseline cannot see
-// local checkouts (PYLON027). They would make the ratchet fail with no
-// change to the corpus, so they are outside the budget.
-var clockDrivenRules = map[string]bool{"PYLON015": true, "PYLON026": true, "PYLON027": true, "PYLON043": true, "PYLON059": true}
+// cross-repo import edges (PYLON043), persisted-state write scans
+// (PYLON059), and artifact pin resolution (PYLON087), which resolve
+// against the git object database and die on rebase, squash-merge plus
+// gc, or fresh clone with no corpus change. They would make the
+// ratchet fail with no change to the corpus, so they are outside the
+// budget.
+var clockDrivenRules = map[string]bool{"PYLON015": true, "PYLON026": true, "PYLON027": true, "PYLON043": true, "PYLON059": true, "PYLON087": true}
 
 // RatchetOptions controls the advisory ratchet run.
 type RatchetOptions struct {

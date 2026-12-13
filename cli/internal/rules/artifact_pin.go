@@ -12,10 +12,18 @@ import (
 )
 
 // pinShape matches a standalone commit-shaped token: 7 to 40 hex
-// characters, nothing else. Anything with separators, schemes, or
-// extensions cites something other than a raw commit and stays
+// characters containing at least one hex letter. Anything with
+// separators, schemes, or extensions cites something other than a raw
+// commit, and all-digit tokens are dates or ticket IDs far more often
+// than they are the astronomically rare all-digit SHA, so they stay
 // outside the rule.
 var pinShape = regexp.MustCompile(`^[0-9a-fA-F]{7,40}$`)
+
+var pinHexLetter = regexp.MustCompile(`[a-fA-F]`)
+
+func isCommitShaped(pin string) bool {
+	return pinShape.MatchString(pin) && pinHexLetter.MatchString(pin)
+}
 
 // artifactPins walks shipped plans and checks commit-shaped artifact
 // pins against the ledger repository: a shipped plan claims the work
@@ -23,6 +31,30 @@ var pinShape = regexp.MustCompile(`^[0-9a-fA-F]{7,40}$`)
 // clones cannot prove a pin dead and never fire.
 func artifactPins(kbRoot string, docs []corpusDoc) []report.Finding {
 	var out []report.Finding
+	type candidate struct {
+		doc  corpusDoc
+		pins []string
+	}
+	var candidates []candidate
+	for _, d := range docs {
+		rootZone, _, _ := strings.Cut(d.rel, "/")
+		if rootZone != "plans" || d.meta.Status != "shipped" {
+			continue
+		}
+		var pins []string
+		for _, pin := range d.meta.Artifact {
+			pin = strings.TrimSpace(pin)
+			if isCommitShaped(pin) {
+				pins = append(pins, pin)
+			}
+		}
+		if len(pins) > 0 {
+			candidates = append(candidates, candidate{d, pins})
+		}
+	}
+	if len(candidates) == 0 {
+		return nil
+	}
 	toplevel := pinToplevel(kbRoot)
 	if toplevel == "" {
 		return nil
@@ -31,26 +63,18 @@ func artifactPins(kbRoot string, docs []corpusDoc) []report.Finding {
 		return nil
 	}
 	resolved := map[string]bool{}
-	for _, d := range docs {
-		rootZone, _, _ := strings.Cut(d.rel, "/")
-		if rootZone != "plans" || d.meta.Status != "shipped" {
-			continue
-		}
-		for _, pin := range d.meta.Artifact {
-			pin = strings.TrimSpace(pin)
-			if !pinShape.MatchString(pin) {
-				continue
-			}
+	for _, c := range candidates {
+		for _, pin := range c.pins {
 			if ok, seen := resolved[pin]; seen {
 				if !ok {
-					out = append(out, advFinding("PYLON087", d.rel, "artifact: pin "+pin+" does not resolve in the ledger repository"))
+					out = append(out, advFinding("PYLON087", c.doc.rel, "artifact: pin "+pin+" does not resolve in the ledger repository"))
 				}
 				continue
 			}
 			_, err := resolve.GitRun(toplevel, nil, "rev-parse", "--verify", pin+"^{commit}")
 			resolved[pin] = err == nil
 			if err != nil {
-				out = append(out, advFinding("PYLON087", d.rel, "artifact: pin "+pin+" does not resolve in the ledger repository"))
+				out = append(out, advFinding("PYLON087", c.doc.rel, "artifact: pin "+pin+" does not resolve in the ledger repository"))
 			}
 		}
 	}

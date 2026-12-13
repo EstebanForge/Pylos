@@ -769,12 +769,6 @@ func scanAgentsGuideDrift(kbRoot string) []report.Finding {
 	return findings
 }
 
-func lintDoc(kbRoot, rel, content string, cfg config.Config, opts LintOptions) []report.Finding {
-	var meta resolve.DocMeta
-	metaOK := resolve.ParseDocMeta(content, &meta)
-	return lintDocWithMeta(kbRoot, rel, content, meta, metaOK, cfg, opts, nil, nil)
-}
-
 func lintDocWithMeta(kbRoot, rel, content string, meta resolve.DocMeta, metaOK bool, cfg config.Config, opts LintOptions, pool *registryPool, decisionNameRe *regexp.Regexp) []report.Finding {
 	var out []report.Finding
 	if !metaOK || strings.TrimSpace(meta.Title) == "" || strings.TrimSpace(meta.Type) == "" {
@@ -805,7 +799,7 @@ func lintDocWithMeta(kbRoot, rel, content string, meta resolve.DocMeta, metaOK b
 		}
 	}
 
-	if findings := statusEvidenceFindings(rootZone, rel, meta, content, meta.Status, cfg.DecisionPrefixOrDefault(), decisionNameRe); len(findings) > 0 {
+	if findings := statusEvidenceFindings(rootZone, rel, rel, meta, content, meta.Status, cfg.DecisionPrefixOrDefault(), decisionNameRe); len(findings) > 0 {
 		out = append(out, findings...)
 	}
 

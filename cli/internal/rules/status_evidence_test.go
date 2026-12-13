@@ -5,6 +5,7 @@ package rules
 
 import (
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -49,5 +50,53 @@ func TestStatusBlockersMatchLint(t *testing.T) {
 	}
 	if !found {
 		t.Fatalf("expected PYLON009 among transition blockers, got %+v", blockers)
+	}
+}
+
+// A misplaced archive doc (lint flags the location but ApplyStatus does not
+// check it) must still owe PYLON065 evidence at the path the move produces,
+// not be waved through by the source-path archive guard.
+func TestStatusBlockers_EvaluateAtTargetPath(t *testing.T) {
+	kb := t.TempDir()
+	mustWrite(t, filepath.Join(kb, "manifests/pylos.yaml"), "version: 1\n")
+	mustWrite(t, filepath.Join(kb, "plans", "archive", "misplaced-plan.md"),
+		"---\ntitle: P\ntype: plan\nstatus: accepted\ncreated: 2026-12-13\nupdated: 2026-12-13\nowners: [o]\nlinks: []\ndescription: d\ntags: [d]\n---\n\n# P\n")
+
+	_, blockers, err := ApplyStatus(kb, "plans/archive/misplaced-plan.md", "paused", "D")
+	if err != nil {
+		t.Fatalf("ApplyStatus error: %v", err)
+	}
+	found := false
+	for _, f := range blockers {
+		if f.RuleID == "PYLON065" && strings.Contains(f.File, "misplaced-plan.md") {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("expected PYLON065 blocking the archive-exit move, got %+v", blockers)
+	}
+}
+
+// ApplyStatus validates the new status against the zone set only, never the
+// transitions table (PYLON076 catches illegal edges at commit), so the
+// evidence check is the only command-time refusal for an archive exit.
+func TestStatusBlockers_ArchiveExitShippedRefused(t *testing.T) {
+	kb := t.TempDir()
+	mustWrite(t, filepath.Join(kb, "manifests/pylos.yaml"), "version: 1\n")
+	mustWrite(t, filepath.Join(kb, "plans", "archive", "done-plan.md"),
+		"---\ntitle: P\ntype: plan\nstatus: shipped\ncreated: 2026-12-13\nupdated: 2026-12-13\nowners: [o]\nlinks: []\ndescription: d\ntags: [d]\nartifact: abc1234\n---\n\n# P\n")
+
+	_, blockers, err := ApplyStatus(kb, "plans/archive/done-plan.md", "paused", "D")
+	if err != nil {
+		t.Fatalf("ApplyStatus error: %v", err)
+	}
+	found := false
+	for _, f := range blockers {
+		if f.RuleID == "PYLON065" {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("expected PYLON065 blocking the archive exit, got %+v", blockers)
 	}
 }
