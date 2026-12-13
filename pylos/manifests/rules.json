@@ -558,5 +558,12 @@
     "severity": "advisory",
     "description": "An AGENTS.md guide differs from the shipped release content: guides are product domain, updates overwrite them, and a local edit lives on borrowed time.",
     "fix_hint": "Move your changes to AGENTS.custom.md and leave AGENTS.md at shipped content; pre-update copies stay recoverable under _pylos-backup."
+  },
+  {
+    "id": "PYLON087",
+    "name": "artifact_pin_unresolved",
+    "severity": "advisory",
+    "description": "A shipped plan cites a commit-shaped artifact: pin that does not resolve in the ledger repository: a shipped plan claims the work landed, so the cited commit must exist.",
+    "fix_hint": "Cite a commit reachable from the ledger repo history, or use the PR or file path form."
   }
 ]

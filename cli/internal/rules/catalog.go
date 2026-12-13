@@ -99,6 +99,7 @@ var Catalog = map[string]RuleSpec{
 	"PYLON084": {ID: "PYLON084", Name: "runbook_no_gates", Severity: "advisory", Description: "A runbook carries no machine-checkable gate: nothing proves its commands still exist.", FixHint: "Add a contract.stable entry binding one command, for example kind: cli with components naming the project."},
 	"PYLON085": {ID: "PYLON085", Name: "story_provenance", Severity: "advisory", Description: "A story set names no source record: without source, source_version, and source_updated the set cannot be checked against its origin when the origin moves.", FixHint: "Set source to the upstream document URL or path, source_version to its published version, and source_updated to its last-updated date."},
 	"PYLON086": {ID: "PYLON086", Name: "agents_guide_modified", Severity: "advisory", Description: "An AGENTS.md guide differs from the shipped release content: guides are product domain, updates overwrite them, and a local edit lives on borrowed time.", FixHint: "Move your changes to AGENTS.custom.md and leave AGENTS.md at shipped content; pre-update copies stay recoverable under _pylos-backup."},
+	"PYLON087": {ID: "PYLON087", Name: "artifact_pin_unresolved", Severity: "advisory", Description: "A shipped plan cites a commit-shaped artifact: pin that does not resolve in the ledger repository: a shipped plan claims the work landed, so the cited commit must exist.", FixHint: "Cite a commit reachable from the ledger repo history, or use the PR or file path form."},
 }
 
 // AllRules returns the sorted rule catalog.

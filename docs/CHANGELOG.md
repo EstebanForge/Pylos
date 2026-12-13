@@ -12,7 +12,7 @@ Notable changes to the Pylos format and `pylos` CLI.
 
 ## 2026-12-13
 
-- Unreleased: `pylos status` no longer panics on a `decision_prefix:` containing regexp metacharacters; the transition path now quotes the prefix the way lint always did. The shipped/paused/closed/decision-name evidence checks (`PYLON009`, `PYLON065`, `PYLON031`, `PYLON010`) moved into one shared engine function, so the status command refuses exactly when the linter would flag the resulting state and the two paths cannot drift. Recorded in `quirks/2026-12-13-status-prefix-regex-meta.md`.
+- Unreleased: New advisory `PYLON087` `artifact_pin_unresolved`. A shipped plan claims the work landed, so a commit-shaped `artifact:` pin (a standalone 7-to-40-character hex token) must resolve in the ledger repository. Non-commit-shaped values (PR references, file paths) stay outside the rule; ledgers outside a git repository and shallow clones prove nothing and never fire. Same change: `pylos status` no longer panics on a `decision_prefix:` containing regexp metacharacters; the transition path now quotes the prefix the way lint always did. The shipped/paused/closed/decision-name evidence checks (`PYLON009`, `PYLON065`, `PYLON031`, `PYLON010`) moved into one shared engine function, so the status command refuses exactly when the linter would flag the resulting state and the two paths cannot drift. Recorded in `quirks/2026-12-13-status-prefix-regex-meta.md`.
 
 ## 2026-12-11
 
