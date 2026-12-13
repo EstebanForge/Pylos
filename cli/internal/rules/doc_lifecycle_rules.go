@@ -65,9 +65,6 @@ func scanLifecycleRules(kbRoot string, docs []corpusDoc, cfg config.Config, hasC
 				if PlanReviewPath(d.rel) {
 					out = append(out, ReviewPlan(kbRoot, d.rel)...)
 				}
-				if d.meta.Status == "paused" && !strings.Contains(d.content, "## State") {
-					out = append(out, errFinding("PYLON065", d.rel, 1, "paused plan must include ## State naming the resume point"))
-				}
 			}
 		case "proposals":
 			if !planFilenameRe.MatchString(base) {
@@ -81,11 +78,6 @@ func scanLifecycleRules(kbRoot string, docs []corpusDoc, cfg config.Config, hasC
 			}
 			if !invFilenameRe.MatchString(base) {
 				out = append(out, errFinding("PYLON030", d.rel, 1, "investigation filename must match YYYY-MM-DD-<slug>.md"))
-			}
-			if d.meta.Status == "resolved" || d.meta.Status == "abandoned" {
-				if !strings.Contains(d.content, "## Root Cause") || !strings.Contains(d.content, "## Resolution") {
-					out = append(out, errFinding("PYLON031", d.rel, 1, "closed investigation must include ## Root Cause and ## Resolution"))
-				}
 			}
 		case "quirks":
 			out = append(out, postmortemFindings(kbRoot, d.rel, d.content, cfg, hasCode)...)

@@ -62,27 +62,10 @@ func StatusTargetPath(rootZone, rel, status string) string {
 
 // statusTransitionBlockers names the rules whose closing obligations
 // the doc fails for the requested status; empty means the transition
-// may proceed. The predicates mirror the lint checks exactly (heading
-// match is substring-based, shipped-only artifact, audits skip
-// PYLON031) so the command refuses exactly when the linter would flag
-// the resulting state.
+// may proceed.
 func statusTransitionBlockers(rootZone, rel string, meta resolve.DocMeta, content, newStatus, decisionPrefix string) []report.Finding {
-	var out []report.Finding
-	switch {
-	case rootZone == "plans" && newStatus == "shipped" && !meta.Artifact.NonEmpty():
-		out = append(out, errFinding("PYLON009", rel, 1, "shipped plan must declare artifact:"))
-	case rootZone == "plans" && newStatus == "paused" && !strings.Contains(content, "## State"):
-		out = append(out, errFinding("PYLON065", rel, 1, "paused plan must include ## State naming the resume point"))
-	case rootZone == "investigations" && meta.Type != "audit" && (newStatus == "resolved" || newStatus == "abandoned") &&
-		(!strings.Contains(content, "## Root Cause") || !strings.Contains(content, "## Resolution")):
-		out = append(out, errFinding("PYLON031", rel, 1, "closed investigation must include ## Root Cause and ## Resolution"))
-	case rootZone == "decisions" && newStatus == "accepted":
-		nameRe := regexp.MustCompile(`^` + decisionPrefix + `\d{4}-.+\.md$`)
-		if !nameRe.MatchString(filepath.Base(rel)) {
-			out = append(out, errFinding("PYLON010", rel, 1, "accepted decision must be named "+decisionPrefix+"NNNN-slug.md"))
-		}
-	}
-	return out
+	nameRe := regexp.MustCompile(`^` + regexp.QuoteMeta(decisionPrefix) + `\d{4}-.+\.md$`)
+	return statusEvidenceFindings(rootZone, rel, meta, content, newStatus, decisionPrefix, nameRe)
 }
 
 // ApplyStatus moves a doc to a new status: it validates the status

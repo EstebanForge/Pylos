@@ -10,6 +10,10 @@ updated: 2026-12-11
 
 Notable changes to the Pylos format and `pylos` CLI.
 
+## 2026-12-13
+
+- Unreleased: `pylos status` no longer panics on a `decision_prefix:` containing regexp metacharacters; the transition path now quotes the prefix the way lint always did. The shipped/paused/closed/decision-name evidence checks (`PYLON009`, `PYLON065`, `PYLON031`, `PYLON010`) moved into one shared engine function, so the status command refuses exactly when the linter would flag the resulting state and the two paths cannot drift. Recorded in `quirks/2026-12-13-status-prefix-regex-meta.md`.
+
 ## 2026-12-11
 
 - 1.6.0: Agents guides are product domain end to end. `self-update` replaces a shipped `AGENTS.md` even when you edited it (root guide, shipped zone guides, `bin/AGENTS.md`, `extensions/AGENTS.md`); the pre-write backup keeps your version and rollback restores it, and guide-shaped paths in directories no release shipped (`my-notes/AGENTS.md`) stay user territory and keep drifting. New advisory `PYLON086` `agents_guide_modified` compares the guides against `manifests/product.json` and names any edit that an update will overwrite, pointing at `AGENTS.custom.md`. Every guide now ships with an empty `AGENTS.custom.md` beside it and ends with a pointer to that companion (18 tagged guides, 19 companions); `pylos init` seeds the same companions into fresh ledgers. The updater treats companions as create-once: a missing companion (new zone, fresh ledger) is placed, an existing one is never read, rewritten, drifted, or backed up, and rollback never deletes one. The ledger linter skips companions as user domain, so `PYLON001` frontmatter no longer fires on them (the 1.4.0 binary produced 12 such findings on the shipped ledger), and the installer script says guides were overwritten at the exit-4 drift review.

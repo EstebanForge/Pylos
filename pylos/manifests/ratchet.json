@@ -1,3 +1,16 @@
 {
-  "counts": {}
+  "counts": {
+    "zone:quirks": 1
+  },
+  "proof_coverage": {
+    "proven_contracts": 0,
+    "total_stable_contracts": 0,
+    "contract_ratio": 0,
+    "proven_machines": 0,
+    "total_machines": 0,
+    "machine_ratio": 0,
+    "formal_proofs": 0,
+    "total_contracts": 0,
+    "formal_ratio": 0
+  }
 }

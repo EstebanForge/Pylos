@@ -805,19 +805,8 @@ func lintDocWithMeta(kbRoot, rel, content string, meta resolve.DocMeta, metaOK b
 		}
 	}
 
-	if rootZone == "plans" && meta.Status == "shipped" && !meta.Artifact.NonEmpty() {
-		out = append(out, errFinding("PYLON009", rel, 1, "shipped plan must declare artifact:"))
-	}
-
-	if rootZone == "decisions" && meta.Status == "accepted" {
-		prefix := cfg.DecisionPrefixOrDefault()
-		nameRe := decisionNameRe
-		if nameRe == nil {
-			nameRe = regexp.MustCompile(`^` + prefix + `\d{4}-.+\.md$`)
-		}
-		if !nameRe.MatchString(filepath.Base(rel)) {
-			out = append(out, errFinding("PYLON010", rel, 1, "accepted decision must be named "+prefix+"NNNN-slug.md"))
-		}
+	if findings := statusEvidenceFindings(rootZone, rel, meta, content, meta.Status, cfg.DecisionPrefixOrDefault(), decisionNameRe); len(findings) > 0 {
+		out = append(out, findings...)
 	}
 
 	// A runbook's value is an execution someone can re-run later. A
