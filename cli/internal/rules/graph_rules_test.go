@@ -185,3 +185,15 @@ func TestOrphanQuirkAnchoredByVerifiedBy(t *testing.T) {
 		t.Fatalf("a quirk wired into a test via verified_by stays anchored: %+v", got)
 	}
 }
+
+func TestOrphanCompanionLinksCount(t *testing.T) {
+	kb := t.TempDir()
+	mustWrite(t, filepath.Join(kb, "manifests/pylos.yaml"), "version: 1\n")
+	mustWrite(t, filepath.Join(kb, "references/r-noted.md"), docFM("Noted", "reference", "active"))
+	// The companion is user domain: never corpus, never policed, but
+	// its links are the zone index the user built.
+	mustWrite(t, filepath.Join(kb, "references/AGENTS.custom.md"), "# My notes\n\nRead [Noted](pylos://references/r-noted.md) first.\n")
+	if got := orphanFindings(t, kb, "PYLON004"); len(got) != 0 {
+		t.Fatalf("companion links must count as inbound navigation: %+v", got)
+	}
+}

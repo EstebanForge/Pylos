@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"sort"
 	"strconv"
 	"strings"
 
@@ -228,6 +229,17 @@ func checkOrphanDocs(kbRoot string, docs []corpusDoc) []report.Finding {
 	for _, rootDoc := range []string{"README.md", "AGENTS.md"} {
 		if raw, err := os.ReadFile(filepath.Join(kbRoot, rootDoc)); err == nil {
 			scanLinksFrom("", kbRoot, string(raw))
+		}
+	}
+	// Zone companions are the user-owned zone indexes; the walk keeps
+	// them out of the corpus and the rules never police them, but the
+	// links the user wrote there are navigation and count as inbound.
+	companions, _ := filepath.Glob(filepath.Join(kbRoot, "*", "AGENTS.custom.md"))
+	sort.Strings(companions)
+	for _, c := range companions {
+		if raw, err := os.ReadFile(c); err == nil {
+			rel, _ := filepath.Rel(kbRoot, c)
+			scanLinksFrom(filepath.ToSlash(rel), filepath.Dir(c), string(raw))
 		}
 	}
 	for _, d := range docs {
