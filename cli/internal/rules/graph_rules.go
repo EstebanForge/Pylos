@@ -289,7 +289,6 @@ func checkOrphanDocs(kbRoot string, docs []corpusDoc) []report.Finding {
 		if d.meta.Type == "quirk" {
 			anchored := quirkWiredToWork(d.content)
 			for src := range sources {
-				fmt.Printf("DEBUG quirk src=%q\n", src)
 				srcZone, _, _ := strings.Cut(src, "/")
 				if src == srcZone {
 					srcZone = ""
