@@ -619,7 +619,8 @@ func run(args []string) int {
 		return 0
 
 	case "staleness":
-		findings := rules.CheckStaleness(kbRoot, pkgArg, fix, rules.HeadCommitTS(kbRoot))
+		cfg, _ := config.Load(kbRoot)
+		findings := rules.CheckStaleness(kbRoot, pkgArg, fix, rules.HeadCommitTS(kbRoot), cfg.StalenessZones)
 		return renderFindings(findings, format)
 
 	case "status":
@@ -661,7 +662,8 @@ func run(args []string) int {
 			}
 			return renderFindings(rules.ReviewPostmortem(kbRoot, target, checkSources), format)
 		case "staleness":
-			findings := rules.CheckStaleness(kbRoot, pkgArg, fix, rules.HeadCommitTS(kbRoot))
+			cfg, _ := config.Load(kbRoot)
+			findings := rules.CheckStaleness(kbRoot, pkgArg, fix, rules.HeadCommitTS(kbRoot), cfg.StalenessZones)
 			findings = append(findings, rules.ReviewReferenceStaleness(kbRoot, mapAll)...)
 			return renderFindings(findings, format)
 		case "annotations":

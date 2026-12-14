@@ -6,6 +6,7 @@ package rules
 import (
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -74,13 +75,15 @@ func CheckPlanContractWithOptions(kbRoot, planArg string, allowExternal bool) ([
 	return findings, nil
 }
 
-// CheckStaleness checks package docs (or all packages) for outdated updated: dates.
+// CheckStaleness checks package docs (or all packages) for outdated updated:
+// dates, plus any non-package zone that opted in through staleness_zones.
 // When fix is true, stale updated: dates are bumped to today.
-func CheckStaleness(kbRoot, pkgFilter string, fix bool, headTS int64) []report.Finding {
+func CheckStaleness(kbRoot, pkgFilter string, fix bool, headTS int64, zoneDays map[string]int) []report.Finding {
 	pkgDir := filepath.Join(kbRoot, "packages")
 	entries, err := os.ReadDir(pkgDir)
 	if err != nil {
-		return nil
+		// No packages dir is fine: the opt-in zones below still scan.
+		entries = nil
 	}
 	ts := headTS
 	if ts == 0 {
@@ -131,6 +134,57 @@ func CheckStaleness(kbRoot, pkgFilter string, fix bool, headTS int64) []report.F
 				File:     filepath.ToSlash(filepath.Join("packages", e.Name())),
 				Line:     1,
 				Message:  fmt.Sprintf("package doc updated %s (%d days old, > %d)", rawDate, daysOld, stalenessMaxDays),
+			})
+		}
+	}
+	// Non-package zones opt in through staleness_zones; the same git
+	// anchor gates them, so the verdict stays deterministic.
+	for _, zone := range slices.Sorted(maps.Keys(zoneDays)) {
+		window := zoneDays[zone]
+		zoneDir := filepath.Join(kbRoot, zone)
+		zoneEntries, err := os.ReadDir(zoneDir)
+		if err != nil {
+			continue
+		}
+		for _, e := range zoneEntries {
+			if e.IsDir() || !strings.HasSuffix(e.Name(), ".md") || exemptDocName(e.Name()) {
+				continue
+			}
+			p := filepath.Join(zoneDir, e.Name())
+			raw, err := os.ReadFile(p)
+			if err != nil {
+				continue
+			}
+			var meta resolve.DocMeta
+			if !resolve.ParseDocMeta(string(raw), &meta) {
+				continue
+			}
+			rawDate := strings.Trim(strings.TrimSpace(meta.Updated), `"'`)
+			updated, err := time.Parse("2006-01-02", rawDate)
+			if err != nil {
+				continue
+			}
+			daysOld := int(now.Sub(updated) / (24 * time.Hour))
+			if daysOld <= window {
+				continue
+			}
+			rel := filepath.ToSlash(filepath.Join(zone, e.Name()))
+			if fix {
+				patched := patchUpdatedFrontMatter(string(raw), today)
+				if patched != string(raw) {
+					if err := os.WriteFile(p, []byte(patched), 0o644); err == nil {
+						fmt.Fprintf(os.Stderr, "staleness --fix: updated %s (%s -> %s)\n", rel, rawDate, today)
+					}
+				}
+				continue
+			}
+			findings = append(findings, report.Finding{
+				RuleID:   "PYLON015",
+				Severity: report.SeverityAdvisory,
+				Grade:    report.GradeAdvisory,
+				File:     rel,
+				Line:     1,
+				Message:  fmt.Sprintf("%s doc updated %s (%d days old, > %d)", zone, rawDate, daysOld, window),
 			})
 		}
 	}

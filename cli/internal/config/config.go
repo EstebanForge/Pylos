@@ -5,6 +5,7 @@ package config
 
 import (
 	"errors"
+	"fmt"
 	"maps"
 	"os"
 	"path/filepath"
@@ -50,8 +51,13 @@ type Config struct {
 	DecisionPrefix string `yaml:"decision_prefix"`
 	// NoVerify controls whether git commit --no-verify is blocked ("deny",
 	// default when absent) or permitted with a trailer ("allow").
-	NoVerify string                   `yaml:"no_verify"`
-	Projects map[string]ProjectConfig `yaml:"projects"`
+	NoVerify string `yaml:"no_verify"`
+	// StalenessZones opts non-package zones into PYLON015 with a
+	// per-zone day window (package docs keep the built-in 90 days).
+	// Closed zone set: references and runbooks, the zones whose pages
+	// promise current truth rather than dated records.
+	StalenessZones map[string]int           `yaml:"staleness_zones"`
+	Projects       map[string]ProjectConfig `yaml:"projects"`
 }
 
 // GeneratedManifests is the closed set of manifests the gate hooks
@@ -118,6 +124,22 @@ func Load(root string) (Config, error) {
 	return ParseBytes(data)
 }
 
+// validateStalenessZones keeps the staleness knob closed: only zones
+// whose pages promise current truth may opt in, and a window must be
+// a sane day count, so a typo never disables the check silently.
+func validateStalenessZones(zones map[string]int) error {
+	allowed := map[string]bool{"references": true, "runbooks": true}
+	for zone, days := range zones {
+		if !allowed[zone] {
+			return fmt.Errorf("staleness_zones: unknown zone %q (allowed: references, runbooks)", zone)
+		}
+		if days < 1 || days > 3650 {
+			return fmt.Errorf("staleness_zones: days for %q must be between 1 and 3650", zone)
+		}
+	}
+	return nil
+}
+
 // ParseBytes decodes and validates a pylos.yaml document.
 func ParseBytes(data []byte) (Config, error) {
 	cfg := Config{
@@ -144,6 +166,9 @@ func ParseBytes(data []byte) (Config, error) {
 		if !known[key] {
 			return cfg, errors.New("unknown key " + key + " in manifests/pylos.yaml")
 		}
+	}
+	if err := validateStalenessZones(cfg.StalenessZones); err != nil {
+		return cfg, err
 	}
 	if raw, ok := generic["parity"]; ok {
 		m, ok := raw.(map[string]any)
@@ -300,5 +325,5 @@ func (c Config) ProjectRef(alias string) string {
 // knownConfigKeys is the closed knob surface of manifests/pylos.yaml.
 // closed_schema_test.go pins it to the Config struct tags.
 func knownConfigKeys() []string {
-	return []string{"version", "projects", "exclude", "no_verify", "strict_proofs", "require_rollback_note", "generate", "schemes", "extensions", "protocols", "parity", "receipts", "decision_prefix"}
+	return []string{"version", "projects", "exclude", "no_verify", "strict_proofs", "require_rollback_note", "generate", "schemes", "extensions", "protocols", "parity", "receipts", "decision_prefix", "staleness_zones"}
 }

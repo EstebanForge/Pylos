@@ -15,7 +15,7 @@ tags: [reference, config, schema]
 
 ## Overview
 
-`manifests/pylos.yaml` is the one configuration file a ledger needs. It sits at the ledger root and is validated on every run: an unparsable file is reported as a finding, not silently ignored, and an unknown key is a load error, never a silently disabled check. The top-level knob surface is closed (the per-project subtree under `projects.<name>` stays permissive today): `version`, `projects`, `exclude`, `no_verify`, `strict_proofs`, `require_rollback_note`, `generate`, `schemes`, `extensions`, `protocols`, `parity`, `receipts`, and `decision_prefix`. The file maps the ledger's projects to their code, selects language extensions, and binds protocol names.
+`manifests/pylos.yaml` is the one configuration file a ledger needs. It sits at the ledger root and is validated on every run: an unparsable file is reported as a finding, not silently ignored, and an unknown key is a load error, never a silently disabled check. The top-level knob surface is closed (the per-project subtree under `projects.<name>` stays permissive today): `version`, `projects`, `exclude`, `no_verify`, `strict_proofs`, `require_rollback_note`, `generate`, `schemes`, `extensions`, `protocols`, `parity`, `receipts`, `decision_prefix`, and `staleness_zones`. The file maps the ledger's projects to their code, selects language extensions, and binds protocol names.
 
 ## Full example
 
@@ -63,7 +63,8 @@ projects:
 | `receipts` | no | Serve-time audit trail. `receipts: true` makes brief, search, context, and doctor append one credential-scrubbed JSON line to `_pylos/receipt.jsonl` (gitignored by `pylos install`); rotation keeps the newest 1000 lines. Nothing in the engine reads it; `pylos receipt` prints it. |
 | `projects.<alias>.ref` | no | Git ref the checker reads when resolving the project's code. Unset means the working tree. |
 | `projects.<alias>.tier` | no | Free-form tier hint, for example `core`, `app`, or `service`. |
-| `decision_prefix` | no | One to four uppercase letters naming accepted-decision files `<prefix>NNNN-slug.md`. Absent means `D`. |
+| `decision_prefix` | no | One to four uppercase letters naming accepted-decision files `<prefix>NNNN-slug.md`. Absent means `D`. Metacharacters once panicked every decisions transition; see [the prefix quirk](pylos://quirks/2026-12-13-status-prefix-regex-meta.md). |
+| `staleness_zones` | no | Map of zone to a day window that opts the zone into `PYLON015`. Allowed zones: `references`, `runbooks`. Package docs keep the built-in 90-day window. |
 | `projects.<alias>.extensions` | no | Extension ids enabled for this project only. |
 
 ## Key constraints

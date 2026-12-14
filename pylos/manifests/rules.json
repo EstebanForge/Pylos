@@ -17,8 +17,8 @@
     "id": "PYLON004",
     "name": "orphan_document",
     "severity": "advisory",
-    "description": "Document has no incoming markdown or frontmatter link.",
-    "fix_hint": "Link the document from a package, plan, or index."
+    "description": "Document of a strict type (decision, quirk, reference, runbook) lacks the inbound reference its type requires.",
+    "fix_hint": "Decision: index it in references/adr-index.md or link it where its context lives. Quirk: reference it from a package, plan, or decision. Reference or runbook: link it from where it is used."
   },
   {
     "id": "PYLON005",
@@ -94,7 +94,7 @@
     "id": "PYLON015",
     "name": "stale_documentation",
     "severity": "advisory",
-    "description": "Document updated: date trails recent changes.",
+    "description": "Document updated: date trails the staleness policy (package docs default 90 days; other zones opt in via staleness_zones).",
     "fix_hint": "Review and bump updated:."
   },
   {
@@ -565,5 +565,19 @@
     "severity": "advisory",
     "description": "A shipped plan cites a commit-shaped artifact: pin that does not resolve in the ledger repository: a shipped plan claims the work landed, so the cited commit must exist.",
     "fix_hint": "Cite a commit reachable from the ledger repo history, or use the PR or file path form."
+  },
+  {
+    "id": "PYLON088",
+    "name": "archived_doc_active_status",
+    "severity": "advisory",
+    "description": "Archived document carries a non-terminal status: live work parked in an archive is either forgotten or misplaced.",
+    "fix_hint": "Close the status out (done, resolved, shipped) or move the document back to its active zone."
+  },
+  {
+    "id": "PYLON089",
+    "name": "adr_index_drift",
+    "severity": "advisory",
+    "description": "references/adr-index.md drifted from decisions/: a decision is missing from the index, or the index links a decision that no longer exists.",
+    "fix_hint": "Add the missing decision to the index and remove links to deleted decisions."
   }
 ]

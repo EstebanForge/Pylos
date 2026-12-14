@@ -257,13 +257,15 @@ protected:
 
 // The product manual no longer lives inside a ledger, so a ledger-side
 // pylons folder holds user documents and gets the strict scans any
-// zone content gets.
+// zone content gets. The fixture is a strict-type doc (reference),
+// because workflow types like plan ride the board instead of the link
+// graph by design.
 func TestLintScansLedgerPylonsFolderStrictly(t *testing.T) {
 	kb := t.TempDir()
 	mustWrite(t, filepath.Join(kb, "manifests/pylos.yaml"), "version: 1\nextensions: []\nprojects: {}\n")
 	mustWrite(t, filepath.Join(kb, "pylons/bad.md"), `---
 title: "Bad"
-type: plan
+type: reference
 status: bogus
 ---
 

@@ -4,9 +4,12 @@
 package rules
 
 import (
+	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/estebanforge/pylos/cli/internal/report"
@@ -22,6 +25,8 @@ type corpusDoc struct {
 func scanGraphRules(kbRoot string, docs []corpusDoc) []report.Finding {
 	var findings []report.Finding
 	findings = append(findings, checkOrphanDocs(kbRoot, docs)...)
+	findings = append(findings, checkArchivedActiveStatus(docs)...)
+	findings = append(findings, checkADRIndexDrift(docs)...)
 	findings = append(findings, checkUnlinkedDomainTerms(docs)...)
 	findings = append(findings, checkPackageDependencies(docs)...)
 	findings = append(findings, checkPackageDepCycles(docs)...)
@@ -44,7 +49,7 @@ func checkPackageDepCycles(docs []corpusDoc) []report.Finding {
 	owners := map[string]owner{}
 	var order []string
 	for _, d := range docs {
-		if strings.Contains(d.rel, "/archive/") {
+		if hasPathSegment(d.rel, "archive") {
 			continue
 		}
 		var fm resolve.PackageFrontMatter
@@ -150,56 +155,248 @@ func checkPackageDepCycles(docs []corpusDoc) []report.Finding {
 	return out
 }
 
+// hasPathSegment reports whether any slash-separated segment of rel
+// equals want. Substring checks falsely exempt top-level paths: an
+// archive/ dir at the root carries no leading slash.
+func hasPathSegment(rel, want string) bool {
+	for _, seg := range strings.Split(filepath.ToSlash(rel), "/") {
+		if seg == want {
+			return true
+		}
+	}
+	return false
+}
+
+// terminalStatuses are the closed lifecycle endpoints across zones; a
+// document that reached one is discoverable through its lifecycle, not
+// through the link graph.
+var terminalStatuses = map[string]bool{
+	"shipped": true, "abandoned": true, "superseded": true,
+	"retired": true, "resolved": true, "withdrawn": true,
+	"done": true, "wontfix": true, "deprecated": true,
+	"archived": true, "rejected": true,
+}
+
+// anchorZones are the zones whose documents drive work, so an inbound
+// link from one anchors a quirk to something an agent actually opens.
+var anchorZones = map[string]bool{"packages": true, "plans": true, "decisions": true}
+
+// workflowTypes ride the board or the lifecycle instead of the link
+// graph; any type outside strict or workflow sets is malformed input,
+// so the generic orphan check still applies to it.
+var workflowTypes = map[string]bool{
+	"plan": true, "proposal": true, "ticket": true,
+	"investigation": true, "audit": true, "postmortem": true,
+	"story": true, "package": true, "convention": true,
+	"domain-entity": true,
+}
+
+// checkOrphanDocs reports documents whose type promises discoverability
+// the link graph does not deliver. Strict types: decisions must be
+// indexed or linked, quirks must be anchored by a package, plan, or
+// decision (references-only flow hides the trap from the work that
+// needs it), references and runbooks need any inbound link. Workflow
+// zones (plans, tickets, investigations, proposals) ride the board and
+// the lifecycle; packages/, conventions/, and domain/ define the graph
+// as hubs and link targets instead of riding it.
 func checkOrphanDocs(kbRoot string, docs []corpusDoc) []report.Finding {
-	linked := make(map[string]bool)
+	linkedFrom := make(map[string]map[string]bool)
+	addEdge := func(src, target string) {
+		if linkedFrom[target] == nil {
+			linkedFrom[target] = map[string]bool{}
+		}
+		linkedFrom[target][src] = true
+	}
 	// Seed links from root README.md and AGENTS.md plus all docs.
-	scanLinksFrom := func(baseDir, content string) {
+	scanLinksFrom := func(srcDir, baseDir, content string) {
 		for _, m := range mdLinkRe.FindAllStringSubmatch(content, -1) {
 			target := m[1]
 			if strings.Contains(target, "://") {
+				// pylos:// is the ledger's own addressing scheme; it
+				// links inside the corpus exactly like a relative path.
+				if u, ok := resolve.ParseURI(target); ok && u.Scheme == "pylos" {
+					addEdge(srcDir, u.Path)
+				}
 				continue
 			}
 			abs := filepath.Clean(filepath.Join(baseDir, filepath.FromSlash(target)))
 			if rel, err := filepath.Rel(kbRoot, abs); err == nil {
-				linked[filepath.ToSlash(rel)] = true
+				addEdge(srcDir, filepath.ToSlash(rel))
 			}
 		}
 	}
 	for _, rootDoc := range []string{"README.md", "AGENTS.md"} {
 		if raw, err := os.ReadFile(filepath.Join(kbRoot, rootDoc)); err == nil {
-			scanLinksFrom(kbRoot, string(raw))
+			scanLinksFrom("", kbRoot, string(raw))
 		}
 	}
 	for _, d := range docs {
-		scanLinksFrom(filepath.Dir(filepath.Join(kbRoot, filepath.FromSlash(d.rel))), d.content)
+		// The source is the document rel, so quirk anchoring can tell
+		// which zone the inbound link came from.
+		scanLinksFrom(d.rel, filepath.Dir(filepath.Join(kbRoot, filepath.FromSlash(d.rel))), d.content)
 		for _, l := range d.meta.Links {
 			if u, ok := resolve.ParseURI(l); ok && u.Scheme == "pylos" {
-				linked[u.Path] = true
+				addEdge(d.rel, u.Path)
 			} else {
-				linked[strings.TrimPrefix(l, "./")] = true
+				addEdge(d.rel, strings.TrimPrefix(l, "./"))
 			}
 		}
 	}
 
+	missingMsg := map[string]string{
+		"decision":  "decision has no inbound reference; index it in references/adr-index.md or link it where its context lives",
+		"quirk":     "quirk has no package, plan, or decision reference",
+		"reference": "reference has no inbound reference",
+		"runbook":   "runbook has no inbound reference",
+	}
+
 	var out []report.Finding
 	for _, d := range docs {
-		base := filepath.Base(d.rel)
-		if exemptDocName(base) || strings.Contains(d.rel, "/archive/") {
+		if exemptDocName(filepath.Base(d.rel)) || hasPathSegment(d.rel, "archive") {
 			continue
 		}
-		if strings.HasPrefix(d.rel, "packages/") || strings.HasPrefix(d.rel, "conventions/") || strings.HasPrefix(d.rel, "domain/") {
+		zone, _, _ := strings.Cut(filepath.ToSlash(d.rel), "/")
+		if zone == d.rel {
+			zone = ""
+		}
+		switch zone {
+		case "packages", "conventions", "domain":
 			continue
 		}
-		if !linked[d.rel] {
-			out = append(out, report.Finding{
-				RuleID:   "PYLON004",
-				Severity: report.SeverityAdvisory,
-				Grade:    report.GradeAdvisory,
-				File:     d.rel,
-				Line:     1,
-				Message:  "orphan document: no incoming markdown or frontmatter link",
-			})
+		if terminalStatuses[d.meta.Status] {
+			continue
 		}
+		msg, strict := missingMsg[d.meta.Type]
+		if !strict {
+			if workflowTypes[d.meta.Type] {
+				continue
+			}
+			msg = "document has no inbound reference and carries no known type"
+		}
+		sources := linkedFrom[d.rel]
+		if d.meta.Type == "quirk" {
+			anchored := quirkWiredToWork(d.content)
+			for src := range sources {
+				fmt.Printf("DEBUG quirk src=%q\n", src)
+				srcZone, _, _ := strings.Cut(src, "/")
+				if src == srcZone {
+					srcZone = ""
+				}
+				if srcZone == "" || anchorZones[srcZone] {
+					anchored = true
+					break
+				}
+			}
+			if anchored {
+				continue
+			}
+		} else if len(sources) > 0 {
+			continue
+		}
+		out = append(out, report.Finding{
+			RuleID:   "PYLON004",
+			Severity: report.SeverityAdvisory,
+			Grade:    report.GradeAdvisory,
+			File:     d.rel,
+			Line:     1,
+			Message:  msg,
+		})
+	}
+	return out
+}
+
+// quirkWiredToWork reports whether the quirk carries a resolving proof
+// pointer. PYLON078 forces guard: test quirks to keep verified_by: or
+// guardrail: live, so a wired quirk is anchored to the work by the gate
+// even when no document links it.
+func quirkWiredToWork(content string) bool {
+	var qg struct {
+		VerifiedBy string `yaml:"verified_by"`
+		Guardrail  string `yaml:"guardrail"`
+	}
+	parseYAMLFrontMatter(content, &qg)
+	return strings.TrimSpace(qg.VerifiedBy) != "" || strings.TrimSpace(qg.Guardrail) != ""
+}
+
+// checkArchivedActiveStatus catches live work parked in an archive dir:
+// an archived document with a non-terminal status is either forgotten
+// or misplaced, and the lifecycle no longer carries it.
+func checkArchivedActiveStatus(docs []corpusDoc) []report.Finding {
+	var out []report.Finding
+	for _, d := range docs {
+		if !hasPathSegment(d.rel, "archive") || d.meta.Status == "" || terminalStatuses[d.meta.Status] {
+			continue
+		}
+		out = append(out, report.Finding{
+			RuleID:   "PYLON088",
+			Severity: report.SeverityAdvisory,
+			Grade:    report.GradeAdvisory,
+			File:     d.rel,
+			Line:     1,
+			Message:  fmt.Sprintf("archived document carries active status %q; close it out or move it back", d.meta.Status),
+		})
+	}
+	return out
+}
+
+// checkADRIndexDrift keeps the optional ADR index honest in both
+// directions: every decision must appear, and every decisions/ link in
+// the index must resolve. Aggregated findings keep the baseline key
+// stable while the message names the drifting files.
+func checkADRIndexDrift(docs []corpusDoc) []report.Finding {
+	var idx *corpusDoc
+	decisions := map[string]bool{}
+	for i := range docs {
+		d := &docs[i]
+		if d.rel == "references/adr-index.md" {
+			idx = d
+		}
+		if d.meta.Type == "decision" && strings.HasPrefix(d.rel, "decisions/") {
+			decisions[d.rel] = true
+		}
+	}
+	if idx == nil || len(decisions) == 0 {
+		return nil
+	}
+	linked := map[string]bool{}
+	for _, m := range mdLinkRe.FindAllStringSubmatch(idx.content, -1) {
+		target := m[1]
+		if strings.Contains(target, "://") {
+			if u, ok := resolve.ParseURI(target); ok && u.Scheme == "pylos" {
+				linked[u.Path] = true
+			}
+			continue
+		}
+		abs := filepath.Clean(filepath.Join(filepath.Dir("references/adr-index.md"), filepath.FromSlash(target)))
+		linked[filepath.ToSlash(abs)] = true
+	}
+	var missing, dead []string
+	for _, rel := range slices.Sorted(maps.Keys(decisions)) {
+		if !linked[rel] {
+			missing = append(missing, rel)
+		}
+	}
+	for _, rel := range slices.Sorted(maps.Keys(linked)) {
+		if strings.HasPrefix(rel, "decisions/") && !decisions[rel] {
+			dead = append(dead, rel)
+		}
+	}
+	var out []report.Finding
+	add := func(msg string) {
+		out = append(out, report.Finding{
+			RuleID:   "PYLON089",
+			Severity: report.SeverityAdvisory,
+			Grade:    report.GradeAdvisory,
+			File:     idx.rel,
+			Line:     1,
+			Message:  msg,
+		})
+	}
+	if len(missing) > 0 {
+		add("adr-index is missing " + strconv.Itoa(len(missing)) + " decision(s): " + strings.Join(missing, ", "))
+	}
+	if len(dead) > 0 {
+		add("adr-index links " + strconv.Itoa(len(dead)) + " missing decision(s): " + strings.Join(dead, ", "))
 	}
 	return out
 }
@@ -223,7 +420,7 @@ func checkUnlinkedDomainTerms(docs []corpusDoc) []report.Finding {
 
 	var out []report.Finding
 	for _, d := range docs {
-		if strings.HasPrefix(d.rel, "domain/") || strings.Contains(d.rel, "/archive/") {
+		if strings.HasPrefix(d.rel, "domain/") || hasPathSegment(d.rel, "archive") {
 			continue
 		}
 		body := resolve.WithoutFrontMatter(d.content)
@@ -255,7 +452,7 @@ func checkPackageDependencies(docs []corpusDoc) []report.Finding {
 	for _, d := range docs {
 		// Package maps live in any zone (packages/, packages-standalone/);
 		// archived ones define nothing.
-		if strings.Contains(d.rel, "/archive/") {
+		if hasPathSegment(d.rel, "archive") {
 			continue
 		}
 		var fm resolve.PackageFrontMatter

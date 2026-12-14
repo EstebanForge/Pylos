@@ -88,7 +88,7 @@ func scanLifecycleRules(kbRoot string, docs []corpusDoc, cfg config.Config, hasC
 		}
 	}
 	out = append(out, artifactPins(kbRoot, docs)...)
-	out = append(out, CheckStaleness(kbRoot, "", false, headTS)...)
+	out = append(out, CheckStaleness(kbRoot, "", false, headTS, cfg.StalenessZones)...)
 	return out
 }
 
