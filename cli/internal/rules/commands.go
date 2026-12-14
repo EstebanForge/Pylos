@@ -169,13 +169,10 @@ func CheckStaleness(kbRoot, pkgFilter string, fix bool, headTS int64, zoneDays m
 				continue
 			}
 			rel := filepath.ToSlash(filepath.Join(zone, e.Name()))
+			// Zone staleness never auto-bumps: in these zones the date
+			// is a freshness claim a human makes after checking the
+			// page, so --fix only ever rewrites package docs.
 			if fix {
-				patched := patchUpdatedFrontMatter(string(raw), today)
-				if patched != string(raw) {
-					if err := os.WriteFile(p, []byte(patched), 0o644); err == nil {
-						fmt.Fprintf(os.Stderr, "staleness --fix: updated %s (%s -> %s)\n", rel, rawDate, today)
-					}
-				}
 				continue
 			}
 			findings = append(findings, report.Finding{

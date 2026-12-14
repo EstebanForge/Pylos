@@ -4,6 +4,7 @@
 package rules
 
 import (
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -195,5 +196,80 @@ func TestOrphanCompanionLinksCount(t *testing.T) {
 	mustWrite(t, filepath.Join(kb, "references/AGENTS.custom.md"), "# My notes\n\nRead [Noted](pylos://references/r-noted.md) first.\n")
 	if got := orphanFindings(t, kb, "PYLON004"); len(got) != 0 {
 		t.Fatalf("companion links must count as inbound navigation: %+v", got)
+	}
+}
+
+func TestOrphanQuirkAnchoredByPackageAndSources(t *testing.T) {
+	kb := t.TempDir()
+	mustWrite(t, kb+"/packages/svc.md", "---\ntitle: Svc\ntype: package\nstatus: active\npackage: svc\n---\n\n# Svc\n")
+	wired := "---\ntitle: \"Wired\"\ntype: quirk\nstatus: active\npackage: svc\nsources: [repo://svc/main.go::Run]\nai_authored_contributed: no\nvolume_pressure: none\n---\n\n## Symptom\n\ns\n\n## Cause\n\nc\n\n## Resolution\n\nr\n"
+	mustWrite(t, kb+"/quirks/q-context.md", wired)
+	if got := orphanFindings(t, kb, "PYLON004"); len(got) != 0 {
+		t.Fatalf("a quirk naming a live package plus sources is context-delivered: %+v", got)
+	}
+	// Without sources there is no context path; the finding stays.
+	unwired := strings.Replace(wired, "sources: [repo://svc/main.go::Run]\n", "sources: []\n", 1)
+	mustWrite(t, kb+"/quirks/q-unwired.md", unwired)
+	got := orphanFindings(t, kb, "PYLON004")
+	if len(got) != 1 || !strings.Contains(got[0], "quirks/q-unwired.md") {
+		t.Fatalf("package without sources must stay flagged: %+v", got)
+	}
+}
+
+func TestOrphanDeadSourceCannotAnchor(t *testing.T) {
+	kb := t.TempDir()
+	mustWrite(t, kb+"/manifests/pylos.yaml", "version: 1\n")
+	mustWrite(t, kb+"/plans/archive/p-dead.md", "---\ntitle: \"Dead\"\ntype: plan\nstatus: shipped\n---\n\n[Quirk](pylos://quirks/q-orphan.md)\n")
+	mustWrite(t, kb+"/quirks/q-orphan.md", "---\ntitle: \"Orphan\"\ntype: quirk\nstatus: active\npackage: p\nsources: []\nai_authored_contributed: no\nvolume_pressure: none\n---\n\n## Symptom\n\ns\n\n## Cause\n\nc\n\n## Resolution\n\nr\n")
+	got := orphanFindings(t, kb, "PYLON004")
+	if len(got) != 1 || !strings.Contains(got[0], "quirks/q-orphan.md") {
+		t.Fatalf("a link from an archived shipped plan must not anchor: %+v", got)
+	}
+}
+
+func TestArchivedQuirkNeverImpossibleDemand(t *testing.T) {
+	kb := t.TempDir()
+	// The quirks vocabulary has no terminal status; the archive
+	// location must be the accepted close-out.
+	mustWrite(t, kb+"/quirks/archive/q-old.md", "---\ntitle: \"Old\"\ntype: quirk\nstatus: active\n---\n\nx\n")
+	if got := orphanFindings(t, kb, "PYLON088"); len(got) != 0 {
+		t.Fatalf("archived quirk must not draw an unsatisfiable status demand: %+v", got)
+	}
+}
+
+func TestADRIndexIgnoresProposals(t *testing.T) {
+	kb := t.TempDir()
+	mustWrite(t, kb+"/decisions/ADR0001-real.md", docFM("Real", "decision", "accepted"))
+	mustWrite(t, kb+"/decisions/proposals/D-draft.md", "---\ntitle: \"Draft\"\ntype: decision\nstatus: proposed\n---\n\nDraft.\n")
+	mustWrite(t, kb+"/references/adr-index.md", "---\ntitle: \"Index\"\ntype: reference\nstatus: active\n---\n\n[Real](pylos://decisions/ADR0001-real.md)\n")
+	if got := orphanFindings(t, kb, "PYLON089"); len(got) != 0 {
+		t.Fatalf("proposals must stay outside the index contract: %+v", got)
+	}
+}
+
+func TestOrphanTerminalStatusIsPerZone(t *testing.T) {
+	kb := t.TempDir()
+	// done is terminal for tickets, not for references: the references
+	// vocabulary never allows it, so it cannot exempt the doc here.
+	mustWrite(t, kb+"/references/r-done.md", docFM("Done", "reference", "done"))
+	got := orphanFindings(t, kb, "PYLON004")
+	if len(got) != 1 || !strings.Contains(got[0], "references/r-done.md") {
+		t.Fatalf("a status the zone forbids must not exempt the document: %+v", got)
+	}
+}
+
+func TestZoneStalenessFixNeverBumps(t *testing.T) {
+	kb := t.TempDir()
+	mustWrite(t, filepath.Join(kb, "manifests/pylos.yaml"), "version: 1\nstaleness_zones:\n  references: 30\n")
+	body := "---\ntitle: \"Stale\"\ntype: reference\nstatus: active\ncreated: 2020-01-01\nupdated: 2020-01-01\n---\n\nBody.\n"
+	mustWrite(t, filepath.Join(kb, "references/r-stale.md"), body)
+	head := time.Now().Unix()
+	CheckStaleness(kb, "", true, head, map[string]int{"references": 30})
+	after, err := os.ReadFile(filepath.Join(kb, "references/r-stale.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(after) != body {
+		t.Fatal("zone staleness must never rewrite updated: on --fix")
 	}
 }

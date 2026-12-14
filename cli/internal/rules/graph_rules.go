@@ -10,7 +10,6 @@ import (
 	"path/filepath"
 	"slices"
 	"sort"
-	"strconv"
 	"strings"
 
 	"github.com/estebanforge/pylos/cli/internal/report"
@@ -168,14 +167,54 @@ func hasPathSegment(rel, want string) bool {
 	return false
 }
 
-// terminalStatuses are the closed lifecycle endpoints across zones; a
+// terminalStatuses are the lifecycle endpoints across zones; a
 // document that reached one is discoverable through its lifecycle, not
-// through the link graph.
+// through the link graph. A status only exempts in a zone whose closed
+// vocabulary allows it (zoneTerminal), so the global set can never
+// exempt a status the zone would reject at PYLON008.
 var terminalStatuses = map[string]bool{
 	"shipped": true, "abandoned": true, "superseded": true,
 	"retired": true, "resolved": true, "withdrawn": true,
 	"done": true, "wontfix": true, "deprecated": true,
-	"archived": true, "rejected": true,
+}
+
+// typeZone maps a document type to the zone whose status vocabulary
+// governs it, so lifecycle judgments follow the type, not whatever
+// folder the file sits in.
+var typeZone = map[string]string{
+	"decision": "decisions", "quirk": "quirks", "reference": "references",
+	"runbook": "runbooks", "plan": "plans", "ticket": "tickets",
+	"investigation": "investigations", "stories": "stories",
+	"convention": "conventions", "package": "packages",
+	"domain-entity": "domain", "configuration": "configuration",
+	"user-guide": "references",
+}
+
+// zoneTerminal reports whether status is a terminal state the zone's
+// closed vocabulary allows. Unknown zones exempt nothing: a folder the
+// engine has no vocabulary for carries no lifecycle to ride.
+func zoneTerminal(zone, status string) bool {
+	allowed, known := allowedStatuses[zone]
+	if !known || !slices.Contains(allowed, status) {
+		return false
+	}
+	return terminalStatuses[status]
+}
+
+// zoneHasTerminal reports whether the zone offers any terminal status
+// at all. Zones without one (quirks only ever say active) cannot close
+// a document out, so PYLON088 must not demand the impossible.
+func zoneHasTerminal(zone string) bool {
+	allowed, known := allowedStatuses[zone]
+	if !known {
+		return false
+	}
+	for _, status := range allowed {
+		if terminalStatuses[status] {
+			return true
+		}
+	}
+	return false
 }
 
 // anchorZones are the zones whose documents drive work, so an inbound
@@ -189,7 +228,7 @@ var workflowTypes = map[string]bool{
 	"plan": true, "proposal": true, "ticket": true,
 	"investigation": true, "audit": true, "postmortem": true,
 	"story": true, "package": true, "convention": true,
-	"domain-entity": true,
+	"domain-entity": true, "configuration": true, "user-guide": true,
 }
 
 // checkOrphanDocs reports documents whose type promises discoverability
@@ -234,7 +273,9 @@ func checkOrphanDocs(kbRoot string, docs []corpusDoc) []report.Finding {
 	// Zone companions are the user-owned zone indexes; the walk keeps
 	// them out of the corpus and the rules never police them, but the
 	// links the user wrote there are navigation and count as inbound.
-	companions, _ := filepath.Glob(filepath.Join(kbRoot, "*", "AGENTS.custom.md"))
+	companions, _ := filepath.Glob(filepath.Join(kbRoot, "AGENTS.custom.md"))
+	zoneCompanions, _ := filepath.Glob(filepath.Join(kbRoot, "*", "AGENTS.custom.md"))
+	companions = append(companions, zoneCompanions...)
 	sort.Strings(companions)
 	for _, c := range companions {
 		if raw, err := os.ReadFile(c); err == nil {
@@ -262,6 +303,20 @@ func checkOrphanDocs(kbRoot string, docs []corpusDoc) []report.Finding {
 		"runbook":   "runbook has no inbound reference",
 	}
 
+	docByRel := make(map[string]*corpusDoc, len(docs))
+	pkgNames := map[string]bool{}
+	for i := range docs {
+		d := &docs[i]
+		docByRel[d.rel] = d
+		if d.meta.Type == "package" && strings.HasPrefix(d.rel, "packages/") && !hasPathSegment(d.rel, "archive") {
+			var fm resolve.PackageFrontMatter
+			if resolve.ParsePackageFrontMatter(d.content, &fm) && fm.Package != "" {
+				pkgNames[fm.Package] = true
+			}
+			pkgNames[strings.TrimSuffix(filepath.Base(d.rel), ".md")] = true
+		}
+	}
+
 	var out []report.Finding
 	for _, d := range docs {
 		if exemptDocName(filepath.Base(d.rel)) || hasPathSegment(d.rel, "archive") {
@@ -275,7 +330,8 @@ func checkOrphanDocs(kbRoot string, docs []corpusDoc) []report.Finding {
 		case "packages", "conventions", "domain":
 			continue
 		}
-		if terminalStatuses[d.meta.Status] {
+		tz, typed := typeZone[d.meta.Type]
+		if typed && zoneTerminal(tz, d.meta.Status) {
 			continue
 		}
 		msg, strict := missingMsg[d.meta.Type]
@@ -283,12 +339,22 @@ func checkOrphanDocs(kbRoot string, docs []corpusDoc) []report.Finding {
 			if workflowTypes[d.meta.Type] {
 				continue
 			}
-			msg = "document has no inbound reference and carries no known type"
+			msg = "document has no inbound reference and carries type \"" + d.meta.Type + "\" outside the known types"
 		}
 		sources := linkedFrom[d.rel]
 		if d.meta.Type == "quirk" {
-			anchored := quirkWiredToWork(d.content)
+			// pylos context delivers a quirk that names a live package
+			// and the source files it guards, so that wiring anchors it
+			// the same way an inbound link from the work would.
+			anchored := quirkWiredToWork(d.content) ||
+				(d.meta.Package != "" && len(d.meta.Sources) > 0 && pkgNames[d.meta.Package])
 			for src := range sources {
+				if srcDoc, ok := docByRel[src]; ok {
+					sz, _, _ := strings.Cut(src, "/")
+					if hasPathSegment(src, "archive") || (typed && zoneTerminal(sz, srcDoc.meta.Status)) {
+						continue // a dead document cannot anchor anything
+					}
+				}
 				srcZone, _, _ := strings.Cut(src, "/")
 				if src == srcZone {
 					srcZone = ""
@@ -316,10 +382,11 @@ func checkOrphanDocs(kbRoot string, docs []corpusDoc) []report.Finding {
 	return out
 }
 
-// quirkWiredToWork reports whether the quirk carries a resolving proof
-// pointer. PYLON078 forces guard: test quirks to keep verified_by: or
-// guardrail: live, so a wired quirk is anchored to the work by the gate
-// even when no document links it.
+// quirkWiredToWork reports whether the quirk carries a proof pointer.
+// PYLON078 forces guard: test quirks to keep that pointer resolving, so
+// the gate polices the target while this check only asks that one
+// exists: a wired quirk is anchored to the work even when no document
+// links it.
 func quirkWiredToWork(content string) bool {
 	var qg struct {
 		VerifiedBy string `yaml:"verified_by"`
@@ -335,7 +402,15 @@ func quirkWiredToWork(content string) bool {
 func checkArchivedActiveStatus(docs []corpusDoc) []report.Finding {
 	var out []report.Finding
 	for _, d := range docs {
-		if !hasPathSegment(d.rel, "archive") || d.meta.Status == "" || terminalStatuses[d.meta.Status] {
+		if !hasPathSegment(d.rel, "archive") || d.meta.Status == "" {
+			continue
+		}
+		tz, typed := typeZone[d.meta.Type]
+		if !typed || zoneTerminal(tz, d.meta.Status) || !zoneHasTerminal(tz) {
+			// A zone with no terminal status (quirks only ever say
+			// active) closes nothing out; the archive location is the
+			// close-out, and demanding a status it cannot carry would
+			// make the finding unsatisfiable.
 			continue
 		}
 		out = append(out, report.Finding{
@@ -351,9 +426,10 @@ func checkArchivedActiveStatus(docs []corpusDoc) []report.Finding {
 }
 
 // checkADRIndexDrift keeps the optional ADR index honest in both
-// directions: every decision must appear, and every decisions/ link in
-// the index must resolve. Aggregated findings keep the baseline key
-// stable while the message names the drifting files.
+// directions: every accepted decision must appear, and every decisions/
+// link in the index must resolve. One finding per drifting file, so the
+// ratchet count tracks drift growth. Proposals stay out: they are
+// drafts, not numbered records.
 func checkADRIndexDrift(docs []corpusDoc) []report.Finding {
 	var idx *corpusDoc
 	decisions := map[string]bool{}
@@ -362,7 +438,8 @@ func checkADRIndexDrift(docs []corpusDoc) []report.Finding {
 		if d.rel == "references/adr-index.md" {
 			idx = d
 		}
-		if d.meta.Type == "decision" && strings.HasPrefix(d.rel, "decisions/") {
+		if d.meta.Type == "decision" && strings.HasPrefix(d.rel, "decisions/") &&
+			!strings.HasPrefix(d.rel, "decisions/proposals/") && d.meta.Status != "proposed" {
 			decisions[d.rel] = true
 		}
 	}
@@ -403,11 +480,11 @@ func checkADRIndexDrift(docs []corpusDoc) []report.Finding {
 			Message:  msg,
 		})
 	}
-	if len(missing) > 0 {
-		add("adr-index is missing " + strconv.Itoa(len(missing)) + " decision(s): " + strings.Join(missing, ", "))
+	for _, rel := range missing {
+		add("adr-index is missing decision " + rel)
 	}
-	if len(dead) > 0 {
-		add("adr-index links " + strconv.Itoa(len(dead)) + " missing decision(s): " + strings.Join(dead, ", "))
+	for _, rel := range dead {
+		add("adr-index links missing decision " + rel)
 	}
 	return out
 }
