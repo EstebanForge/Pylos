@@ -227,6 +227,12 @@ func TestSTE100TerminalPunctuationEndsSentences(t *testing.T) {
 		// The quoted abbreviation must not split, so the repWords tail is
 		// a separate sentence that flags on its own.
 		{"quoted abbreviation does not split", "He cited the \"e.g.\" list. " + repWords(26) + "\n", true},
+		// A word ending in a paren-close is not an abbreviation stem:
+		// the dot sits outside the closer, so this must split or the
+		// 7 + 18 word halves glue into a 25-word list sentence.
+		{"paren close after word does not glue", "- Sampling: ~100 KB/10 min measured (this includes idle tunnel noise of ~40 KB/10 min). Then the meter resets and the tunnel noise floor drops well below anything a user could notice\n", false},
+		// A genuine abbreviation inside closing quotes still merges.
+		{"quoted abbreviation still merges", "- The floor is the \"min.\" value of the range and several more words follow to carry this sentence past the twenty word cap here\n", true},
 	}
 	for _, tc := range cases {
 		got := checkSTE100(rel, tc.body)

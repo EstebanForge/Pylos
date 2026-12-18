@@ -1182,14 +1182,18 @@ var steAbbrev = map[string]bool{
 	"ms": true, "prof": true, "st": true, "jr": true, "sr": true,
 }
 
-func endsWithAbbrev(sentence string) bool {
+func endsWithAbbrev(sentence string, closed bool) bool {
 	fields := strings.Fields(sentence)
 	if len(fields) == 0 {
 		return false
 	}
-	// Closers ride on the field when the terminal dot sat inside a
-	// quote or paren: "e.g -> e.g.
-	w := strings.Trim(fields[len(fields)-1], steClosers)
+	w := fields[len(fields)-1]
+	// Closers ride on the field only when this boundary consumed them:
+	// "e.g -> e.g. A word + closer with the dot outside (min). is not
+	// an abbreviation, so it keeps its closer.
+	if closed {
+		w = strings.Trim(w, steClosers)
+	}
 	return steAbbrev[strings.TrimSuffix(strings.ToLower(w), ".")]
 }
 
@@ -1200,20 +1204,22 @@ const steClosers = "\"'”’)]}"
 // nextSentence cuts the next sentence from rest at the first boundary:
 // terminal punctuation (. ? !), then zero or more closing quotes or
 // parens, then a space. A terminal with no following space ends the
-// run, so the whole remainder is the final sentence.
-func nextSentence(rest string) (sentence, tail string, more bool) {
+// run, so the whole remainder is the final sentence. closed reports
+// whether closers were consumed after the terminal.
+func nextSentence(rest string) (sentence, tail string, more, closed bool) {
 	for i := 0; i < len(rest); i++ {
 		c := rest[i]
 		if c != '.' && c != '?' && c != '!' {
 			continue
 		}
 		after := strings.TrimLeft(rest[i+1:], steClosers)
+		closed := len(after) < len(rest)-i-1
 		if after == "" || after[0] != ' ' {
 			continue
 		}
-		return rest[:i], after[1:], true
+		return rest[:i], after[1:], true, closed
 	}
-	return rest, "", false
+	return rest, "", false, false
 }
 
 func measureProseRun(rel string, run *proseRun, out []report.Finding) []report.Finding {
@@ -1221,11 +1227,14 @@ func measureProseRun(rel string, run *proseRun, out []report.Finding) []report.F
 	for rest, more := text, true; more; {
 		start := len(text) - len(rest)
 		var sentence string
-		sentence, rest, more = nextSentence(rest)
-		for more && endsWithAbbrev(sentence) {
+		var closed bool
+		sentence, rest, more, closed = nextSentence(rest)
+		for more && endsWithAbbrev(sentence, closed) {
 			var nxt string
-			nxt, rest, more = nextSentence(rest)
+			var nclosed bool
+			nxt, rest, more, nclosed = nextSentence(rest)
 			sentence += ". " + nxt
+			closed = nclosed
 		}
 		// A list item is one procedure step, so its first sentence uses
 		// the procedural cap; continuation sentences are descriptive.
