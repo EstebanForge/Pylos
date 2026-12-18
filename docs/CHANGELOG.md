@@ -10,6 +10,10 @@ updated: 2026-12-11
 
 Notable changes to the Pylos format and `pylos` CLI.
 
+## 2026-12-18
+
+- Sentence boundaries widened: terminal punctuation (`?`, `!`, and `.`) followed by any run of closing quotes or parens now ends a measured sentence, so `"auth failed." Rotate`, `(see the appendix.) It`, and `mode? Or only` no longer glue two written sentences into one overlong run. The abbreviation guard covers quoted forms (`"e.g."` never splits), and every new boundary only shortens runs, so a ledger adopting this sees findings disappear, never appear.
+
 ## 2026-12-17
 
 - 1.8.1: Sentence length is a hard gate again: `PYLON006` `ste100_violation` is `FORCED` (catalog severity `error`), no longer suppressible, and the limit now measures the paragraph after joining consecutive prose lines. Wrapped lines joined: a sentence laid out across three lines is one sentence, so reflow never launders length past the 20/25-word caps. Blank lines and new list items end a measured paragraph, so adjacent bullets never merge; a pure comment line is transparent, and comment text hidden inside a spanning comment never counts. Horizontal rules, raw HTML blocks, and `Label: value` lines each end a paragraph, so house-style label blocks stay legal; abbreviation dots (`e.g.`, `i.e.`, `vs.` and the closed set) do not split a sentence; and only the first sentence of a list item uses the 20-word procedural cap, so a bullet's continuation sentences keep the descriptive 25. The fix is real brevity: several short sentences pass; the same words in more lines do not. The existing corpus keeps its accepted debt in the new `manifests/baseline.json` (written once with `pylos lint --update-baseline`), so every ledger adopting this change blocks new long sentences while the baseline shrinks as old ones are rewritten. Model-facing protocols (`protocols/agent.md`, `protocols/reflect.md`) and the ledger `AGENTS.md` state the wrap rule next to the caps.

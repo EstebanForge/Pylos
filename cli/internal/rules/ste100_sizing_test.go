@@ -199,3 +199,42 @@ func TestSTE100BulletContinuationUsesDescriptiveCap(t *testing.T) {
 		t.Fatalf("the descriptive cap still applies past 25, got %v", got)
 	}
 }
+
+// A sentence boundary is terminal punctuation (. ? !) followed by any
+// run of closing quotes or parens, then whitespace. A period glued
+// inside a closing quote or paren is still a boundary, and "? " / "! "
+// end sentences; a quoted abbreviation ("e.g.") never splits.
+func TestSTE100TerminalPunctuationEndsSentences(t *testing.T) {
+	rel := "investigations/x.md"
+
+	cases := []struct {
+		name string
+		body string
+		flag bool
+	}{
+		// 10 + 16 words: each half compliant, the quote-glued run is 26.
+		{"quote close ends sentence", "The monitor can surface \"needs re-registration\" instead of \"auth failed.\" Rotate the keys every ninety days without exception across every single environment and region we operate\n", false},
+		// 12 + 14 words, glued to 26 while the question mark holds.
+		{"question ends sentence", "Is this the complete list of every supported option field and mode? Or only the subset that ships in the free tier of the product today\n", false},
+		// 15 + 13 words, glued to 28 while the bang holds.
+		{"exclamation ends sentence", "The nightly sync finished on time for once and nobody had to intervene at all! That alone justifies keeping the retry budget small for the whole season here\n", false},
+		// 12 + 15 words: period outside the paren.
+		{"paren close ends sentence", "The verification ran through the whole matrix of cases (see the appendix). It passed everywhere across the entire fleet without one retry or a single flake detected\n", false},
+		// 12 + 15 words: period inside the paren, closer after it.
+		{"period inside paren close ends sentence", "The verification ran through the whole matrix of cases (see the appendix.) It passed everywhere across the entire fleet without one retry or a single flake detected\n", false},
+		// Quote and bang together: 12 + 14 words, glued to 26.
+		{"question in quotes ends sentence", "\"Why?\" He asked the same question about every collector that ships today and got no useful answer from anyone on the whole platform team\n", false},
+		// The quoted abbreviation must not split, so the repWords tail is
+		// a separate sentence that flags on its own.
+		{"quoted abbreviation does not split", "He cited the \"e.g.\" list. " + repWords(26) + "\n", true},
+	}
+	for _, tc := range cases {
+		got := checkSTE100(rel, tc.body)
+		if tc.flag && len(got) == 0 {
+			t.Fatalf("%s: expected a finding, got none", tc.name)
+		}
+		if !tc.flag && len(got) != 0 {
+			t.Fatalf("%s: expected no finding, got %v", tc.name, got)
+		}
+	}
+}

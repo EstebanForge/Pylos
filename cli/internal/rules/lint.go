@@ -1187,7 +1187,33 @@ func endsWithAbbrev(sentence string) bool {
 	if len(fields) == 0 {
 		return false
 	}
-	return steAbbrev[strings.TrimSuffix(strings.ToLower(fields[len(fields)-1]), ".")]
+	// Closers ride on the field when the terminal dot sat inside a
+	// quote or paren: "e.g -> e.g.
+	w := strings.Trim(fields[len(fields)-1], steClosers)
+	return steAbbrev[strings.TrimSuffix(strings.ToLower(w), ".")]
+}
+
+// steClosers holds the closing quote and paren characters allowed
+// between a sentence terminal and the following space. Closed set.
+const steClosers = "\"'”’)]}"
+
+// nextSentence cuts the next sentence from rest at the first boundary:
+// terminal punctuation (. ? !), then zero or more closing quotes or
+// parens, then a space. A terminal with no following space ends the
+// run, so the whole remainder is the final sentence.
+func nextSentence(rest string) (sentence, tail string, more bool) {
+	for i := 0; i < len(rest); i++ {
+		c := rest[i]
+		if c != '.' && c != '?' && c != '!' {
+			continue
+		}
+		after := strings.TrimLeft(rest[i+1:], steClosers)
+		if after == "" || after[0] != ' ' {
+			continue
+		}
+		return rest[:i], after[1:], true
+	}
+	return rest, "", false
 }
 
 func measureProseRun(rel string, run *proseRun, out []report.Finding) []report.Finding {
@@ -1195,10 +1221,10 @@ func measureProseRun(rel string, run *proseRun, out []report.Finding) []report.F
 	for rest, more := text, true; more; {
 		start := len(text) - len(rest)
 		var sentence string
-		sentence, rest, more = strings.Cut(rest, ". ")
+		sentence, rest, more = nextSentence(rest)
 		for more && endsWithAbbrev(sentence) {
 			var nxt string
-			nxt, rest, more = strings.Cut(rest, ". ")
+			nxt, rest, more = nextSentence(rest)
 			sentence += ". " + nxt
 		}
 		// A list item is one procedure step, so its first sentence uses
