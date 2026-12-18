@@ -12,7 +12,7 @@ Notable changes to the Pylos format and `pylos` CLI.
 
 ## 2026-12-18
 
-- Sentence boundaries widened: terminal punctuation (`?`, `!`, and `.`) followed by any run of closing quotes or parens now ends a measured sentence, so `"auth failed." Rotate`, `(see the appendix.) It`, and `mode? Or only` no longer glue two written sentences into one overlong run. The abbreviation guard covers quoted forms (`"e.g."` never splits), and every new boundary only shortens runs, so a ledger adopting this sees findings disappear, never appear.
+- 1.8.2: Sentence boundaries survive quotes and questions: terminal punctuation (`?`, `!`, and `.`) followed by any run of closing quotes or parens now ends a measured sentence, so `"auth failed." Rotate`, `(see the appendix.) It`, and `mode? Or only` no longer glue two written sentences into one overlong run. The abbreviation guard covers quoted forms (`"e.g."` never splits), and every new boundary only shortens runs, so a ledger adopting this sees findings disappear, never appear.
 
 ## 2026-12-17
 
