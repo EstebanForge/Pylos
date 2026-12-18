@@ -18,7 +18,7 @@ Run this protocol periodically (weekly or monthly) to keep Pylos (`{{.Root}}`) a
 - **Self-contained paths**: Run all checks via `{{.Bin}}`.
 - **Closed vocabularies**: Follow `pylos://manifests/vocabulary.json` for `status:`, `remediation:`, `guard:`, and folder placement.
 - **Immutable decisions**: Never edit accepted decision bodies or renumber `{{.DecisionPrefix}}NNNN-*` files. To supersede: write the new decision with `supersedes:` naming the old one, then delete the old file in the same change. Git keeps the history; the tree keeps only the live truth.
-- **ASD-STE100**: Every scanned `.md` file you create or edit must pass ASD-STE100 (active voice, present tense, <= 20 words per procedural sentence, <= 25 words per descriptive sentence, no suppression markers).
+- **ASD-STE100**: Every scanned `.md` file you create or edit must pass ASD-STE100 (active voice, present tense, <= 20 words per procedural sentence, <= 25 words per descriptive sentence, each sentence measured across wrapped lines, no suppression markers).
 - **URI schemes**: Use `repo://<alias>[@<branch>]/<path>` and `pylos://<path>` per `AGENTS.md`, never local machine paths.
 - **Stage before `--changed`**: `{{.Bin}} lint --changed` ignores untracked files. Stage new docs with `git add` before running `--changed`.
 - **Scale**: Delegate large zones (`skills/`, large `packages/` sets) to read-only subagents if needed, and merge all findings into one central ledger.

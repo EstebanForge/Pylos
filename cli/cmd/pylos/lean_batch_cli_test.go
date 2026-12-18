@@ -11,8 +11,9 @@ import (
 )
 
 // leanCLILedger builds a minimal ledger whose only finding is an
-// advisory, so exit codes distinguish grade handling from finding
-// presence.
+// advisory (the unlinked quirk), so exit codes distinguish grade
+// handling from finding presence. Sentence text stays short: PYLON006
+// is FORCED and would fail every run here.
 func leanCLILedger(t *testing.T) string {
 	t.Helper()
 	dir := t.TempDir()
@@ -21,7 +22,7 @@ func leanCLILedger(t *testing.T) string {
 	}
 	writeTestFile(t, filepath.Join(dir, "manifests", "pylos.yaml"), "version: 1\n")
 	writeTestFile(t, filepath.Join(dir, "quirks", "AGENTS.md"), "---\ntitle: Quirks\ntype: reference\nstatus: active\n---\n\nIndex of integration traps.\n")
-	writeTestFile(t, filepath.Join(dir, "quirks", "plain.md"), "---\ntitle: \"Plain\"\ntype: quirk\nslug: q.a.plain\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-01-01\nguard: accepted-risk\ndescription: d\ntags: [quirks]\n---\n\n## Symptom\n\nS.\n\n## Cause\n\n"+strings.Repeat("word ", 30)+"\n\n## Resolution\n\nR.\n")
+	writeTestFile(t, filepath.Join(dir, "quirks", "plain.md"), "---\ntitle: \"Plain\"\ntype: quirk\nslug: q.a.plain\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-01-01\nguard: accepted-risk\ndescription: d\ntags: [quirks]\n---\n\n## Symptom\n\nS.\n\n## Cause\n\nC.\n\n## Resolution\n\nR.\n")
 	writeTestFile(t, filepath.Join(dir, "plans", "AGENTS.md"), "---\ntitle: Plans\ntype: reference\nstatus: active\n---\n\nIndex of plans.\n")
 	return dir
 }
@@ -77,8 +78,9 @@ func TestGatePrePushRunsRatchet(t *testing.T) {
 	}
 	runPylonStdin(t, dir, "", "review", "ratchet", "--update", "--pylos", dir)
 
-	// Add one more advisory without updating the baseline: a rise.
-	writeTestFile(t, filepath.Join(dir, "quirks", "long.md"), "---\ntitle: \"Long\"\ntype: quirk\nslug: q.a.long\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-01-01\nguard: accepted-risk\ndescription: d\ntags: [quirks]\n---\n\n## Symptom\n\nS.\n\n## Cause\n\n"+strings.Repeat("word ", 30)+"\n\n## Resolution\n\nR.\n")
+	// Add one more orphan without updating the baseline: an advisory
+	// count rise.
+	writeTestFile(t, filepath.Join(dir, "quirks", "long.md"), "---\ntitle: \"Long\"\ntype: quirk\nslug: q.a.long\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-01-01\nguard: accepted-risk\ndescription: d\ntags: [quirks]\n---\n\n## Symptom\n\nS.\n\n## Cause\n\nC.\n\n## Resolution\n\nR.\n")
 
 	code, stdout, stderr := runPylonStdin(t, dir, "", "gate", "pre-push", "--pylos", dir)
 	if code != 1 || !strings.Contains(stdout+stderr, "ratchet") {

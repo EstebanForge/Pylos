@@ -948,12 +948,21 @@ func checkBodyLinesWithFlags(schemes []string, kbRoot, rel, body string, doLinks
 		dir = filepath.Dir(filepath.Join(kbRoot, filepath.FromSlash(rel)))
 	}
 	inFence := false
+	var steRuns []proseRun
+	var cur *proseRun
+	closeRun := func() {
+		if cur != nil {
+			steRuns = append(steRuns, *cur)
+			cur = nil
+		}
+	}
 	for idx, rest, hasMore := 0, body, true; hasMore; idx++ {
 		var line string
 		line, rest, hasMore = strings.Cut(rest, "\n")
 		trim := strings.TrimSpace(line)
 		if strings.HasPrefix(trim, "```") {
 			inFence = !inFence
+			closeRun()
 			continue
 		}
 		if inFence {
@@ -1002,38 +1011,13 @@ func checkBodyLinesWithFlags(schemes []string, kbRoot, rel, body string, doLinks
 				pathsOut = append(pathsOut, errFinding("PYLON033", rel, idx+1, "raw machine path "+m[1]+" (use repo:// or pylos://)"))
 			}
 		}
-		if doSTE && trim != "" && !strings.HasPrefix(trim, "#") && !strings.HasPrefix(trim, "|") && !strings.HasPrefix(trim, "<!--") {
-			limit := 25
-			if isProceduralLine(trim) {
-				limit = 20
-			}
-			cleaned := trim
-			if strings.Contains(cleaned, "<!--") {
-				cleaned = strings.TrimSpace(htmlCommentRe.ReplaceAllString(cleaned, " "))
-			}
-			if strings.ContainsRune(cleaned, '`') {
-				cleaned = inlineCodeRe.ReplaceAllString(cleaned, "code")
-			}
-			if strings.ContainsRune(cleaned, '=') {
-				cleaned = sizingTailRe.ReplaceAllString(cleaned, "")
-			}
-			for sentRest, sentMore := cleaned, true; sentMore; {
-				var sentence string
-				sentence, sentRest, sentMore = strings.Cut(sentRest, ". ")
-				words := nonSymbolTokens(sentence)
-				if len(words) > limit {
-					// The preview keeps raw tokens so the message, and
-					// therefore every baseline key built from it, stays
-					// stable across counter changes.
-					head := strings.Fields(sentence)
-					if len(head) > 8 {
-						head = head[:8]
-					}
-					steOut = append(steOut, advisoryFinding("PYLON006", rel, idx+1, "sentence exceeds "+strconv.Itoa(limit)+" words under ASD-STE100: "+strings.Join(head, " ")))
-					break
-				}
-			}
+		if doSTE {
+			cur = collectProseLine(cur, &steRuns, trim, idx+1)
 		}
+	}
+	closeRun()
+	for i := range steRuns {
+		steOut = measureProseRun(rel, &steRuns[i], steOut)
 	}
 	if len(pathsOut) == 0 && len(steOut) == 0 {
 		return linksOut
@@ -1048,6 +1032,117 @@ func checkBodyLinesWithFlags(schemes []string, kbRoot, rel, body string, doLinks
 	out = append(out, linksOut...)
 	out = append(out, pathsOut...)
 	out = append(out, steOut...)
+	return out
+}
+
+// proseRun is one measured paragraph: consecutive prose lines joined
+// with single spaces. Each segment remembers the body line its text
+// came from, so a finding names the line where its sentence starts.
+type proseRun struct {
+	segments []proseSegment
+	joined   strings.Builder
+}
+
+type proseSegment struct {
+	offset int
+	line   int
+}
+
+func (r *proseRun) appendLine(cleaned string, line int) {
+	if r.joined.Len() > 0 {
+		r.joined.WriteByte(' ')
+	}
+	r.segments = append(r.segments, proseSegment{offset: r.joined.Len(), line: line})
+	r.joined.WriteString(cleaned)
+}
+
+func (r *proseRun) lineAt(offset int) int {
+	seg := r.segments[0]
+	for _, s := range r.segments {
+		if s.offset > offset {
+			break
+		}
+		seg = s
+	}
+	return seg.line
+}
+
+// listStartRe marks a line that begins a list item: -, *, +, or a
+// numbered marker. A list item always opens a fresh measured
+// paragraph, so adjacent bullets never merge into one sentence.
+var listStartRe = regexp.MustCompile(`^[-*+]\s|^\d+[.)]\s`)
+
+// collectProseLine folds one body line into the measured paragraph.
+// Consecutive prose lines join into one run so a sentence wrapped
+// across lines still measures whole: reflow never shortens a
+// sentence. Blank lines, headings, and tables end a run; a pure
+// comment line is transparent; a line that starts a list item opens a
+// fresh paragraph so adjacent bullets never merge.
+func collectProseLine(cur *proseRun, runs *[]proseRun, trim string, line int) *proseRun {
+	flush := func() *proseRun {
+		if cur != nil {
+			*runs = append(*runs, *cur)
+		}
+		return nil
+	}
+	if trim == "" || strings.HasPrefix(trim, "#") || strings.HasPrefix(trim, "|") {
+		return flush()
+	}
+	if strings.HasPrefix(trim, "<!--") {
+		return cur
+	}
+	if cur != nil && !listStartRe.MatchString(trim) {
+		cur.appendLine(cleanSTELine(trim), line)
+		return cur
+	}
+	next := &proseRun{}
+	next.appendLine(cleanSTELine(trim), line)
+	return next
+}
+
+// cleanSTELine strips the non-prose parts of one line before it joins
+// a measured paragraph: inline HTML comments, inline code spans, and
+// the structured sizing tails task bullets carry.
+func cleanSTELine(trim string) string {
+	cleaned := trim
+	if strings.Contains(cleaned, "<!--") {
+		cleaned = strings.TrimSpace(htmlCommentRe.ReplaceAllString(cleaned, " "))
+	}
+	if strings.ContainsRune(cleaned, '`') {
+		cleaned = inlineCodeRe.ReplaceAllString(cleaned, "code")
+	}
+	if strings.ContainsRune(cleaned, '=') {
+		cleaned = sizingTailRe.ReplaceAllString(cleaned, "")
+	}
+	return cleaned
+}
+
+// measureProseRun splits the joined paragraph into sentences and
+// reports each overlong sentence at the body line where it starts.
+// ASD-STE100 caps: 20 words per procedural sentence, 25 descriptive.
+func measureProseRun(rel string, run *proseRun, out []report.Finding) []report.Finding {
+	text := run.joined.String()
+	limit := 25
+	if isProceduralLine(text) {
+		limit = 20
+	}
+	for rest, more := text, true; more; {
+		start := len(text) - len(rest)
+		var sentence string
+		sentence, rest, more = strings.Cut(rest, ". ")
+		if len(nonSymbolTokens(sentence)) <= limit {
+			continue
+		}
+		// The preview keeps raw tokens so the message, and therefore
+		// every baseline key built from it, stays stable across
+		// counter changes.
+		head := strings.Fields(sentence)
+		if len(head) > 8 {
+			head = head[:8]
+		}
+		out = append(out, errFinding("PYLON006", rel, run.lineAt(start), "sentence exceeds "+strconv.Itoa(limit)+" words under ASD-STE100: "+strings.Join(head, " ")))
+		break
+	}
 	return out
 }
 

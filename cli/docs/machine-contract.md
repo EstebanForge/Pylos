@@ -21,7 +21,7 @@ The engine decides only on structured keys: frontmatter, manifests, and its own 
 
 The engine judges prose only through a closed list. No new exceptions without a rule id and a schema note.
 
-1. ASD-STE100 sentence limits (PYLON006).
+1. ASD-STE100 sentence limits, measured across wrapped lines (`PYLON006`, `FORCED`).
 2. Required section headings (PYLON021, PYLON022, PYLON031).
 3. Term links and the ubiquitous language (PYLON005, PYLON039).
 4. Raw paths in quirks (PYLON033).

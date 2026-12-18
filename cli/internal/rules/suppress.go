@@ -20,7 +20,6 @@ var htmlCommentRe = regexp.MustCompile(`<!--.*?-->`)
 // gate surfaces never enter the set: the marker is an authoring escape
 // hatch for taste-level advisories, never a gate bypass.
 var suppressibleRules = map[string]bool{
-	"PYLON006": true, // ste100_violation: deliberate long quotes
 	"PYLON071": true, // stale_reference: docs keeping dead names on purpose
 }
 

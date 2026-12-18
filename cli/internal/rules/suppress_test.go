@@ -10,11 +10,13 @@ import (
 	"testing"
 )
 
-// Inline suppression: an advisory rule in the closed suppressible set
-// may be silenced by a reason-carrying marker comment. Line findings
-// take the marker on their line; document findings take any marker in
-// the doc. A marker without a reason, or naming a rule outside the
-// set, suppresses nothing, so a typo can never hide a finding.
+// Inline suppression: an advisory rule in the closed suppressible
+// set may be silenced by a reason-carrying marker comment. FORCED
+// rules never enter the set: a gate finding always stands, marker or
+// not. Line findings take the marker on their line; document findings
+// take any marker in the doc. A marker without a reason, or naming a
+// rule outside the set, suppresses nothing, so a typo can never hide
+// a finding.
 func suppressSentence(with string) string {
 	sentence := strings.TrimSuffix(strings.Repeat("filler ", 26), " ") + "."
 	return "---\ntitle: Probe\ntype: reference\nstatus: active\n---\n\n# Probe\n\n" + sentence + with + "\n"
@@ -30,7 +32,7 @@ func TestSuppressLineFindings(t *testing.T) {
 		body    string
 		flagged bool
 	}{
-		{"valid_marker_suppresses", suppressSentence(" <!-- pylos-suppress: PYLON006 quoted contract language -->"), false},
+		{"forced_rule_marker_suppresses_nothing", suppressSentence(" <!-- pylos-suppress: PYLON006 quoted contract language -->"), true},
 		{"missing_reason_suppresses_nothing", suppressSentence(" <!-- pylos-suppress: PYLON006 -->"), true},
 		{"non_suppressible_rule_ignored", suppressSentence(" <!-- pylos-suppress: PYLON062 cannot silence a gate rule -->"), true},
 		{"unknown_rule_ignored", suppressSentence(" <!-- pylos-suppress: PYLON999 no such rule -->"), true},
@@ -54,9 +56,9 @@ func TestSuppressLineFindings(t *testing.T) {
 	}
 }
 
-// A PYLON006 marker scopes to its own line only: a marker elsewhere
-// never silences the first body line, the coordinate where doc-level
-// findings also carry line 1.
+// PYLON006 is FORCED, so no marker silences it: not the marker on
+// the finding's own line, and certainly not one elsewhere. Line-1
+// findings also carry the coordinate where doc-level findings sit.
 func TestSuppressLine1SurvivesForeignMarker(t *testing.T) {
 	sentence := strings.TrimSuffix(strings.Repeat("filler ", 26), " ") + "."
 	probe := "---\ntitle: Probe\ntype: reference\nstatus: active\n---\n" + sentence + "\n<!-- pylos-suppress: PYLON006 quoted contract language -->\n"

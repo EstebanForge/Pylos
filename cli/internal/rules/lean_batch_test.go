@@ -37,7 +37,7 @@ func leanKB(t *testing.T, files map[string]string) string {
 
 // Regrade: prose-style corpus rules inform, they never halt.
 
-func TestLeanRegradesAdvisory(t *testing.T) {
+func TestLeanProseGrades(t *testing.T) {
 	long := strings.Repeat("word ", 30) + "end."
 	kb := leanKB(t, map[string]string{
 		"domain/entities/order.md":   "---\ntitle: \"Order\"\ntype: domain-entity\nslug: dom.a.order\nstatus: accepted\ncreated: 2026-01-01\nupdated: 2026-01-01\ndescription: An order.\ntags: [domain]\n---\n\n## Definition\n\nAn order.\n",
@@ -50,11 +50,16 @@ func TestLeanRegradesAdvisory(t *testing.T) {
 
 	findings := Lint(kb, LintOptions{HasCode: true, HeadTS: 0})
 
-	for _, ruleID := range []string{"PYLON004", "PYLON005", "PYLON006"} {
+	for _, ruleID := range []string{"PYLON004", "PYLON005"} {
 		f := leanFinding(t, findings, ruleID)
 		if f.Grade != report.GradeAdvisory {
 			t.Errorf("%s grade = %s, want ADVISORY", ruleID, f.Grade)
 		}
+	}
+	// Sentence length stays FORCED: brevity blocks gates, and only the
+	// baseline absorbs the corpus's existing debt.
+	if f := leanFinding(t, findings, "PYLON006"); f.Grade != report.GradeForced {
+		t.Errorf("PYLON006 grade = %s, want FORCED", f.Grade)
 	}
 }
 

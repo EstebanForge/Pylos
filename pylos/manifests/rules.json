@@ -30,9 +30,9 @@
   {
     "id": "PYLON006",
     "name": "ste100_violation",
-    "severity": "advisory",
-    "description": "Sentence exceeds ASD-STE100 maximum length (25 words descriptive).",
-    "fix_hint": "Split long sentences into short active-voice statements."
+    "severity": "error",
+    "description": "Sentence exceeds ASD-STE100 maximum length (25 words descriptive, 20 procedural), measured across wrapped lines: a line break inside a sentence does not shorten it.",
+    "fix_hint": "Rewrite the sentence short in active voice; several short sentences pass, reflowing the same words does not."
   },
   {
     "id": "PYLON007",
