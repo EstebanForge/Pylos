@@ -128,3 +128,74 @@ func repWords(n int) string {
 	}
 	return s[:len(s)-1]
 }
+
+// The measured paragraph must mirror what renders, or the FORCED rule
+// creates either an evasion path or false positives it cannot pardon:
+// a comment hides its own words but not the visible sentence after it,
+// structure boundaries end a paragraph, abbreviations do not split
+// sentences, and only the first sentence of a list item is procedural.
+func TestSTE100CommentDoesNotHideTrailingProse(t *testing.T) {
+	got := checkSTE100("quirks/x.md", "<!-- note to self --> "+repWords(26)+".\n")
+	if len(got) != 1 {
+		t.Fatalf("comment prefix must not hide the visible sentence, got %v", got)
+	}
+}
+
+func TestSTE100PureCommentLinesAreInvisible(t *testing.T) {
+	got := checkSTE100("quirks/x.md", "<!-- "+repWords(40)+" -->\n")
+	if len(got) != 0 {
+		t.Fatalf("comment-only words render as nothing and must not count, got %v", got)
+	}
+}
+
+func TestSTE100MultilineCommentBlockIsInvisible(t *testing.T) {
+	body := "<!--\n" + repWords(30) + "\nstill inside the comment\n-->\n\n" + repWords(10) + ".\n"
+	if got := checkSTE100("quirks/x.md", body); len(got) != 0 {
+		t.Fatalf("a spanning comment block must not count or split prose, got %v", got)
+	}
+	reopened := "<!-- starts a block\n--> " + repWords(26) + ".\n"
+	if got := checkSTE100("quirks/x.md", reopened); len(got) != 1 {
+		t.Fatalf("prose after the comment close must be measured, got %v", got)
+	}
+}
+
+func TestSTE100AbbreviationsDoNotSplitSentences(t *testing.T) {
+	body := "Use e.g. the config map i.e. the parsed form vs. the raw bytes " + repWords(20) + ".\n"
+	if got := checkSTE100("quirks/x.md", body); len(got) != 1 {
+		t.Fatalf("abbreviation dots must not reset the sentence, got %v", got)
+	}
+}
+
+func TestSTE100StructureEndsParagraph(t *testing.T) {
+	cases := []struct {
+		name string
+		body string
+	}{
+		{"horizontal rule", repWords(15) + " here\n---\n" + repWords(15) + " more\n"},
+		{"label lines", "Dev note: dev owns the wiring and owns the failure modes\nQA note: qa owns the scripted checks and the release gate\nOwner note: the platform lead owns the whole cycle\n"},
+		{"tilde fence", "~~~\n" + repWords(30) + "\n~~~\n"},
+		{"html block", "<div class=\"x\">\n" + repWords(30) + "\n</div>\n"},
+	}
+	for _, tc := range cases {
+		if got := checkSTE100("quirks/x.md", tc.body); len(got) != 0 {
+			t.Fatalf("%s: structure must end the measured paragraph, got %v", tc.name, got)
+		}
+	}
+}
+
+func TestSTE100LabelRunIsStillMeasured(t *testing.T) {
+	got := checkSTE100("quirks/x.md", "Dev note: "+repWords(30)+".\n")
+	if len(got) != 1 {
+		t.Fatalf("a label does not exempt its run from measurement, got %v", got)
+	}
+}
+
+func TestSTE100BulletContinuationUsesDescriptiveCap(t *testing.T) {
+	got := checkSTE100("plans/x.md", "- Short step.\n"+repWords(22)+".\n")
+	if len(got) != 0 {
+		t.Fatalf("continuation sentences of a list item are descriptive (25), got %v", got)
+	}
+	if got := checkSTE100("plans/x.md", "- Short step.\n"+repWords(26)+".\n"); len(got) != 1 {
+		t.Fatalf("the descriptive cap still applies past 25, got %v", got)
+	}
+}

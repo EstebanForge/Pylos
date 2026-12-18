@@ -948,6 +948,8 @@ func checkBodyLinesWithFlags(schemes []string, kbRoot, rel, body string, doLinks
 		dir = filepath.Dir(filepath.Join(kbRoot, filepath.FromSlash(rel)))
 	}
 	inFence := false
+	inSTEComment := false
+	inSTEHTML := false
 	var steRuns []proseRun
 	var cur *proseRun
 	closeRun := func() {
@@ -960,7 +962,7 @@ func checkBodyLinesWithFlags(schemes []string, kbRoot, rel, body string, doLinks
 		var line string
 		line, rest, hasMore = strings.Cut(rest, "\n")
 		trim := strings.TrimSpace(line)
-		if strings.HasPrefix(trim, "```") {
+		if strings.HasPrefix(trim, "```") || strings.HasPrefix(trim, "~~~") {
 			inFence = !inFence
 			closeRun()
 			continue
@@ -1012,6 +1014,38 @@ func checkBodyLinesWithFlags(schemes []string, kbRoot, rel, body string, doLinks
 			}
 		}
 		if doSTE {
+			if inSTEComment {
+				if i := strings.Index(trim, "-->"); i >= 0 {
+					inSTEComment = false
+					trim = strings.TrimSpace(trim[i+3:])
+					if trim == "" {
+						continue
+					}
+				} else {
+					continue
+				}
+			}
+			if inSTEHTML {
+				if trim == "" || strings.HasPrefix(trim, "</") {
+					inSTEHTML = false
+				}
+				continue
+			}
+			if strings.HasPrefix(trim, "<!--") && !strings.Contains(trim, "-->") {
+				// An unclosed comment hides its words in every renderer,
+				// so the scan hides them too until the block closes.
+				inSTEComment = true
+				continue
+			}
+			if steHRRe.MatchString(trim) {
+				cur = collectProseLine(cur, &steRuns, "", idx+1)
+				continue
+			}
+			if steHTMLRe.MatchString(trim) {
+				inSTEHTML = true
+				cur = collectProseLine(cur, &steRuns, "", idx+1)
+				continue
+			}
 			cur = collectProseLine(cur, &steRuns, trim, idx+1)
 		}
 	}
@@ -1041,6 +1075,7 @@ func checkBodyLinesWithFlags(schemes []string, kbRoot, rel, body string, doLinks
 type proseRun struct {
 	segments []proseSegment
 	joined   strings.Builder
+	listRun  bool
 }
 
 type proseSegment struct {
@@ -1072,6 +1107,16 @@ func (r *proseRun) lineAt(offset int) int {
 // paragraph, so adjacent bullets never merge into one sentence.
 var listStartRe = regexp.MustCompile(`^[-*+]\s|^\d+[.)]\s`)
 
+// steLabelRe marks a `Label: value` line. House style writes those
+// without terminal periods, so each one opens its own measured
+// paragraph instead of gluing into the surrounding prose.
+var steLabelRe = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9 .'-]{0,30}: `)
+
+// steHRRe and steHTMLRe end a measured paragraph: a thematic break
+// and raw HTML blocks render as structure, not prose.
+var steHRRe = regexp.MustCompile(`^(-{3,}|\*{3,}|_{3,})$`)
+var steHTMLRe = regexp.MustCompile(`^</?[a-zA-Z]`)
+
 // collectProseLine folds one body line into the measured paragraph.
 // Consecutive prose lines join into one run so a sentence wrapped
 // across lines still measures whole: reflow never shortens a
@@ -1088,15 +1133,22 @@ func collectProseLine(cur *proseRun, runs *[]proseRun, trim string, line int) *p
 	if trim == "" || strings.HasPrefix(trim, "#") || strings.HasPrefix(trim, "|") {
 		return flush()
 	}
-	if strings.HasPrefix(trim, "<!--") {
+	cleaned := cleanSTELine(trim)
+	if cleaned == "" {
+		// A line that renders as nothing (a pure comment or a pure
+		// sizing tail) is transparent: it neither closes nor extends
+		// the measured paragraph.
 		return cur
+	}
+	if steLabelRe.MatchString(trim) {
+		cur = flush()
 	}
 	if cur != nil && !listStartRe.MatchString(trim) {
-		cur.appendLine(cleanSTELine(trim), line)
+		cur.appendLine(cleaned, line)
 		return cur
 	}
-	next := &proseRun{}
-	next.appendLine(cleanSTELine(trim), line)
+	next := &proseRun{listRun: listStartRe.MatchString(trim)}
+	next.appendLine(cleaned, line)
 	return next
 }
 
@@ -1120,16 +1172,41 @@ func cleanSTELine(trim string) string {
 // measureProseRun splits the joined paragraph into sentences and
 // reports each overlong sentence at the body line where it starts.
 // ASD-STE100 caps: 20 words per procedural sentence, 25 descriptive.
+// steAbbrev holds the abbreviation dots that never split a sentence.
+// Closed set, so the split stays deterministic; a false keep only
+// merges two sentences, which counts conservatively.
+var steAbbrev = map[string]bool{
+	"e.g": true, "i.e": true, "etc": true, "vs": true, "cf": true,
+	"approx": true, "dept": true, "est": true, "min": true, "max": true,
+	"vol": true, "fig": true, "dr": true, "mr": true, "mrs": true,
+	"ms": true, "prof": true, "st": true, "jr": true, "sr": true,
+}
+
+func endsWithAbbrev(sentence string) bool {
+	fields := strings.Fields(sentence)
+	if len(fields) == 0 {
+		return false
+	}
+	return steAbbrev[strings.TrimSuffix(strings.ToLower(fields[len(fields)-1]), ".")]
+}
+
 func measureProseRun(rel string, run *proseRun, out []report.Finding) []report.Finding {
 	text := run.joined.String()
-	limit := 25
-	if isProceduralLine(text) {
-		limit = 20
-	}
 	for rest, more := text, true; more; {
 		start := len(text) - len(rest)
 		var sentence string
 		sentence, rest, more = strings.Cut(rest, ". ")
+		for more && endsWithAbbrev(sentence) {
+			var nxt string
+			nxt, rest, more = strings.Cut(rest, ". ")
+			sentence += ". " + nxt
+		}
+		// A list item is one procedure step, so its first sentence uses
+		// the procedural cap; continuation sentences are descriptive.
+		limit := 25
+		if run.listRun && start == 0 {
+			limit = 20
+		}
 		if len(nonSymbolTokens(sentence)) <= limit {
 			continue
 		}
@@ -1185,22 +1262,6 @@ func nonSymbolTokens(sentence string) []string {
 		}
 	}
 	return kept
-}
-
-func isProceduralLine(trim string) bool {
-	if strings.HasPrefix(trim, "- ") || strings.HasPrefix(trim, "* ") {
-		return true
-	}
-	dot := strings.Index(trim, ". ")
-	if dot <= 0 || dot > 4 {
-		return false
-	}
-	for _, r := range trim[:dot] {
-		if !unicode.IsDigit(r) {
-			return false
-		}
-	}
-	return true
 }
 
 func checkContracts(kbRoot, rel, content string, cfg config.Config, allowExternal bool) []report.Finding {
